@@ -134,7 +134,7 @@ Chapter 5 documents twenty comprehensive test cases (TC01 to TC20) and five crit
 
 | Test ID | Test Category | Scenario Tested | Key Verification Criterion |
 |---|---|---|---|
-| **TC01–TC05** | Authentication & Session | Registration, OTP validation, TTL expiry, role session limits, concurrency pruning | Max 1 session for students/teachers, max 3 for managers; 5-min OTP TTL |
+| **TC01–TC05** | Authentication & Session | Registration, OTP validation, TTL expiry, role session limits, concurrency pruning | Max 1 session for students/teachers, max 3 for managers; 5-min OTP TTL; session lifecycle states: `logged_in`, `logged_out`, `expired` |
 | **TC06–TC08** | QR Attendance Engine | Inside time window, outside time window, idempotent duplicate scan prevention | Atomic check: $\text{window\_start} \le t_{\text{scan}} \le \text{window\_end}$; unique index |
 | **TC09–TC10** | Tournament & Team | Team event creation, captain assignment, roster drafting, roster capacity limits | `parent_id` linking to captain's registration record |
 | **TC11–TC12** | Certification Engine | Event completion trigger, automated batch issuance, student vault retrieval | Unique ID (`CERT-GNDEC-2026-XXXX`), dynamic PDF endpoint |

@@ -157,26 +157,32 @@ SportSync/
 - **Connection:** Managed via Mongoose in `server/src/db/index.js` with full event listener error reporting.
 - **Strict Database Validation (`setup.js`):** Run `node src/config/setup.js` to automatically apply `$jsonSchema` validators and create unique/compound/TTL indexes directly in MongoDB.
 
-#### B. Authentication & Session Architecture (Key Finding)
-- **Token Mechanism:** The system uses **stateful MongoDB sessions with signed HTTP-only cookies (`sid`)**, rather than stateless JWTs.
+#### B. Authentication & Session Architecture
+- **Token Mechanism:** Stateful MongoDB sessions tracked via signed HTTP-only cookies (`sid`).
+- **Session Status States:**
+  - `logged_in`: Active, authenticated session.
+  - `logged_out`: Voluntarily terminated session via `/logout`.
+  - `expired`: Invalidated by TTL expiry, concurrency limits, or subsequent logins on the same device.
 - **Session Lifetimes & Concurrency Matrix:**
   Defined in `authLogin.controller.js`:
   - `manager`: Max **3 concurrent sessions**, session lifetime: **30 days**.
   - `teacher`: Max **1 concurrent session**, session lifetime: **7 days**.
   - `admin`: Max **1 concurrent session**, session lifetime: **3 days**.
   - `student`: Max **1 concurrent session**, session lifetime: **3 days**.
-  - *Automated Session Pruning:* On every login, expired sessions are updated to `"logged_out"`. If active sessions exceed the role limit, the oldest sessions are terminated automatically.
+  - *Automated Session Pruning:* On every login, expired sessions (`expiresAt <= now`) and excess active sessions beyond role limits are updated to `"expired"`. If a user logs in with an existing `sid`, that session is marked `"expired"` before a new session is issued.
 - **Cookie Security:**
   - `httpOnly: true`, `signed: true`, `path: "/"`
   - `sameSite`: `"none"` in production, `"lax"` in development
   - `secure`: `true` in production
   - `partitioned`: `true` (CHIPS compliance for cross-site iframe/cloud contexts)
 
-#### C. OTP Generation & Mail Sender
+#### C. OTP Generation & Registration
 - **Generation:** Cryptographically secure 6-digit numeric OTP via `crypto.randomInt(100000, 1000000)`.
 - **TTL Index:** OTP records in `otps` collection expire after 300 seconds (5 minutes) via MongoDB background TTL index (`expireAfterSeconds: 300`).
 - **Attempt Limiting:** Up to 3 incorrect attempts permitted; exceeding 3 attempts triggers immediate deletion and requires a fresh OTP.
 - **Mail Transport:** Gmail SMTP (`smtp.gmail.com:465`, SSL, pool connection with 5 concurrent connections). Custom responsive HTML templates in `utils/emailTemplates/`.
+- **Password Hashing:** Passwords are automatically hashed with bcrypt (salt 12) via the Mongoose `userSchema.pre("save")` hook on account creation.
+- **Idempotent OTP Dispatch:** If an unverified user requests an OTP while an active token is still valid within the 5-minute TTL window, the server returns `{ remainingMinutes }` rather than generating redundant tokens.
 
 #### D. First-Year Student Redundancy (Requirement Solved in `User.model.js`)
 First-year college students frequently do not have their permanent university roll numbers (`URN`), college roll numbers (`CRN`), or official `@gndec.ac.in` email IDs at the start of the semester.
@@ -191,6 +197,21 @@ First-year college students frequently do not have their permanent university ro
 - Schema uses `{ url, public_id, uploaded_at }`, compatible with cloud storage (Cloudinary / AWS S3).
 - Built-in verification workflow: `verification_status` (`"pending"`, `"verified"`, `"rejected"`) and structured `rejection_reasons` array with audit tracking (`rejected_at`, `rejected_by`).
 
+### 5.2 Frontend Implementation Details (`client/`)
+
+#### A. Design System & Styling Architecture
+- **CSS Framework:** Tailwind CSS v4 with Vite integration (`@tailwindcss/vite`).
+- **Gradient & Color Syntax:** Modern Tailwind v4 linear gradients (`bg-linear-to-r`, `bg-linear-to-tr`).
+- **Theme Engine:** `ThemeContext` providing dynamic `darkMode` toggling, persisted via `localStorage`.
+
+#### B. Reusable Form & Dialog System (`client/src/common/`)
+- **`FormControl.jsx`:** Controlled inputs (`FormInput`, `FormSelect`, `FormNumberStepper`, `FormTextarea`) integrated with `react-hook-form`. Features dynamic label transitions, field validation styling, autofill overrides, and dark/light mode token integration.
+- **`CustomDialog.jsx`:** Polymorphic modal alerts with `danger`, `warning`, `success`, and `info` variants. Configurable title, description, custom confirmation text (`confirmText`), and dedicated action handlers (`onConfirm`).
+
+#### C. Authentication & Onboarding Visual Architecture (`client/src/components/Login/` & `Register/`)
+- **Granular Error Navigation:** Login credential checks identify unverified accounts (opening a dialog with a direct action to `/register`) and inactive accounts (providing admin contact guidance).
+- **Interactive Success Feedback:** Multi-step completion screens (`Step2LoginSuccess`, `Step3Success`) incorporate interactive 3D coin crest flip cards (`perspective-[1000px]`, `transform-3d group-hover:transform-[rotateY(180deg)]`), ambient glowing halos, and smooth hardware-accelerated linear progress bars before portal redirection.
+
 ---
 
 ## 6. Data Models Reference (Implemented vs Planned)
@@ -202,7 +223,7 @@ First-year college students frequently do not have their permanent university ro
 {
   username: { type: String, required: true, unique: true, minlength: 3, maxlength: 20 },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-  password: { type: String, required: true, minlength: 8 }, // bcrypt hash (salt 12)
+  password: { type: String, required: true, minlength: 8 }, // hashed via pre("save") hook with bcrypt salt 12
   role: { type: String, enum: ["student", "teacher", "admin", "manager"], default: "student" },
   status: { type: String, enum: ["active", "inactive"], default: "active" },
   is_email_verified: { type: Boolean, default: false },
@@ -218,7 +239,7 @@ First-year college students frequently do not have their permanent university ro
 ```javascript
 {
   userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
-  status: { type: String, enum: ["logged_in", "logged_out"], default: "logged_in" },
+  status: { type: String, enum: ["logged_in", "logged_out", "expired"], default: "logged_in" },
   createdAt: { type: Date, default: Date.now },
   expiresAt: { type: Date, required: true }
 }
@@ -333,13 +354,13 @@ Generated automatically when an event is transitioned to `"completed"`:
 #### Authentication & Sessions (`/api/v1/auth`)
 | Method | Route | Access | Request Body | Description |
 |---|---|---|---|---|
-| `POST` | `/api/v1/auth/login` | Public | `{ email, password }` | Authenticates user, checks email verification and active status, establishes role-capped session, returns `{ username, email, role }` and sets signed HTTP-only `sid` cookie. |
+| `POST` | `/api/v1/auth/login` | Public | `{ email, password }` | Authenticates user, verifies active status and email verification, transitions existing or concurrency-excess sessions to `"expired"`, sets signed HTTP-only `sid` cookie, and returns `{ username, email, role }`. |
 | `POST` | `/api/v1/auth/logout` | Authenticated | None (uses cookie) | Updates session status to `"logged_out"`, clears `sid` cookie. |
 
 #### Email OTP (`/api/v1/otp`)
 | Method | Route | Access | Request Body | Description |
 |---|---|---|---|---|
-| `POST` | `/api/v1/otp/registerOtpSender` | Public | `{ username, email, password }` | Creates provisional unverified user, generates 6-digit OTP, sends branded HTML email. |
+| `POST` | `/api/v1/otp/registerOtpSender` | Public | `{ username, email, password }` | Creates unverified student user with single-pass password hash, validates active OTP TTL returning `{ remainingMinutes }` if still active, or generates and dispatches new 6-digit OTP via SMTP. |
 | `POST` | `/api/v1/otp/registerOtpVerifier` | Public | `{ email, otp }` | Validates OTP within 5-min window, enforces 3-attempt limit, sets `is_email_verified = true`. |
 
 #### User Profile (`/api/v1/user`)
