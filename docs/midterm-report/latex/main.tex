@@ -1,0 +1,111 @@
+%% ============================================================
+%% main.tex : SportSync Mid-Term Report
+%% Compile with: pdflatex main.tex (run twice for TOC/refs)
+%% ============================================================
+
+\documentclass[12pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper, top=1in, bottom=1in, left=1in, right=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{amsmath}
+%\usepackage{titlesec}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+%\usepackage{pgfplots}
+%\pgfplotsset{compat=1.18}
+
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds, shapes.symbols}
+
+\newcommand{\placeholder}[1]{\par\vspace{0.5em}\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textcolor{textmuted}{\textbf{[DRAFT PLACEHOLDER]} #1}}}\par\vspace{0.5em}}
+
+%% ── Colour palette ─────────────────────────────────────────
+\definecolor{primaryblue}{HTML}{6366F1}
+\definecolor{accentcyan}{HTML}{06B6D4}
+\definecolor{darkbg}{HTML}{0A0B14}
+\definecolor{cardbg}{HTML}{13162B}
+\definecolor{bordercolor}{HTML}{252840}
+\definecolor{textmuted}{HTML}{5C6385}
+\definecolor{successgreen}{HTML}{22C55E}
+\definecolor{warningamber}{HTML}{F59E0B}
+\definecolor{errorred}{HTML}{EF4444}
+
+%% ── Spacing & lists ────────────────────────────────────────
+\setstretch{1.15}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\setlist[enumerate]{itemsep=6pt, parsep=0pt, topsep=8pt, partopsep=0pt, leftmargin=1cm}
+\setlist[itemize]{itemsep=4pt, parsep=0pt, topsep=6pt, partopsep=0pt, leftmargin=1.2cm}
+
+%% ── Hyperref ───────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  citecolor=black,
+}
+
+%% ── Header / Footer ────────────────────────────────────────
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{textmuted}{College Sports Participation \& Performance Record System: Midterm Report}}
+\fancyhead[R]{\small\textcolor{textmuted}{SportSync}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%% ============================================================
+\begin{document}
+
+%% ── Title Page ─────────────────────────────────────────────
+\input{chapters/titlepage}
+
+%% ── Table of Contents ──────────────────────────────────────
+\begingroup
+\makeatletter
+\renewcommand*\l@chapter[2]{%
+  \ifnum \c@tocdepth >\m@ne
+    \addpenalty{-\@highpenalty}%
+    \vskip 0.35em \@plus\p@
+    \setlength\@tempdima{1.5em}%
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode \bfseries
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+      \penalty\@highpenalty
+    \endgroup
+  \fi}
+\makeatother
+\setstretch{1.0}
+\setlength{\parskip}{0pt}
+\addtocontents{toc}{\protect\enlargethispage{1.5\baselineskip}}
+\tableofcontents
+\endgroup
+\newpage
+
+%% ── Chapters ───────────────────────────────────────────────
+\input{chapters/ch1-introduction}
+\input{chapters/ch2-requirements}
+\input{chapters/ch3-sra}
+\input{chapters/ch4-design}
+\input{chapters/ch5-testing}
+\input{chapters/ch6-performance}
+\input{chapters/ch7-screens}
+\input{chapters/ch8-references}
+
+\end{document}

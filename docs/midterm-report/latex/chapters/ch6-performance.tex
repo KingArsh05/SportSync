@@ -1,0 +1,88 @@
+%% ============================================================
+%% ch6-performance.tex : Chapter 6: Performance of Project Developed
+%% Target: 3–4 pages
+%% ============================================================
+
+\chapter{Performance of the Project Developed}
+
+\section{Progress Structured Against Core Objectives}
+
+The development of SportSync has been guided strictly by the three core objectives established during the synopsis defense. The following sections report the verified progress achieved toward each objective as of the midterm evaluation stage.
+
+\subsection{Progress on Objective 1: Consolidated Per-Student Participation Record}
+\textbf{Objective Formulation:} \textit{To build a consolidated, per-student record of participation across intra- and inter-college sports events.}
+
+Work toward this objective has concentrated on establishing the foundational data models, demographic schemas, and historical aggregation pipelines:
+\begin{enumerate}
+  \item \textbf{Comprehensive Athlete Demographics:} The \texttt{AthleteProfile} model is fully implemented in the backend runtime. It captures student personal information, contact records, father's name, gender, and date of birth with strict age boundaries ($16 \le \text{age} \le 100$).
+  \item \textbf{Institutional Academic Mapping:} Academic structures are mapped directly to Guru Nanak Dev Engineering College's curriculum through \texttt{academicData.js}. The schema validates courses (B.Tech, M.Tech, MBA, MCA, B.Voc, B.Com, BBA, BCA, B.Arch), specific engineering branches, and study years (1st Year through 5th Year).
+  \item \textbf{Sparse Indexing for Freshman Flexibility:} To accommodate first-year students who have not yet received official College Roll Numbers (CRN) or Punjab Technical University Roll Numbers (URN), the database models enforce sparse unique indices on these fields. This allows freshmen to participate in early-semester trials without database collisions.
+  \item \textbf{Consolidated Participation Querying:} MongoDB aggregation pipelines have been formulated to query the \texttt{registrations} collection, grouping records by student reference and categorizing attendance into intra-college branch tournaments versus university-level representations.
+\end{enumerate}
+
+\subsection{Progress on Objective 2: Time-Window QR Physical Registration}
+\textbf{Objective Formulation:} \textit{To implement QR-code, time-window based registration that verifies physical presence and prevents proxy registration.}
+
+Progress on Objective 2 focuses on temporal constraint verification and on-field optical workflows:
+\begin{enumerate}
+  \item \textbf{Temporal Boundary Modeling:} The \texttt{Event} schema incorporates explicit \texttt{event\_date}, \texttt{event\_time}, and configurable registration window timestamps. These attributes define the precise window during which check-in requests are accepted.
+  \item \textbf{Cryptographic Token Architecture:} The backend utilizes Node.js cryptographic primitives to generate dynamic venue check-in tokens. These tokens are bound to specific tournament instances and expire automatically once the registration window elapses.
+  \item \textbf{Idempotency Verification:} The check-in validation controller incorporates duplicate-check queries. When an authenticated athlete scans the venue QR code, the system validates that no prior attendance record exists with status \texttt{present} before executing the state update.
+  \item \textbf{Frontend Camera Integration:} The React single-page application integrates standard mobile camera video streams, providing an on-field scanner interface designed for high legibility under outdoor daylight conditions.
+\end{enumerate}
+
+\subsection{Progress on Objective 3: Automated Certificate Issuance and Excel Reporting}
+\textbf{Objective Formulation:} \textit{To automate certificate issuance within the student portal and generate an Excel-based participation report for the Sports In-Charge.}
+
+Progress toward Objective 3 establishes automated credit calculation and credential generation:
+\begin{enumerate}
+  \item \textbf{Official Merit Marks Matrix Encoding:} The four-tier sports merit grading policy of Guru Nanak Dev Engineering College has been encoded directly into backend data structures. The matrix accurately awards 60 to 55 marks for International competitions, 55 to 50 marks for National/Inter-University meets, 50 to 45 marks for State/PTU tournaments, and 45 to 15 marks for Institute-level intra-college events.
+  \item \textbf{Certificate Schema Architecture:} The \texttt{certificates} collection schema is fully defined and indexed, capturing recipient references, tournament links, rank standing, issue dates, and unalterable verification identifiers.
+  \item \textbf{Structured Excel Reporting Specification:} The data formatting pipeline for ExcelJS has been designed in consultation with Sports In-Charge Ms. Gunjan. The target workbook structure organizes participants by branch, year, and tournament category, computing recommended sports marks to streamline semester-end academic submissions.
+\end{enumerate}
+
+\section{Completed Foundation Architecture}
+
+In addition to progress mapped against the primary objectives, the team has implemented the foundational security, authentication, and database infrastructure:
+
+\begin{itemize}
+  \item \textbf{Full Authentication Lifecycle:} The backend provides production-ready user signup, password hashing with bcryptjs (12 salt rounds), email verification via 6-digit cryptographic OTPs dispatched through Gmail SMTP over SSL port 465, and password reset workflows.
+  \item \textbf{Stateful Session Architecture with Role Concurrency:} Rather than relying on stateless tokens stored in vulnerable browser storage, SportSync implements stateful MongoDB sessions delivered via signed HTTP-only cookies (\texttt{sid}). The system enforces role-based concurrency caps (3 concurrent sessions for managers; 1 session for teachers, administrators, and students), automatically pruning older sessions when thresholds are exceeded.
+  \item \textbf{Automated Database Initialization (\texttt{setup.js}):} A dedicated configuration harness applies strict MongoDB \texttt{\$jsonSchema} validators and establishes compound, unique, and TTL indices directly on the MongoDB Atlas cluster.
+  \item \textbf{Monorepo Organization:} The repository is organized into distinct \texttt{server/} (Express REST API) and \texttt{client/} (React 19, Tailwind CSS 4, Vite) directories, establishing clear architectural boundaries and clean deployment pipelines.
+\end{itemize}
+
+\section{Technical Challenges Encountered and Overcome}
+
+During initial development, several non-trivial engineering obstacles were resolved:
+
+\begin{enumerate}
+  \item \textbf{Cross-Origin Session Cookie Delivery (CHIPS Compliance):} When frontend and backend services operate across different subdomains or cloud platforms, standard browsers reject third-party cookies. The session architecture was updated to enforce \texttt{sameSite: "none"}, \texttt{secure: true}, and \texttt{partitioned: true} (Cookies Having Independent Partitioned State), guaranteeing reliable session transport across diverse hosting environments.
+  \item \textbf{Freshman Student Roll Number Absence:} First-year engineering students frequently lack official college credentials during orientation athletic trials. Rather than making roll numbers strictly required or allowing unverified registrations, the schema utilizes sparse unique indices combined with an explicit provisional onboarding flow authorized by faculty coordinators.
+  \item \textbf{TTL Expiration and Attempt Throttling:} To prevent email verification abuse, OTP documents in MongoDB leverage background TTL indices that automatically expunge documents after 300 seconds. An attempt counter invalidates the OTP immediately if more than three invalid codes are submitted.
+\end{enumerate}
+
+\newpage
+\section{Roadmap Toward Final Evaluation}
+
+Following the successful midterm defense, development will proceed along the structured timeline detailed in Table~\ref{tab:roadmap}.
+
+\begin{table}[H]
+\centering
+\caption{Development Roadmap to Final Project Evaluation}
+\label{tab:roadmap}
+\vspace{0.3cm}
+\begin{tabular}{|p{3cm}|p{5.5cm}|p{4.5cm}|}
+\hline
+\textbf{Phase / Period} & \textbf{Milestone Objectives} & \textbf{Target Deliverable} \\
+\hline
+Phase 1 (Weeks 1--2) & Finalize QR check-in controller and test camera scanning at GNDEC sports oval. & Fully validated on-field QR attendance verification module. \\
+\hline
+Phase 2 (Weeks 3--4) & Implement team captain roster builder and member recruitment workflows. & Complete squad management for basketball and football tournaments. \\
+\hline
+Phase 3 (Weeks 5--6) & Integrate ExcelJS reporting module and dynamic PDF certificate generation. & Automated .xlsx report export and student digital certificate vault. \\
+\hline
+Phase 4 (Weeks 7--8) & Conduct end-to-end integration testing and pilot deployment with Ms. Gunjan. & Production-ready deployment and final project evaluation documentation. \\
+\hline
+\end{tabular}
+\end{table}

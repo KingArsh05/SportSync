@@ -1,0 +1,147 @@
+%% ============================================================
+%% ch7-screens.tex : Chapter 7: Output Screens
+%% Target: Exactly 6 pages (1 thematic section per page)
+%% ============================================================
+
+\chapter{Output Screens}
+
+This chapter presents the graphical user interfaces and administrative consoles implemented in the SportSync web application. The screens demonstrate end-to-end functionality across student-facing portals, on-ground mobile optical verification modules, venue projection modes, and administrative consoles designed for the Department of Physical Education and Sports at Guru Nanak Dev Engineering College.
+
+\section{Authentication and Account Onboarding}
+
+SportSync implements an onboarding flow with strict institutional credential validation and time-delimited one-time password verification.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{assets/screens/screen_01_login.png}
+  \caption{SportSync central login interface supporting signed session persistence.}
+  \label{fig:screen-login}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{assets/screens/screen_02_register_otp.png}
+  \caption{Cryptographic email OTP verification card with TTL countdown.}
+  \label{fig:screen-otp}
+\end{minipage}
+\end{figure}
+
+The authentication portal validates registered credentials against salt-hashed database entries, establishing authenticated sessions via signed HTTP-only cookies while enforcing role-specific concurrency limits. The OTP verification card intercepts new signups to confirm email authenticity via a 6-digit numeric token dispatched through a pooled SMTP transporter, governed by a 5-minute MongoDB TTL expiration index and a 3-attempt lockout threshold.
+
+\newpage
+\section{Student Athletic Dashboard and Event Discovery}
+
+The student portal centralizes athletic records and provides real-time event discovery for upcoming college trials and championships.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{assets/screens/screen_03_student_dashboard.png}
+\caption{Consolidated student athletic dashboard displaying multi-year participation ledger.}
+\label{fig:screen-dash}
+\end{figure}
+
+Fulfilling Objective 1, the dashboard aggregates the athlete's complete record across intra-college leagues and university tournaments, presenting cumulative event totals, recommended merit marks, and an authenticated ledger of attendance.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{assets/screens/screen_04_event_explorer.png}
+\caption{Filterable tournament discovery catalogue categorized by sport, gender, and level.}
+\label{fig:screen-explorer}
+\end{figure}
+
+The tournament directory enables students to browse active competitions, view designated sporting venues, inspect registration windows, and initiate enrollment for track, court, or field events.
+
+\newpage
+\section{Tournament Details and Team Roster Drafting}
+
+Detailed competition parameters and specialized squad management tools govern team-based tournament participation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{assets/screens/screen_05_event_detail.png}
+\caption{Tournament detail view displaying ground rules, scoring tiers, and check-in timer.}
+\label{fig:screen-detail}
+\end{figure}
+
+The tournament overview card displays venue assignments, governing faculty coordinators, official GNDEC merit marks tiers, and a synchronized countdown timer indicating check-in window status.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{assets/screens/screen_07_team_builder.png}
+\caption{Team captain squad nomination console showing roster capacity and player recruitment.}
+\label{fig:screen-team}
+\end{figure}
+
+For team sports such as football and basketball, the appointed squad captain utilizes the interactive squad builder to recruit eligible peers and lock the official roster before tournament kickoff.
+
+\newpage
+\section{On-Field Verification and Venue Projector Screen}
+
+Fulfilling Objective 2, the system validates physical sports ground attendance using dynamic venue QR tokens and mobile optical scanning.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.38\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{assets/screens/screen_06_qr_scanner_mobile.png}
+  \caption{Mobile optical check-in interface on athlete smartphone.}
+  \label{fig:screen-scanner}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{assets/screens/screen_09_venue_qr_display.png}
+  \caption{Full-screen venue projector interface with dynamic QR code and live ticker.}
+  \label{fig:screen-projector}
+\end{minipage}
+\end{figure}
+
+The mobile scanner interface allows student athletes to capture the dynamic venue QR code projected on the ground screen during the configured check-in interval. Upon scan submission, the backend executes an atomic verification pipeline that validates student eligibility, confirms tournament window validity, and issues an instant verified attendance badge.
+
+The high-contrast projector display mode is engineered specifically for outdoor college grounds and gymnasium displays, combining a continuously refreshed QR attendance token with a live ticker of arriving athletes to ensure total transparency.
+
+\newpage
+\section{Digital Certification and Statutory Verification}
+
+SportSync automates credential issuance and verifies statutory identification documents for inter-college university eligibility.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{assets/screens/screen_08_certificate_vault.png}
+\caption{Student digital certificate repository displaying issued credentials with unalterable IDs.}
+\label{fig:screen-vault}
+\end{figure}
+
+Addressing Objective 3, the certificate vault provides verified participants with immediate access to authenticated digital certificates. Each certificate features an unalterable institutional identifier and a dynamic PDF export pathway.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{assets/screens/screen_12_govt_profile.png}
+\caption{Statutory document verification console managing Aadhaar and academic marksheets.}
+\label{fig:screen-govt}
+\end{figure}
+
+The government profile module captures mandatory 12-digit Aadhaar credentials, secondary school marksheets, and digital specimen signatures required by the Association of Indian Universities for inter-college tournament participation.
+
+\newpage
+\section{Sports In-Charge Marks Table and Freshman Desk}
+
+Administrative consoles empower the Sports In-Charge to conduct academic merit scoring, generate official reports, and manage first-year registrations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{assets/screens/screen_10_admin_marks_table.png}
+\caption{Sports In-Charge master marks consolidation table with automated GNDEC merit calculation.}
+\label{fig:screen-marks}
+\end{figure}
+
+The administrative marks table computes internal assessment sports points across departments according to the official GNDEC merit matrix. The interface supports multi-criteria filtering by branch and year, and provides a one-click export generating styled Microsoft Excel (.xlsx) workbooks for academic grading.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{assets/screens/screen_11_provisional_desk.png}
+\caption{Administrative desk for provisioning temporary participation credentials for freshmen.}
+\label{fig:screen-prov}
+\end{figure}
+
+The provisional management desk eliminates institutional onboarding bottlenecks by allowing authorized faculty to provision temporary trial accounts for newly admitted first-year students prior to formal university roll number issuance.

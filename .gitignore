@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
+*/.env
+*/.env.*
+
+# OS files
+.DS_Store
+*/.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Build outputs
+dist/
+build/
+*/dist/
+*/build/
+
+# LaTeX build outputs
+docs/midterm-report/latex/*.aux
+docs/midterm-report/latex/*.log
+docs/midterm-report/latex/*.out
+docs/midterm-report/latex/*.toc
+docs/midterm-report/latex/*.synctex.gz
+docs/midterm-report/latex/chapters/*.aux
+
+# IDE & Editor caches
+.vscode/
+.idea/
+*.swp
+*.swo

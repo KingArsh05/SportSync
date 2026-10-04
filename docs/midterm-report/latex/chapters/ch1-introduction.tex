@@ -1,0 +1,110 @@
+%% ============================================================
+%% ch1-introduction.tex : Chapter 1: Introduction
+%% ============================================================
+
+\chapter{Introduction}
+\enlargethispage{\baselineskip}
+
+\section{Project Overview}
+
+Guru Nanak Dev Engineering College, Ludhiana, established in 1956, maintains an active sporting culture alongside its engineering curriculum. The Department of Physical Education and Sports oversees athletic activities spanning two broad categories: intra-college tournaments and inter-college university championships. Intra-college competitions encompass departmental tournaments, inter-year leagues, and the annual athletics meet across disciplines including athletics, football, basketball, cricket, volleyball, badminton, table tennis, chess, and weightlifting. Inter-college competitions involve official college delegations representing Guru Nanak Dev Engineering College at IKGPTU tournaments, North-Zone Inter-University meets, All-India Inter-University championships, and state meets.
+
+Collegiate sports administration requires tracking hundreds of student athletes across departments, academic years, and sporting disciplines. At the conclusion of every semester, Sports In-Charge Ms. Gunjan consolidates participation records to allocate physical fitness credits, verify internal assessment marks, prepare nomination dossiers for university trials, and supply validated metrics for accreditation bodies including NBA and NAAC.
+
+Currently, sports administration relies on disparate paper registers, referee scoresheets, and manually compiled spreadsheets. A student representing their branch in basketball and subsequently representing the college at university championships accumulates records across disconnected files. When a verified sporting history is required, administrative staff must manually locate and transcribe records from multiple paper archives.
+
+SportSync (under backend alias AreNova) provides a centralized digital records and verification platform for GNDEC. Every student athlete maintains a single, verified sporting profile. The platform captures event registrations, enforces verifiable attendance through dynamic time-window QR codes on the field, automates digital certificate generation, and produces structured analytical reports for the Sports In-Charge.
+
+\newpage
+\section{Problem Statement}
+
+Consultations with Project Mentor Dr. Kapil Sharma and Sports In-Charge Ms. Gunjan identified three persistent operational bottlenecks that hinder sports administration at Guru Nanak Dev Engineering College:
+
+\subsection{Fragmentation of Student Participation Data}
+Student participation records are currently distributed across isolated records. Departmental coordinators maintain branch lists, while the central sports department archives university-level representations. When an athlete applies for academic sports grace marks or requests placement verification, administrative staff cannot retrieve a unified athletic transcript. Compiling records requires cross-referencing multiple paper registers, leading to clerical delays and accidental omissions. A unified longitudinal ledger is required to consolidate all tournaments, trials, and championships into a single per-student profile.
+
+\subsection{Proxy Registration and Lack of Physical Attendance Verification}
+Traditional online registration forms distribute open hyperlinks that permit students to register for events remotely without attending the sports ground. During selection matches and trials, registered rosters display substantial discrepancies compared to actual physical attendees, as students register absent peers. This practice disrupts tournament brackets, creates referee confusion, and compromises attendance rosters utilized for academic grace marks. Enforcing physical presence requires tying registration check-in directly to a dynamic, time-delimited cryptographic QR token displayed at the sports venue.
+
+\subsection{Manual Certificate Preparation and Verification Delays}
+Following the conclusion of tournaments, administrative staff must manually transcribe student names, university roll numbers, departmental affiliations, and tournament positions onto printed certificate blanks. In multi-day tournaments involving several hundred competitors, drafting, signing, stamping, and distributing individual certificates consumes weeks of administrative labor. Furthermore, physical certificates are vulnerable to loss, damage, and duplication. Automating certificate issuance within the student portal and enabling Excel exports with auto-calculated merit marks eliminates this clerical overhead and ensures tamper-evident verification.
+
+\newpage
+%% Objectives presented on a neat, dedicated separate page
+\section{Objectives of the Project}
+
+The primary objective of this project is to build a reliable, presence-verified, and easily accessible record of student sporting participation and achievement across Guru Nanak Dev Engineering College. The specific objectives, as formulated and approved in the project synopsis, are:
+
+\vspace{0.3cm}
+\begin{enumerate}
+  \item \textbf{Objective 1:} To build a consolidated, per-student record of participation across intra- and inter-college sports events.
+  \item \textbf{Objective 2:} To implement QR-code, time-window based registration that verifies physical presence and prevents proxy registration.
+  \item \textbf{Objective 3:} To automate certificate issuance within the student portal and generate an Excel-based participation report for the Sports In-Charge.
+\end{enumerate}
+
+\newpage
+\section{Methodology and Implementation Approach}
+
+To satisfy these objectives, the development process follows a modular software engineering lifecycle structured into distinct analytical and technical phases. These three core objectives directly dictate the architectural divisions of the SportSync platform: Objective~1 governs profile aggregation and historical ledgers, Objective~2 establishes venue QR token generation and attendance validation, and Objective~3 drives the digital certificate vault and administrative Excel reporting engine.
+
+\subsection{Institutional Requirements Gathering}
+The team conducted iterative interviews with Sports In-Charge Ms. Gunjan and faculty mentors in the Department of Computer Science and Engineering. These sessions documented the exact scoring matrices, registration timelines, team composition rules, and document verification standards utilized at Guru Nanak Dev Engineering College.
+
+\subsection{Database Architecture and Relational Modeling}
+Because student athletic data encompasses identity attributes, document proofs, event configurations, attendance timestamps, and merit grades, the data layer was organized using MongoDB Atlas with strict schema validators. Schema models isolate account credentials, athlete profiles, uploaded identity documents, tournament parameters, attendance logs, and generated certificates.
+
+\subsection{Security and Concurrency Management}
+Unlike public web portals that rely on stateless tokens, SportSync implements stateful, role-based session management stored in MongoDB. Session limits prevent credential sharing by restricting concurrent logins according to user hierarchy. Managers maintain up to three concurrent sessions, while teachers, administrators, and students are restricted to a single active session. All session tokens are delivered via signed, HTTP-only cookies protected by Partitioned Attributes for secure cross-origin communication.
+
+\subsection{On-Field Cryptographic Verification}
+To defeat proxy registrations, attendance verification couples physical venue presence with temporal constraints. An administrator initiates an event at the sports complex, generating a venue QR token. Students present at the ground scan the code through their mobile devices. The backend server verifies that the scan timestamp falls strictly within the configured time window, simultaneously checking for duplicate scan submissions to preserve idempotency.
+
+\section{Official GNDEC Sports Merit Marks Matrix}
+
+A core administrative function of SportSync is assisting the Sports In-Charge with the objective computation of recommended sports merit marks. Under college regulations, internal assessment grades and sports credits are determined by tournament level and finishing position. The system automates this computation according to the official matrix established by Guru Nanak Dev Engineering College:
+
+\begin{table}[H]
+\centering
+\caption{Official GNDEC Sports Merit Marks Matrix}
+\label{tab:merit-matrix}
+\vspace{0.2cm}
+\begin{tabular}{|p{4.2cm}|c|c|c|c|}
+\hline
+\textbf{Tournament Level} & \textbf{1st Pos.} & \textbf{2nd Pos.} & \textbf{3rd Pos.} & \textbf{Part.} \\
+\hline
+International Level & 60 Marks & 58 Marks & 56 Marks & 55 Marks \\
+\hline
+National / Inter-University & 55 Marks & 53 Marks & 51 Marks & 50 Marks \\
+\hline
+State / University (PTU) & 50 Marks & 48 Marks & 46 Marks & 45 Marks \\
+\hline
+Institute Level (Intra-College) & 45 Marks & 43 Marks & 41 Marks & 15 Marks \\
+\hline
+\end{tabular}
+\end{table}
+
+This matrix is encoded directly into backend business logic. When an event is marked completed, the system calculates the appropriate merit score for each verified participant, integrating these scores directly into the master analytical export generated for the sports department.
+
+\section{Scope and Boundaries}
+
+Defining the precise boundaries of SportSync ensures focus on core administrative pain points while maintaining compatibility with broader university portals.
+
+\subsection{System Scope}
+The platform delivers end-to-end management of sports events at Guru Nanak Dev Engineering College. The functional scope includes:
+\begin{enumerate}[label=(\alph*)]
+  \item Multi-role account lifecycle management for students, faculty mentors, department managers, and sports administrators.
+  \item Provisional onboarding mechanisms for first-year engineering students who lack permanent university roll numbers.
+  \item Cloud-backed document upload and verification workflows for inter-college athletes requiring government identity cards, matriculation certificates, and medical fitness certificates.
+  \item Administrative scheduling for both individual athletic trials and multi-player team sports including captain nomination and roster creation.
+  \item Dynamic on-venue attendance logging through time-delimited QR tokens.
+  \item Automated digital certificate production with unique cryptographic verification identifiers.
+  \item Automated generation of formatted Microsoft Excel workbooks summarizing yearly athletic involvement and calculated merit marks.
+\end{enumerate}
+
+\subsection{System Limitations}
+SportSync is designed as a dedicated departmental tool rather than a replacement for the central university academic portal. Specific operational boundaries include:
+\begin{enumerate}[label=(\alph*)]
+  \item Final mark submission: SportSync computes and compiles recommended sports merit marks, but final grade submission into official university transcripts remains under the administrative authority of the Sports In-Charge.
+  \item Hardware reliance: On-field attendance verification requires the student to possess a camera-enabled smartphone with active cellular connectivity at the sports venue.
+  \item Institutional boundary: The platform is customized to the specific organizational structure, courses, branches, and scoring policies of Guru Nanak Dev Engineering College.
+\end{enumerate}
