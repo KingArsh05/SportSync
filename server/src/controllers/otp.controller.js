@@ -37,55 +37,80 @@ export const registerOtpSender = asyncHandler(async (req, res) => {
     if (user.is_email_verified) {
       throw new ApiError(400, "Email already verified. Please login.");
     }
-  }
 
-  const now = Date.now();
-  const otpExpiryMs = 5 * 60 * 1000;
+    const now = Date.now();
+    const otpExpiryMs = 5 * 60 * 1000;
 
-  const existingOtp = await Otp.findOne({ email: normalizedEmail }).lean();
-  if (existingOtp) {
-    const ageMs = now - new Date(existingOtp.createdAt).getTime();
+    const existingOtp = await Otp.findOne({ email: normalizedEmail }).lean();
+    if (existingOtp) {
+      const ageMs = now - new Date(existingOtp.createdAt).getTime();
 
-    if (ageMs < otpExpiryMs) {
-      const remainingMs = otpExpiryMs - ageMs;
-      const remainingMinutes = Math.ceil(remainingMs / 60000);
+      if (ageMs < otpExpiryMs) {
+        const remainingMs = otpExpiryMs - ageMs;
+        const remainingMinutes = Math.ceil(remainingMs / 60000);
+
+        return res
+          .status(200)
+          .json(
+            new ApiResponse(
+              { remainingMinutes },
+              "OTP already sent. Please check your email."
+            )
+          );
+      }
+    } else {
+      const otp = otpGenerator();
+
+      try {
+        await Otp.create({
+          email: normalizedEmail,
+          otp,
+          otp_type: "registration",
+          createdAt: new Date(),
+        });
+      } catch (err) {
+        console.error("❌ OTP document creation failed:", err.message);
+        await User.deleteOne({
+          email: normalizedEmail,
+          is_email_verified: false,
+        });
+        throw new ApiError(500, "Failed to generate OTP. Please try again.");
+      }
+
+      try {
+        await mailSender(
+          normalizedUsername,
+          normalizedEmail,
+          otp,
+          "registration"
+        );
+      } catch (err) {
+        console.error("❌ OTP Mail Failed:", normalizedEmail, err.message);
+
+        await Promise.allSettled([
+          Otp.deleteOne({ email: normalizedEmail }),
+          User.deleteOne({ email: normalizedEmail, is_email_verified: false }),
+        ]);
+
+        throw new ApiError(500, "Failed to send OTP. Please try again.");
+      }
 
       return res
         .status(200)
         .json(
           new ApiResponse(
-            { remainingMinutes },
-            "OTP already sent. Please check your email."
+            null,
+            "OTP sent successfully! Please verify your email."
           )
         );
     }
-  } else {
-    const otp = otpGenerator();
-
-    try {
-      await Otp.create({
-        email: normalizedEmail,
-        otp,
-        otp_type: "registration",
-        createdAt: new Date(),
-      });
-    } catch (err) {
-      console.error("❌ OTP document creation failed:", err.message);
-      await User.deleteOne({
-        email: normalizedEmail,
-        is_email_verified: false,
-      });
-      throw new ApiError(500, "Failed to generate OTP. Please try again.");
-    }
   }
-
-  const hashedPassword = await bcrypt.hash(password, 12);
 
   try {
     await User.create({
       username: normalizedUsername,
       email: normalizedEmail,
-      password: hashedPassword,
+      password: password,
       role: "student",
       status: "active",
       is_email_verified: false,

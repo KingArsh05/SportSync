@@ -20,7 +20,10 @@ export const loginUser = asyncHandler(async (req, res) => {
 
   const existingSid = req.signedCookies?.sid;
   if (existingSid) {
-    await Session.findByIdAndDelete(existingSid);
+    await Session.findOneAndUpdate(
+      { _id: existingSid, status: "logged_in" },
+      { status: "expired" }
+    );
     res.clearCookie("sid", cookieOptions);
   }
 
@@ -30,7 +33,6 @@ export const loginUser = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Email and password are required.");
   }
 
-  // Single indexed query to MongoDB
   const user = await User.findOne({ email: normalizedEmail });
 
   if (!user) {
@@ -58,36 +60,35 @@ export const loginUser = asyncHandler(async (req, res) => {
   let sessionLimit;
 
   switch (user.role) {
-    case "Manager":
+    case "manager":
       sessionLimit = 3;
       sessionDuration = 30 * 24 * 60 * 60 * 1000; // 30 days
       break;
 
-    case "Admin":
+    case "admin":
       sessionLimit = 1;
       sessionDuration = 3 * 24 * 60 * 60 * 1000; // 3 days
       break;
 
-    case "Teacher":
+    case "teacher":
       sessionLimit = 1;
       sessionDuration = 7 * 24 * 60 * 60 * 1000; // 7 days
       break;
 
-    case "Student":
+    case "student":
     default:
       sessionLimit = 1;
       sessionDuration = 3 * 24 * 60 * 60 * 1000; // 3 days
       break;
   }
 
-  // Automatically mark any expired sessions for this user as logged_out
   await Session.updateMany(
     {
       userId: user._id,
       status: "logged_in",
       expiresAt: { $lte: new Date() },
     },
-    { status: "logged_out" }
+    { status: "expired" }
   );
 
   // Fetch all still active (logged_in and not expired) sessions
@@ -98,7 +99,6 @@ export const loginUser = asyncHandler(async (req, res) => {
     createdAt: 1,
   });
 
-  // Invalidate oldest sessions if active count meets or exceeds the limit
   const excessCount = allUserSessions.length - sessionLimit + 1;
   if (excessCount > 0) {
     const sessionsToLogout = allUserSessions
@@ -107,7 +107,7 @@ export const loginUser = asyncHandler(async (req, res) => {
 
     await Session.updateMany(
       { _id: { $in: sessionsToLogout } },
-      { status: "logged_out" }
+      { status: "expired" }
     );
   }
 

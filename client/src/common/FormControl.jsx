@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useFormContext, Controller } from "react-hook-form";
 import { useTheme } from "../context/ThemeContext";
 
@@ -161,8 +161,8 @@ export function FormInput({
   } ${
     error
       ? darkMode
-        ? "!bg-rose-950/25 !border-rose-500/80 text-white placeholder:text-rose-300/40 focus:!border-rose-500 focus:ring-4 focus:ring-rose-500/20 autofill:shadow-[inset_0_0_0px_1000px_#270711] autofill:[-webkit-text-fill-color:#ffffff]"
-        : "!bg-rose-50/70 !border-rose-400 text-slate-900 placeholder:text-rose-400/60 focus:!border-rose-500 focus:ring-4 focus:ring-rose-500/15 autofill:shadow-[inset_0_0_0px_1000px_#fff1f2] autofill:[-webkit-text-fill-color:#0f172a]"
+        ? "bg-rose-950/25 border-rose-500/80 text-white placeholder:text-rose-300/40 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/20 autofill:shadow-[inset_0_0_0px_1000px_#270711] autofill:[-webkit-text-fill-color:#ffffff]"
+        : "bg-rose-50/70 border-rose-400 text-slate-900 placeholder:text-rose-400/60 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/15 autofill:shadow-[inset_0_0_0px_1000px_#fff1f2] autofill:[-webkit-text-fill-color:#0f172a]"
       : darkMode
         ? "bg-[#0c1933]/70 hover:bg-[#0e1e3d]/80 focus:bg-[#0c1933] border-slate-700/60 hover:border-slate-600 text-slate-100 placeholder:text-slate-400/60 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-500/20 autofill:shadow-[inset_0_0_0px_1000px_#0c1933] autofill:[-webkit-text-fill-color:#f1f5f9]"
         : "bg-slate-50/70 hover:bg-slate-100/70 focus:bg-white border-slate-200/90 hover:border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15 shadow-xs autofill:shadow-[inset_0_0_0px_1000px_#f8fafc] autofill:[-webkit-text-fill-color:#0f172a]"
@@ -315,9 +315,7 @@ export function FormSelect({
   className = "",
   disabled = false,
   errors: explicitErrors,
-  register,
   dropdownPlacement = "bottom",
-  ...rest
 }) {
   const { darkMode } = useTheme();
   const formContext = useFormContext();
@@ -392,8 +390,8 @@ export function FormSelect({
                 } ${
                   error
                     ? darkMode
-                      ? "!bg-rose-950/25 !border-rose-500/80 text-white focus:!border-rose-500 focus:ring-4 focus:ring-rose-500/20"
-                      : "!bg-rose-50/70 !border-rose-400 text-slate-900 focus:!border-rose-500 focus:ring-4 focus:ring-rose-500/15"
+                      ? "bg-rose-950/25 border-rose-500/80 text-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/20"
+                      : "bg-rose-50/70 border-rose-400 text-slate-900 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/15"
                     : darkMode
                       ? "bg-[#0c1933]/70 hover:bg-[#0e1e3d]/80 border-slate-700/60 hover:border-slate-600 text-slate-100 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-500/20"
                       : "bg-slate-50/70 hover:bg-slate-100/70 focus:bg-white border-slate-200/90 hover:border-slate-300 text-slate-900 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15 shadow-xs"
@@ -427,7 +425,7 @@ export function FormSelect({
                 <div
                   className={`absolute ${
                     openUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
-                  } left-0 min-w-full w-max max-w-[340px] z-50 rounded-xl border shadow-xl overflow-hidden py-1 backdrop-blur-md transition-all duration-150 ${
+                  } left-0 min-w-full w-max max-w-85 z-50 rounded-xl border shadow-xl overflow-hidden py-1 backdrop-blur-md transition-all duration-150 ${
                     darkMode
                       ? "bg-[#0c1933] border-slate-700/80 text-slate-100 shadow-black/60"
                       : "bg-white border-slate-200 text-slate-900 shadow-slate-200/80"
@@ -552,8 +550,8 @@ export function FormNumberStepper({
               className={`flex items-center rounded-xl border h-12 transition-all duration-200 ${
                 error
                   ? darkMode
-                    ? "!bg-rose-950/25 !border-rose-500/80"
-                    : "!bg-rose-50/70 !border-rose-400"
+                    ? "bg-rose-950/25 border-rose-500/80"
+                    : "bg-rose-50/70 border-rose-400"
                   : darkMode
                     ? "bg-[#0c1933]/70 border-slate-700/60 hover:border-slate-600"
                     : "bg-slate-50/70 border-slate-200/90 hover:border-slate-300 shadow-xs"
@@ -656,8 +654,8 @@ export function FormTextarea({
   const textareaBase = `w-full rounded-xl px-4 py-3 text-sm outline-none transition-all duration-200 border resize-y ${
     error
       ? darkMode
-        ? "!bg-rose-950/25 !border-rose-500/80 text-white placeholder:text-rose-300/40 focus:!border-rose-500 focus:ring-4 focus:ring-rose-500/20"
-        : "!bg-rose-50/70 !border-rose-400 text-slate-900 placeholder:text-rose-400/60 focus:!border-rose-500 focus:ring-4 focus:ring-rose-500/15"
+        ? "bg-rose-950/25 border-rose-500/80 text-white placeholder:text-rose-300/40 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/20"
+        : "bg-rose-50/70 border-rose-400 text-slate-900 placeholder:text-rose-400/60 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/15"
       : darkMode
         ? "bg-[#0c1933]/70 hover:bg-[#0e1e3d]/80 focus:bg-[#0c1933] border-slate-700/60 hover:border-slate-600 text-slate-100 placeholder:text-slate-400/60 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-500/20"
         : "bg-slate-50/70 hover:bg-slate-100/70 focus:bg-white border-slate-200/90 hover:border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15 shadow-xs"

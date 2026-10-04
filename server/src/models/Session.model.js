@@ -8,7 +8,7 @@ const sessionSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["logged_in", "logged_out"],
+      enum: ["logged_in", "logged_out", "expired"],
       default: "logged_in",
     },
     createdAt: {

@@ -426,7 +426,7 @@ try {
         },
         status: {
           bsonType: "string",
-          enum: ["logged_in", "logged_out"],
+          enum: ["logged_in", "logged_out", "expired"],
           description: "Session status state",
         },
         createdAt: {

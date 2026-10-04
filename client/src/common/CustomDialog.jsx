@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useTheme } from "../context/ThemeContext";
 
 /**
@@ -96,25 +96,25 @@ export default function CustomDialog({
     info: {
       badgeBg: darkMode ? "bg-cyan-500/15 text-cyan-400 border-cyan-500/30" : "bg-cyan-50 text-cyan-600 border-cyan-200",
       glowColor: "rgba(6, 182, 212, 0.25)",
-      btnBg: "bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-[0_4px_20px_rgba(6,182,212,0.35)] text-white",
+      btnBg: "bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-[0_4px_20px_rgba(6,182,212,0.35)] text-white",
       Icon: InfoIcon,
     },
     success: {
       badgeBg: darkMode ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" : "bg-emerald-50 text-emerald-600 border-emerald-200",
       glowColor: "rgba(16, 185, 129, 0.25)",
-      btnBg: "bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-[0_4px_20px_rgba(16,185,129,0.35)] text-white",
+      btnBg: "bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-[0_4px_20px_rgba(16,185,129,0.35)] text-white",
       Icon: SuccessIcon,
     },
     warning: {
       badgeBg: darkMode ? "bg-amber-500/15 text-amber-400 border-amber-500/30" : "bg-amber-50 text-amber-600 border-amber-200",
       glowColor: "rgba(245, 158, 11, 0.25)",
-      btnBg: "bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 shadow-[0_4px_20px_rgba(245,158,11,0.35)] text-white",
+      btnBg: "bg-linear-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 shadow-[0_4px_20px_rgba(245,158,11,0.35)] text-white",
       Icon: WarningIcon,
     },
     danger: {
       badgeBg: darkMode ? "bg-rose-500/15 text-rose-400 border-rose-500/30" : "bg-rose-50 text-rose-600 border-rose-200",
       glowColor: "rgba(244, 63, 94, 0.25)",
-      btnBg: "bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 shadow-[0_4px_20px_rgba(244,63,94,0.35)] text-white",
+      btnBg: "bg-linear-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 shadow-[0_4px_20px_rgba(244,63,94,0.35)] text-white",
       Icon: DangerIcon,
     },
   };
@@ -157,16 +157,16 @@ export default function CustomDialog({
             : `0 20px 40px rgba(0,0,0,0.1), 0 0 25px ${currentTheme.glowColor}`,
         }}
       >
-        {/* Top Accent Gradient Bar */}
+        {/* Top Accent linear Bar */}
         <div
           className={`absolute top-0 left-0 right-0 h-1.5 ${
             variant === "danger"
-              ? "bg-gradient-to-r from-rose-500 via-red-500 to-orange-500"
+              ? "bg-linear-to-r from-rose-500 via-red-500 to-orange-500"
               : variant === "warning"
-              ? "bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500"
+              ? "bg-linear-to-r from-amber-400 via-orange-500 to-yellow-500"
               : variant === "success"
-              ? "bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500"
-              : "bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500"
+              ? "bg-linear-to-r from-emerald-400 via-teal-500 to-cyan-500"
+              : "bg-linear-to-r from-cyan-400 via-blue-500 to-indigo-500"
           }`}
         />
 

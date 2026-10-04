@@ -9,6 +9,7 @@ export default function Step3Success() {
   const navigate = useNavigate();
   const { user, checkAuth } = useAuth();
   const [countdown, setCountdown] = useState(REDIRECT_SECONDS);
+  const [isStarted, setIsStarted] = useState(false);
   const hasRedirected = useRef(false);
   const { darkMode } = useTheme();
 
@@ -27,31 +28,25 @@ export default function Step3Success() {
   }, [navigate]);
 
   useEffect(() => {
+    // Start CSS transition on mount
+    const startTimer = setTimeout(() => setIsStarted(true), 50);
+
     const interval = setInterval(() => {
       setCountdown((prev) => {
         if (prev <= 1) {
           clearInterval(interval);
+          safeRedirect();
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
 
-    const timeout = setTimeout(safeRedirect, REDIRECT_SECONDS * 1000);
-
     return () => {
+      clearTimeout(startTimer);
       clearInterval(interval);
-      clearTimeout(timeout);
     };
   }, [safeRedirect]);
-
-  useEffect(() => {
-    if (countdown === 0) {
-      safeRedirect();
-    }
-  }, [countdown, safeRedirect]);
-
-  const progressPercent = ((REDIRECT_SECONDS - countdown) / REDIRECT_SECONDS) * 100;
 
   return (
     <div
@@ -92,7 +87,7 @@ export default function Step3Success() {
               aria-hidden="true"
             />
             {/* Coin Flipper Container */}
-            <div className="relative w-15 h-15 rounded-full transition-transform duration-700 transform-3d group-hover:transform-[rotateY(180deg)] shadow-lg">
+            <div className="relative w-14 h-14 rounded-full transition-transform duration-700 transform-3d group-hover:transform-[rotateY(180deg)] shadow-lg">
               {/* Front: ARENOVA Logo */}
               <div
                 className={`absolute inset-0 w-full h-full rounded-full border flex items-center justify-center p-2 backface-hidden transition-colors duration-300 ${
@@ -131,15 +126,60 @@ export default function Step3Success() {
             </svg>
           </div>
 
-          {/* 2. Premium Animated Emerald-Cyan Victory Check Crest */}
-          <div className="relative group">
-            {/* Pulsing Ambient Halo */}
-            <div className="absolute -inset-2.5 rounded-full bg-linear-to-tr from-emerald-400 via-teal-400 to-cyan-400 opacity-40 blur-lg animate-pulse" />
-            {/* Checkmark Capsule with Precision Border */}
-            <div className="relative w-15 h-15 rounded-full bg-linear-to-tr from-emerald-500/20 via-teal-500/15 to-cyan-500/20 border-2 border-emerald-400/80 flex items-center justify-center text-emerald-400 shadow-[0_0_25px_rgba(16,185,129,0.35)] backdrop-blur-sm">
-              <svg className="w-8 h-8 drop-shadow-[0_2px_8px_rgba(16,185,129,0.6)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
+          {/* 2. Premium 3D Flippable Victory Check Crest with Aura */}
+          <div
+            className="group relative inline-flex items-center justify-center cursor-pointer perspective-[1000px] select-none"
+            title="Hover to flip victory crest"
+          >
+            {/* Cinematic Emerald-Cyan Ambient Aura */}
+            <div
+              className="absolute -inset-2 rounded-full bg-linear-to-tr from-emerald-400 via-teal-400 to-cyan-400 opacity-40 blur-md group-hover:opacity-95 group-hover:blur-xl group-hover:scale-125 group-hover:rotate-180 transition-all duration-700 pointer-events-none"
+              aria-hidden="true"
+            />
+            {/* Dynamic Orbit Rim */}
+            <div
+              className="absolute -inset-1 rounded-full bg-linear-to-tr from-emerald-400 via-teal-400 to-cyan-400 opacity-60 group-hover:opacity-100 group-hover:rotate-180 transition-all duration-700 pointer-events-none"
+              aria-hidden="true"
+            />
+            {/* Coin Flipper Container */}
+            <div className="relative w-14 h-14 rounded-full transition-transform duration-700 transform-3d group-hover:transform-[rotateY(180deg)] shadow-lg">
+              {/* Front: Emerald-Cyan Victory Check */}
+              <div
+                className={`absolute inset-0 w-full h-full rounded-full border flex items-center justify-center backface-hidden transition-colors duration-300 ${
+                  darkMode
+                    ? "bg-[#09152b] border-emerald-400/50 shadow-[0_0_20px_rgba(16,185,129,0.3)] text-emerald-400"
+                    : "bg-white border-emerald-300/80 shadow-md text-emerald-500"
+                }`}
+              >
+                <svg
+                  className="w-7 h-7 drop-shadow-[0_2px_8px_rgba(16,185,129,0.5)] transition-transform duration-300 group-hover:scale-110"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth="3"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+
+              {/* Back: Verified Seal Checkmark */}
+              <div
+                className={`absolute inset-0 w-full h-full rounded-full border flex items-center justify-center backface-hidden transform-[rotateY(180deg)] transition-colors duration-300 ${
+                  darkMode
+                    ? "bg-[#09152b] border-cyan-400/50 shadow-[0_0_20px_rgba(6,182,212,0.3)] text-cyan-400"
+                    : "bg-white border-cyan-300/80 shadow-md text-cyan-500"
+                }`}
+              >
+                <svg
+                  className="w-7 h-7 drop-shadow-[0_2px_8px_rgba(6,182,212,0.5)] transition-transform duration-300 group-hover:scale-110"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth="3"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
             </div>
           </div>
         </div>
@@ -214,18 +254,47 @@ export default function Step3Success() {
         </div>
 
         {/* Dynamic Countdown & Smooth Linear Tracker */}
-        <div className="w-full mb-5">
-          <div className="flex items-center justify-between text-xs font-semibold mb-2">
-            <span className={`flex items-center gap-1.5 ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              <span>Redirecting to Sports Portal</span>
+        <div
+          className={`w-full p-3 sm:p-3.5 rounded-2xl border transition-colors mb-5 ${
+            darkMode
+              ? "bg-[#0c1933]/50 border-slate-700/60"
+              : "bg-slate-50/70 border-slate-200/80"
+          }`}
+        >
+          <div className="flex items-center justify-between text-xs font-semibold mb-2.5">
+            <span
+              className={`flex items-center gap-2 ${
+                darkMode ? "text-slate-300" : "text-slate-600"
+              }`}
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500" />
+              </span>
+              <span className="tracking-tight">Redirecting to Sports Portal</span>
             </span>
-            <span className="font-bold text-cyan-400 font-mono">{countdown}s</span>
+            <span
+              className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-bold border transition-colors ${
+                darkMode
+                  ? "bg-cyan-950/40 text-cyan-300 border-cyan-800/40"
+                  : "bg-cyan-50 text-cyan-700 border-cyan-200"
+              }`}
+            >
+              {countdown}s
+            </span>
           </div>
-          <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800/80 overflow-hidden">
+
+          <div
+            className={`w-full h-2 rounded-full overflow-hidden transition-colors ${
+              darkMode ? "bg-slate-800/90" : "bg-slate-200/80"
+            }`}
+          >
             <div
-              className="h-full bg-linear-to-r from-cyan-400 via-blue-500 to-purple-500 transition-all duration-1000 ease-linear rounded-full"
-              style={{ width: `${progressPercent}%` }}
+              className={`h-full bg-linear-to-r from-[#00b4d8] via-[#0077b6] to-[#7209b7] rounded-full shadow-[0_0_12px_rgba(0,180,216,0.6)] ${
+                isStarted
+                  ? "w-full transition-[width] duration-4000 ease-linear"
+                  : "w-0"
+              }`}
             />
           </div>
         </div>

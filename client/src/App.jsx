@@ -25,7 +25,7 @@ function App() {
 
             {/* Protected Portal Route */}
             <Route
-              path="/portal/*"
+              path="/portal"
               element={
                 <ProtectedRoute>
                   <MainPortal />

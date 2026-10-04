@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useFormContext } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import FormControl from "../../common/FormControl";
@@ -10,6 +10,7 @@ import axios from "axios";
 
 export default function Step1Credentials({ nextStep }) {
   const API_URL = import.meta.env.VITE_API_URL;
+  const navigate = useNavigate();
   const { darkMode } = useTheme();
   const { login } = useAuth();
 
@@ -19,6 +20,8 @@ export default function Step1Credentials({ nextStep }) {
     title: "",
     description: "",
     variant: "danger",
+    confirmText: "Okay",
+    onConfirm: null,
   });
 
   const closeDialog = () => {
@@ -44,23 +47,62 @@ export default function Step1Credentials({ nextStep }) {
         setDialogConfig({
           isOpen: true,
           title: "Login Failed",
-          description: response?.message || "Unable to log in. Please check your credentials and try again.",
+          description:
+            response?.message ||
+            "Unable to log in. Please check your credentials and try again.",
           variant: "danger",
         });
       }
     } catch (error) {
-      const errorMessage =
+      const errMsg =
         error.response?.data?.message ||
         "Server error. Please check your internet connection and try again.";
-
-      setDialogConfig({
-        isOpen: true,
-        title: "Login Error",
-        description: errorMessage,
-        variant: "danger",
-      });
-
-      reset({ email: data.email, password: "" });
+      if (errMsg.includes("verify your email")) {
+        reset({
+          email: "",
+          password: "",
+        });
+        setDialogConfig({
+          isOpen: true,
+          title: "Login Failed",
+          description:
+            "Your Email is not verified. Please verify your email and try again.",
+          variant: "danger",
+          confirmText: "Verify Email",
+          onConfirm: () => {
+            closeDialog();
+            navigate("/register");
+          },
+        });
+      } else if (errMsg.includes("inactive")) {
+        reset({
+          email: "",
+          password: "",
+        });
+        setDialogConfig({
+          isOpen: true,
+          title: "Login Failed",
+          description:
+            "Your account is inactive. Please contact the administrator for assistance.",
+          variant: "danger",
+          confirmText: "Okay",
+          onConfirm: () => {
+            closeDialog();
+            navigate("/");
+          },
+        });
+      } else {
+        setDialogConfig({
+          isOpen: true,
+          title: "Login Failed",
+          description: errMsg,
+          variant: "danger",
+          confirmText: "Okay",
+          onConfirm: () => {
+            closeDialog();
+          },
+        });
+      }
     }
   };
 
@@ -147,12 +189,9 @@ export default function Step1Credentials({ nextStep }) {
           : "bg-white border-slate-100 shadow-[0_20px_60px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.03)]"
       }`}
     >
-
       {/* Main Content: Brand Header + Form Fields */}
       <div>
-        <AuthBrandHeader
-          title="Login In Your Credentials"
-        />
+        <AuthBrandHeader title="Login In Your Credentials" />
 
         {/* Input Fields Container with deliberate vertical rhythm */}
         <div className="mt-4">
@@ -205,9 +244,25 @@ export default function Step1Credentials({ nextStep }) {
         >
           {isSubmitting ? (
             <>
-              <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+              <svg
+                className="animate-spin h-4 w-4 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                />
               </svg>
               <span>Logging in...</span>
             </>
@@ -217,8 +272,12 @@ export default function Step1Credentials({ nextStep }) {
         </button>
 
         {/* Footer with clean divider line and precise reference copy */}
-        <div className={`mt-6 pt-4 border-t text-center ${darkMode ? "border-slate-800/80" : "border-slate-200/90"}`}>
-          <p className={`text-xs sm:text-[13px] ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
+        <div
+          className={`mt-6 pt-4 border-t text-center ${darkMode ? "border-slate-800/80" : "border-slate-200/90"}`}
+        >
+          <p
+            className={`text-xs sm:text-[13px] ${darkMode ? "text-slate-400" : "text-slate-600"}`}
+          >
             Don't have an account?{" "}
             <Link
               to="/register"
@@ -237,8 +296,8 @@ export default function Step1Credentials({ nextStep }) {
         variant={dialogConfig.variant}
         title={dialogConfig.title}
         description={dialogConfig.description}
-        confirmText="Okay"
-        onConfirm={closeDialog}
+        confirmText={dialogConfig.confirmText || "Okay"}
+        onConfirm={dialogConfig.onConfirm || closeDialog}
       />
     </form>
   );
