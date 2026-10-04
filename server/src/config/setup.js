@@ -1,0 +1,484 @@
+import dotenv from "dotenv";
+import mongoose from "mongoose";
+import connectDB from "../db/index.js";
+dotenv.config({ path: ".env" });
+
+import { COURSE_OPTIONS, ALL_YEAR_OPTIONS } from "../utils/academicData.js";
+import { EVENT_LEVELS } from "../models/Events.js";
+
+await connectDB();
+const client = mongoose.connection.getClient();
+
+async function ensureCollectionWithValidator(db, collectionName, validator) {
+  const collections = await db
+    .listCollections({ name: collectionName })
+    .toArray();
+
+  if (collections.length === 0) {
+    console.log(`Creating collection: "${collectionName}" with validator...`);
+    await db.createCollection(collectionName, {
+      validator,
+      validationLevel: "strict",
+      validationAction: "error",
+    });
+  } else {
+    console.log(`Updating validator for collection: "${collectionName}"...`);
+    await db.command({
+      collMod: collectionName,
+      validator,
+      validationLevel: "strict",
+      validationAction: "error",
+    });
+  }
+}
+
+try {
+  const db = mongoose.connection.db;
+
+  // ==========================================
+  // 1. Users Collection
+  // Model: server/src/models/User.model.js
+  // ==========================================
+  await ensureCollectionWithValidator(db, "users", {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "username", "email", "password"],
+      properties: {
+        _id: { bsonType: "objectId" },
+
+        username: {
+          bsonType: "string",
+          minLength: 3,
+          maxLength: 20,
+          pattern: "^[a-zA-Z0-9_]+$",
+          description:
+            "Username must be 3-20 alphanumeric or underscore characters",
+        },
+
+        email: {
+          bsonType: "string",
+          // pattern: "^[a-zA-Z0-9._%+-]+@gndec\\.ac\\.in$",
+          description: "Must be a valid college email ending with @gndec.ac.in",
+        },
+
+        password: {
+          bsonType: "string",
+          minLength: 8,
+          description: "Hashed password must be at least 8 characters",
+        },
+
+        role: {
+          bsonType: "string",
+          enum: ["student", "teacher", "admin", "manager"],
+          description: "User role in the system",
+        },
+
+        status: {
+          bsonType: "string",
+          enum: ["active", "inactive"],
+          description: "Account status (active or inactive)",
+        },
+
+        is_email_verified: {
+          bsonType: "bool",
+          description: "Email verification flag",
+        },
+
+        is_provisional: {
+          bsonType: "bool",
+          description: "Provisional account status flag",
+        },
+
+        created_by: {
+          bsonType: ["objectId", "null"],
+          description: "User who created this account",
+        },
+
+        provisional_expires_at: {
+          bsonType: ["date", "null"],
+          description: "Expiration timestamp for provisional account",
+        },
+
+        createdAt: { bsonType: "date" },
+        updatedAt: { bsonType: "date" },
+        __v: { bsonType: "int" },
+      },
+      additionalProperties: true,
+    },
+  });
+
+  // ==========================================
+  // 2. Athlete Profiles Collection
+  // Model: server/src/models/AthleteProfile.model.js
+  // ==========================================
+  await ensureCollectionWithValidator(db, "athleteprofiles", {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "user_id", "date_of_birth", "aadhar_card_number"],
+      properties: {
+        _id: { bsonType: "objectId" },
+
+        user_id: {
+          bsonType: "objectId",
+          description: "Reference to the User document",
+        },
+
+        full_name: {
+          bsonType: ["string", "null"],
+          minLength: 3,
+          maxLength: 50,
+          description: "Full name between 3 and 50 characters",
+        },
+
+        father_name: {
+          bsonType: ["string", "null"],
+          minLength: 3,
+          maxLength: 50,
+          description: "Father's name between 3 and 50 characters",
+        },
+
+        date_of_birth: {
+          bsonType: "date",
+          description: "Date of birth of the athlete",
+        },
+
+        aadhar_card_number: {
+          bsonType: "string",
+          pattern: "^[0-9]{12}$",
+          description: "12-digit Aadhaar card number",
+        },
+
+        gender: {
+          bsonType: ["string", "null"],
+          enum: ["Male", "Female", null],
+          description: "Gender of the athlete",
+        },
+
+        course: {
+          bsonType: ["string", "null"],
+          enum: [...COURSE_OPTIONS, null],
+          description: "Academic program (e.g. B.Tech, M.Tech, etc.)",
+        },
+
+        branch: {
+          bsonType: ["string", "null"],
+          description: "Department or branch within course",
+        },
+
+        crn: {
+          bsonType: ["int", "long", "double", "null"],
+          description: "College Roll Number",
+        },
+
+        urn: {
+          bsonType: ["int", "long", "double", "null"],
+          description: "University Roll Number",
+        },
+
+        year: {
+          bsonType: ["string", "null"],
+          enum: [...ALL_YEAR_OPTIONS, null],
+          description: "Academic year",
+        },
+
+        phone: {
+          bsonType: ["string", "null"],
+          pattern: "^[6-9][0-9]{9}$",
+          description: "10-digit Indian phone number starting with 6-9",
+        },
+
+        createdAt: { bsonType: "date" },
+        updatedAt: { bsonType: "date" },
+        __v: { bsonType: "int" },
+      },
+      additionalProperties: false,
+    },
+  });
+
+  // ==========================================
+  // 3. Athlete Documents Collection
+  // Model: server/src/models/AthleteDocuments.model.js
+  // ==========================================
+  const fileDocumentSchema = {
+    bsonType: "object",
+    required: ["url"],
+    properties: {
+      url: {
+        bsonType: "string",
+        description: "Cloud storage URL of the file",
+      },
+      public_id: {
+        bsonType: ["string", "null"],
+        description: "Cloud storage public ID identifier",
+      },
+      uploaded_at: {
+        bsonType: "date",
+        description: "Timestamp when document was uploaded",
+      },
+    },
+    additionalProperties: false,
+  };
+
+  await ensureCollectionWithValidator(db, "athletedocuments", {
+    $jsonSchema: {
+      bsonType: "object",
+      required: [
+        "_id",
+        "athlete_id",
+        "user_id",
+        "tenth_marksheet",
+        "twelfth_marksheet",
+        "last_available_dmc",
+        "photo",
+        "signature",
+        "verification_status",
+      ],
+      properties: {
+        _id: { bsonType: "objectId" },
+
+        athlete_id: {
+          bsonType: "objectId",
+          description: "Reference to AthleteProfile document",
+        },
+
+        user_id: {
+          bsonType: "objectId",
+          description: "Reference to User document",
+        },
+
+        tenth_marksheet: fileDocumentSchema,
+        twelfth_marksheet: fileDocumentSchema,
+        last_available_dmc: fileDocumentSchema,
+        photo: fileDocumentSchema,
+        signature: fileDocumentSchema,
+
+        verification_status: {
+          bsonType: "string",
+          enum: ["pending", "verified", "rejected"],
+          description: "Verification status of documents",
+        },
+
+        rejection_reasons: {
+          bsonType: "array",
+          items: {
+            bsonType: "object",
+            required: ["reason"],
+            properties: {
+              reason: {
+                bsonType: "string",
+                description: "Explanation for document rejection",
+              },
+              rejected_at: {
+                bsonType: "date",
+                description: "Timestamp when rejection occurred",
+              },
+              rejected_by: {
+                bsonType: ["objectId", "null"],
+                description: "User ID who rejected the document",
+              },
+            },
+            additionalProperties: false,
+          },
+        },
+
+        createdAt: { bsonType: "date" },
+        updatedAt: { bsonType: "date" },
+        __v: { bsonType: "int" },
+      },
+      additionalProperties: false,
+    },
+  });
+
+  // ==========================================
+  // 4. Events Collection
+  // Model: server/src/models/Events.js
+  // ==========================================
+  await ensureCollectionWithValidator(db, "events", {
+    $jsonSchema: {
+      bsonType: "object",
+      required: [
+        "_id",
+        "event_name",
+        "event_level",
+        "event_date",
+        "event_time",
+        "venue",
+        "category",
+        "status",
+      ],
+      properties: {
+        _id: { bsonType: "objectId" },
+
+        event_name: {
+          bsonType: "string",
+          minLength: 3,
+          maxLength: 100,
+          description: "Event title between 3 and 100 characters",
+        },
+
+        description: {
+          bsonType: ["string", "null"],
+          maxLength: 500,
+          description: "Event description up to 500 characters",
+        },
+
+        event_level: {
+          bsonType: "string",
+          enum: EVENT_LEVELS,
+          description: "Official GNDEC event level",
+        },
+
+        event_date: {
+          bsonType: "date",
+          description: "Date of the event",
+        },
+
+        event_time: {
+          bsonType: "string",
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          description: "24-hour time format HH:mm (e.g. 09:30, 16:00)",
+        },
+
+        venue: {
+          bsonType: "string",
+          minLength: 3,
+          maxLength: 200,
+          description: "Venue location between 3 and 200 characters",
+        },
+
+        category: {
+          bsonType: "string",
+          enum: ["Male", "Female", "Both"],
+          description: "Eligible category for the event",
+        },
+
+        status: {
+          bsonType: "string",
+          enum: ["active", "inactive"],
+          description: "Event status (active or inactive)",
+        },
+
+        createdAt: { bsonType: "date" },
+        updatedAt: { bsonType: "date" },
+        __v: { bsonType: "int" },
+      },
+      additionalProperties: false,
+    },
+  });
+
+  // ==========================================
+  // 5. Otps Collection
+  // Model: server/src/models/Otp.model.js
+  // ==========================================
+  await ensureCollectionWithValidator(db, "otps", {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "email", "otp", "otp_type", "createdAt"],
+      properties: {
+        _id: { bsonType: "objectId" },
+
+        email: {
+          bsonType: "string",
+          description: "Recipient email address",
+        },
+
+        otp: {
+          bsonType: "string",
+          description: "OTP verification code string",
+        },
+
+        otp_type: {
+          bsonType: "string",
+          enum: ["registration", "forgotPassword"],
+          description: "Type/purpose of the generated OTP",
+        },
+
+        attempts: {
+          bsonType: ["int", "long", "double"],
+          minimum: 0,
+          description: "Number of verification attempts made",
+        },
+
+        createdAt: {
+          bsonType: "date",
+          description: "Creation timestamp for TTL expiration",
+        },
+
+        __v: { bsonType: "int" },
+      },
+      additionalProperties: false,
+    },
+  });
+
+  // ==========================================
+  // 6. Sessions Collection
+  // Model: server/src/models/Session.model.js
+  // ==========================================
+  await ensureCollectionWithValidator(db, "sessions", {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "userId", "createdAt"],
+      properties: {
+        _id: { bsonType: "objectId" },
+        userId: {
+          bsonType: "objectId",
+          description: "Reference to the authenticated User",
+        },
+        status: {
+          bsonType: "string",
+          enum: ["logged_in", "logged_out"],
+          description: "Session status state",
+        },
+        createdAt: {
+          bsonType: "date",
+          description: "Creation timestamp for session",
+        },
+        expiresAt: {
+          bsonType: "date",
+          description: "Expiration timestamp when session becomes inactive",
+        },
+        __v: { bsonType: "int" },
+      },
+      additionalProperties: false,
+    },
+  });
+
+  // ==========================================
+  // 7. Indexes Setup
+  // ==========================================
+  console.log("Setting up MongoDB indexes...");
+
+  // Users indexes
+  await db.collection("users").createIndex({ username: 1 }, { unique: true });
+  await db.collection("users").createIndex({ email: 1 }, { unique: true });
+
+  // AthleteProfiles indexes
+  await db
+    .collection("athleteprofiles")
+    .createIndex({ user_id: 1 }, { unique: true });
+
+  // AthleteDocuments indexes
+  await db
+    .collection("athletedocuments")
+    .createIndex({ athlete_id: 1 }, { unique: true });
+  await db
+    .collection("athletedocuments")
+    .createIndex({ user_id: 1 }, { unique: true });
+
+  // Otps indexes & TTL
+  await db.collection("otps").createIndex({ email: 1 });
+  await db
+    .collection("otps")
+    .createIndex({ createdAt: 1 }, { expireAfterSeconds: 5 * 60 }); // 5 minutes TTL
+
+  // Sessions indexes (standard compound index for fast active session lookups & expiration sweeps)
+  await db.collection("sessions").createIndex({ userId: 1, status: 1 });
+  await db.collection("sessions").createIndex({ expiresAt: 1 });
+  await db.collection("sessions").createIndex({ createdAt: 1 });
+
+  console.log("✅ MongoDB setup and validators updated successfully!");
+} catch (error) {
+  console.error("❌ Error setting up MongoDB:", error);
+} finally {
+  await client.close();
+}

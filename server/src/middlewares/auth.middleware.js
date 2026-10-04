@@ -1,0 +1,107 @@
+import { Session } from "../models/Session.model.js";
+import { User } from "../models/User.model.js";
+import { ApiError } from "../utils/ApiError.js";
+
+export const checkAuth = async (req, res, next) => {
+  try {
+    const { sid } = req.signedCookies;
+
+    if (!sid) {
+      throw new ApiError(401, "Not logged in");
+    }
+
+    const session = await Session.findById(sid);
+
+    if (!session) {
+      res.clearCookie("sid", {
+        httpOnly: true,
+        signed: true,
+        sameSite: "none",
+        secure: true,
+        path: "/",
+      });
+
+      throw new ApiError(401, "Session not found");
+    }
+
+    // If session is already logged out or has passed expiresAt, invalidate
+    const isExpired = session.expiresAt && session.expiresAt <= new Date();
+    if (session.status !== "logged_in" || isExpired) {
+      if (session.status === "logged_in" && isExpired) {
+        await Session.updateOne({ _id: sid }, { status: "logged_out" });
+      }
+
+      res.clearCookie("sid", {
+        httpOnly: true,
+        signed: true,
+        sameSite: "none",
+        secure: true,
+        path: "/",
+      });
+
+      throw new ApiError(401, "Session expired or logged out. Please log in again.");
+    }
+
+    const user = await User.findOne({
+      _id: session.userId,
+      status: "active",
+      is_email_verified: true,
+    })
+      .select("-password")
+      .lean();
+
+    if (!user) {
+      await Session.findByIdAndDelete(sid);
+      res.clearCookie("sid", {
+        httpOnly: true,
+        signed: true,
+        sameSite: "none",
+        secure: true,
+        path: "/",
+      });
+      throw new ApiError(401, "Account inactive, unverified, or not found");
+    }
+
+    req.user = user;
+
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const requireAdminAccess = (req, res, next) => {
+  if (!req.user) {
+    return next(new ApiError(401, "Unauthorized"));
+  }
+
+  if (req.user.role === "Admin" || req.user.role === "Manager") {
+    return next();
+  }
+
+  return next(new ApiError(403, "Admin access required"));
+};
+
+export const requireTeacherAccess = (req, res, next) => {
+  if (!req.user) {
+    return next(new ApiError(401, "Unauthorized"));
+  }
+
+  if (req.user.role === "Teacher" || req.user.role === "Manager") {
+    return next();
+  }
+
+  return next(new ApiError(403, "Teacher access required"));
+};
+
+export const requireManagerAccess = (req, res, next) => {
+  if (!req.user) {
+    return next(new ApiError(401, "Unauthorized"));
+  }
+
+  if (req.user.role === "Manager") {
+    return next();
+  }
+
+  return next(new ApiError(403, "Manager access required"));
+};
