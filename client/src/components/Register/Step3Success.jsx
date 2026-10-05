@@ -23,7 +23,7 @@ export default function Step3Success() {
   const safeRedirect = useCallback(() => {
     if (!hasRedirected.current) {
       hasRedirected.current = true;
-      navigate("/");
+      navigate("/portal");
     }
   }, [navigate]);
 
@@ -35,7 +35,6 @@ export default function Step3Success() {
       setCountdown((prev) => {
         if (prev <= 1) {
           clearInterval(interval);
-          safeRedirect();
           return 0;
         }
         return prev - 1;
@@ -46,7 +45,13 @@ export default function Step3Success() {
       clearTimeout(startTimer);
       clearInterval(interval);
     };
-  }, [safeRedirect]);
+  }, []);
+
+  useEffect(() => {
+    if (countdown === 0) {
+      safeRedirect();
+    }
+  }, [countdown, safeRedirect]);
 
   return (
     <div
@@ -97,7 +102,7 @@ export default function Step3Success() {
                 }`}
               >
                 <img
-                  src="/logo.png"
+                  src="/dark_mode_logo.png"
                   alt="ARENOVA Logo"
                   className="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
                 />

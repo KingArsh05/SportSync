@@ -28,14 +28,20 @@ app.use(cookieParser(process.env.MY_SECRET_KEY));
 app.use(express.static("public"));
 
 import { errorHandler } from "./middlewares/error.middleware.js";
+import {
+  checkAuth,
+  requireTeacherAccess,
+} from "./middlewares/auth.middleware.js";
 
 import emailOtpRouter from "./routes/emailOtp.routes.js";
 import authLoginRouter from "./routes/authLogin.routes.js";
 import userRouter from "./routes/user.routes.js";
+import teacherRoutes from "./routes/teacher.routes.js";
 
 app.use("/api/v1/otp", emailOtpRouter);
 app.use("/api/v1/auth", authLoginRouter);
 app.use("/api/v1/user", userRouter);
+app.use("/api/v1/teacher", checkAuth, requireTeacherAccess, teacherRoutes);
 
 app.use(errorHandler);
 

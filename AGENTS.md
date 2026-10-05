@@ -87,20 +87,22 @@ SportSync/
 │       ├── controllers/
 │       │   ├── authLogin.controller.js# Login, logout, session creation & concurrency control
 │       │   ├── otp.controller.js      # Registration OTP sender & verifier
-│       │   └── user.controller.js     # Protected profile retrieval
+│       │   ├── user.controller.js     # Protected profile & all users retrieval
+│       │   └── teacher.controller.js  # Provisional student credential generator & registration
 │       ├── routes/
 │       │   ├── authLogin.routes.js    # /api/v1/auth/login, /logout
 │       │   ├── emailOtp.routes.js     # /api/v1/otp/registerOtpSender, /registerOtpVerifier
-│       │   └── user.routes.js         # /api/v1/user/profile
+│       │   ├── user.routes.js         # /api/v1/user/profile, /api/v1/user/ (all users)
+│       │   └── teacher.routes.js      # /api/v1/teacher/register-new-student
 │       ├── middlewares/
-│       │   ├── auth.middleware.js     # checkAuth (signed cookie), requireAdmin/Teacher/Manager
+│       │   ├── auth.middleware.js     # checkAuth (signed cookie), requireAdmin/Teacher/Manager Access
 │       │   └── error.middleware.js    # Global error handler with ApiError formatting
 │       └── utils/
 │           ├── ApiError.js / ApiResponse.js
 │           ├── asyncHandler.js
 │           ├── academicData.js        # GNDEC courses, branches, and year durations
 │           ├── mailSender.js          # Nodemailer SMTP transporter (Gmail port 465 pool)
-│           ├── otpGenerator.js        # 6-digit numeric crypto OTP
+│           ├── generator.js           # Generators (OTP, credentials, tokens)
 │           └── emailTemplates/        # HTML templates for registration and password reset
 ├── client/                            # React + Tailwind CSS client (frontend)
 │   ├── .gitignore
@@ -125,7 +127,8 @@ SportSync/
 │       │   ├── LandingPage/           # Complete landing page (Hero, Stats, Sports Categories)
 │       │   ├── Login/                 # Login form & OTP-based password reset steps
 │       │   ├── Register/              # 3-step registration (Account form -> Email OTP -> Success)
-│       │   └── Portal/                # Member portal shell (MainPortal, Sidebar, Topbar, UI)
+│       │   └── Portal/                # Member portal shell (PortalLayout, HamburgerMenu, Topbar, UI)
+│       │       └── Teacher/           # Teacher & Manager components (CreateNewStudent)
 │       └── common/
 │           ├── academicData.js        # Frontend mirror of GNDEC courses and branches
 │           ├── AuthBrandHeader.jsx
@@ -176,23 +179,32 @@ SportSync/
   - `secure`: `true` in production
   - `partitioned`: `true` (CHIPS compliance for cross-site iframe/cloud contexts)
 
-#### C. OTP Generation & Registration
-- **Generation:** Cryptographically secure 6-digit numeric OTP via `crypto.randomInt(100000, 1000000)`.
+#### C. OTP Generation & Verification Architecture
+- **Generation:** Cryptographically secure 6-digit numeric OTP via `crypto.randomInt(100000, 1000000)` and `otpGenerator()` in `utils/generator.js`.
 - **TTL Index:** OTP records in `otps` collection expire after 300 seconds (5 minutes) via MongoDB background TTL index (`expireAfterSeconds: 300`).
+- **Timing-Safe Comparison:** Submissions are validated against database records using `verifyOtp()` (`crypto.timingSafeEqual`) to prevent timing side-channel attacks.
 - **Attempt Limiting:** Up to 3 incorrect attempts permitted; exceeding 3 attempts triggers immediate deletion and requires a fresh OTP.
 - **Mail Transport:** Gmail SMTP (`smtp.gmail.com:465`, SSL, pool connection with 5 concurrent connections). Custom responsive HTML templates in `utils/emailTemplates/`.
 - **Password Hashing:** Passwords are automatically hashed with bcrypt (salt 12) via the Mongoose `userSchema.pre("save")` hook on account creation.
-- **Idempotent OTP Dispatch:** If an unverified user requests an OTP while an active token is still valid within the 5-minute TTL window, the server returns `{ remainingMinutes }` rather than generating redundant tokens.
 
-#### D. First-Year Student Redundancy (Requirement Solved in `User.model.js`)
-First-year college students frequently do not have their permanent university roll numbers (`URN`), college roll numbers (`CRN`), or official `@gndec.ac.in` email IDs at the start of the semester.
-- In `User.model.js`, provisional accounts are natively supported:
-  - `is_provisional`: Boolean (default `false`)
-  - `created_by`: ObjectId ref `User` (teacher/manager who provisioned the account)
-  - `provisional_expires_at`: Date
-- In `AthleteProfile.model.js`, `urn` and `crn` have `sparse: true`, allowing 1st-year students to register and participate in sports trials before official institutional ID cards are generated.
+#### D. Dynamic Payload-Driven Time-Window QR System (Objective 2)
+- **Embedded Expiry Payload:** The on-field QR code projected on venue screens contains an encrypted or cryptographically signed payload that embeds an explicit expiration epoch/timestamp:
+  $$\text{Payload} = \{ \text{eventId}, \text{sessionToken}, \text{expiresAt}, \text{signature} \}$$
+- **Verification Rule:** When an athlete scans the QR code, the verification controller compares the scan arrival server timestamp ($t_{\text{scan}}$) against the embedded expiration timestamp ($\text{expiresAt}$):
+  $$\text{If } t_{\text{scan}} \le \text{expiresAt} \implies \text{Valid Attendance (Record marked \texttt{present})}$$
+  $$\text{If } t_{\text{scan}} > \text{expiresAt} \implies \text{Registration Rejected (Marked \texttt{absent} / Error 400 Expired QR)}$$
+- **Anti-Proxy Replay Protection:** Prevents students from saving, photographing, or transmitting QR screenshots to absent peers, as any scan executed after $\text{expiresAt}$ is strictly rejected by the server.
 
-#### E. Document Upload & Government Profile (`AthleteDocuments.model.js`)
+#### E. First-Year Student Provisional Credential System (`teacher.controller.js` & `User.model.js`)
+First-year college students during their initial 4 to 5 months of college lack official institutional identity proofs:
+- No University Roll Number (`URN`) issued by PTU yet.
+- No permanent College Roll Number (`CRN`) issued by GNDEC yet.
+- No official `@gndec.ac.in` institutional Google Workspace email ID assigned yet.
+- **Teacher & Manager Exclusive Privilege:** Only users with `teacher` or `manager` roles possess authorization to provision temporary credentials (`POST /api/v1/teacher/register-new-student`).
+- **Synthetic Credential Generation (`generator.js`):** Generates a unique college email handle (`mailGenerator(username)`) and high-entropy password (`passwordGenerator()`).
+- **Strict Lifespan & Update Requirement:** Accounts are created with `is_provisional: true`. In `User.model.js`, `provisional_expires_at` automatically defaults to 3 months (or configured semester window). During this temporary period, students can participate in sports trials. Once permanent URN, CRN, and official email IDs are released by the college administration, students **must update their profile credentials before the expiration date**, or the account is automatically restricted and unable to continue registering for events.
+
+#### F. Document Upload & Government Profile (`AthleteDocuments.model.js`)
 - Stores references to: `tenth_marksheet`, `twelfth_marksheet`, `last_available_dmc`, `photo`, and `signature`.
 - Schema uses `{ url, public_id, uploaded_at }`, compatible with cloud storage (Cloudinary / AWS S3).
 - Built-in verification workflow: `verification_status` (`"pending"`, `"verified"`, `"rejected"`) and structured `rejection_reasons` array with audit tracking (`rejected_at`, `rejected_by`).
@@ -211,6 +223,8 @@ First-year college students frequently do not have their permanent university ro
 #### C. Authentication & Onboarding Visual Architecture (`client/src/components/Login/` & `Register/`)
 - **Granular Error Navigation:** Login credential checks identify unverified accounts (opening a dialog with a direct action to `/register`) and inactive accounts (providing admin contact guidance).
 - **Interactive Success Feedback:** Multi-step completion screens (`Step2LoginSuccess`, `Step3Success`) incorporate interactive 3D coin crest flip cards (`perspective-[1000px]`, `transform-3d group-hover:transform-[rotateY(180deg)]`), ambient glowing halos, and smooth hardware-accelerated linear progress bars before portal redirection.
+- **Tailwind CSS v4 Standards:** Always prefer canonical duration classes (e.g. `duration-4000` rather than arbitrary `duration-[4000ms]`) without inline style overrides. Ensure progress bar duration matches `REDIRECT_SECONDS` (4s -> `duration-4000`). Never trigger router navigation (`navigate()`) inside pure `useState` update callbacks (`setCountdown(prev => ...)`); use a dedicated `useEffect` observing `countdown === 0`.
+- **Zero-Delay Theme Switching:** Dark/light mode theme toggling must occur **instantly with zero delay**. Never add global transitions on `body` (`transition: background-color, color`) or `transition-colors / transition-all duration-*` to page layouts, headers, user badges, pills, or buttons. All theme color tokens must change synchronously in a single frame.
 
 ---
 
@@ -229,7 +243,10 @@ First-year college students frequently do not have their permanent university ro
   is_email_verified: { type: Boolean, default: false },
   is_provisional: { type: Boolean, default: false },
   created_by: { type: Schema.Types.ObjectId, ref: "User", default: null },
-  provisional_expires_at: { type: Date, default: null },
+  provisional_expires_at: { 
+    type: Date, 
+    default: function() { return this.is_provisional ? Date.now() + 3_months : null } 
+  }, // dynamically 3 months if provisional, null otherwise
   createdAt: Date,
   updatedAt: Date
 }
@@ -363,10 +380,16 @@ Generated automatically when an event is transitioned to `"completed"`:
 | `POST` | `/api/v1/otp/registerOtpSender` | Public | `{ username, email, password }` | Creates unverified student user with single-pass password hash, validates active OTP TTL returning `{ remainingMinutes }` if still active, or generates and dispatches new 6-digit OTP via SMTP. |
 | `POST` | `/api/v1/otp/registerOtpVerifier` | Public | `{ email, otp }` | Validates OTP within 5-min window, enforces 3-attempt limit, sets `is_email_verified = true`. |
 
-#### User Profile (`/api/v1/user`)
+#### User Profile & Directory (`/api/v1/user`)
 | Method | Route | Access | Request Body | Description |
 |---|---|---|---|---|
 | `GET` | `/api/v1/user/profile` | Authenticated | None | Retrieves authenticated user session details from `req.user`. |
+| `GET` | `/api/v1/user/` | Admin, Teacher, Manager | None (optional queries) | Retrieves all registered users excluding password, `__v`, and `updatedAt`. |
+
+#### Teacher / Manager Student Provisioning (`/api/v1/teacher`)
+| Method | Route | Access | Request Body | Description |
+|---|---|---|---|---|
+| `POST` | `/api/v1/teacher/register-new-student` | Teacher, Manager | `{ newUsername }` | Generates secure email and password via `generateCredentials()`, persists an active pre-verified provisional student with `is_provisional = true`, `created_by = req.user._id`, and auto-assigned 3-month `provisional_expires_at`. Returns `{ generatedEmail, generatedPassword }`. |
 
 ---
 

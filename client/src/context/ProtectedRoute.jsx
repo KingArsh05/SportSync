@@ -2,7 +2,6 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { useEffect } from "react";
 import { useTheme } from "./ThemeContext";
-import LoadingComponent from "../components/Portal/LoadingComponent";
 
 // Access Denied component
 function AccessDenied() {
@@ -120,11 +119,9 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
   // Show loading while checking auth OR before authChecked is completed
   if (loading || !authChecked) {
     return (
-      <LoadingComponent
-        title="Authenticating"
-        message="Verifying your access..."
-        fullScreen
-      />
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
+        <div className="w-8 h-8 border-3 border-cyan-500 border-t-transparent rounded-full animate-spin" />
+      </div>
     );
   }
 

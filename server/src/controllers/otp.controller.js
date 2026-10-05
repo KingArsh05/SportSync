@@ -1,4 +1,4 @@
-import { otpGenerator } from "../utils/otpGenerator.js";
+import { otpGenerator, verifyOtp } from "../utils/generator.js";
 import { mailSender } from "../utils/mailSender.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -194,14 +194,16 @@ export const registerOtpVerifier = asyncHandler(async (req, res) => {
     throw new ApiError(400, "OTP expired. Please request a new one.");
   }
 
-  if (otpDoc.otp !== otp) {
+  const isValid = verifyOtp(String(otp).trim(), otpDoc.otp);
+
+  if (!isValid) {
     const updated = await Otp.findOneAndUpdate(
       { email: normalizedEmail },
       { $inc: { attempts: 1 } },
       { new: true }
     );
 
-    if (updated.attempts >= 3) {
+    if (updated?.attempts >= 3) {
       await Otp.deleteOne({ email: normalizedEmail });
 
       throw new ApiError(
@@ -212,14 +214,11 @@ export const registerOtpVerifier = asyncHandler(async (req, res) => {
 
     throw new ApiError(
       400,
-      `Invalid OTP. ${3 - updated.attempts} attempt(s) remaining.`
+      `Invalid OTP. ${3 - (updated?.attempts || 0)} attempt(s) remaining.`
     );
   }
 
-  const consumedOtp = await Otp.findOneAndDelete({
-    email: normalizedEmail,
-    otp,
-  });
+  const consumedOtp = await Otp.findByIdAndDelete(otpDoc._id);
 
   if (!consumedOtp) {
     throw new ApiError(

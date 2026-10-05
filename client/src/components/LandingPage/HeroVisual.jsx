@@ -64,7 +64,7 @@ export default function HeroVisual() {
           {/* Logo with gentle floating animation */}
           <div className="relative w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center animate-float-slow">
             <img
-              src="/logo.png"
+              src="/dark_mode_logo.png"
               alt="Guru Nanak Dev Engineering College Official Sports Logo"
               width={176}
               height={176}

@@ -54,7 +54,14 @@ const userSchema = new mongoose.Schema(
     },
     provisional_expires_at: {
       type: Date,
-      default: null,
+      default: function () {
+        if (this.is_provisional) {
+          const expires = new Date();
+          expires.setMonth(expires.getMonth() + 3);
+          return expires;
+        }
+        return null;
+      },
     },
   },
   {
@@ -65,6 +72,16 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.pre("save", async function () {
+  if (this.isModified("is_provisional")) {
+    if (this.is_provisional && !this.provisional_expires_at) {
+      const expires = new Date();
+      expires.setMonth(expires.getMonth() + 3);
+      this.provisional_expires_at = expires;
+    } else if (!this.is_provisional) {
+      this.provisional_expires_at = null;
+    }
+  }
+
   if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 12);
 });

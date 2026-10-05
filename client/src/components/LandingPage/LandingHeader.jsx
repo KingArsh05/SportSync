@@ -94,7 +94,7 @@ export default function LandingHeader() {
           >
             <div className="relative w-10 h-10 shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <img
-                src="/logo.png"
+                src="/dark_mode_logo.png"
                 alt="Arenova Sports Logo"
                 width={40}
                 height={40}

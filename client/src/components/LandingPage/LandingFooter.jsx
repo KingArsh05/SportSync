@@ -19,7 +19,7 @@ export default function LandingFooter() {
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-3">
               <img
-                src="/logo.png"
+                src="/dark_mode_logo.png"
                 alt="Guru Nanak Dev Engineering College Official Sports Logo"
                 width={36}
                 height={36}

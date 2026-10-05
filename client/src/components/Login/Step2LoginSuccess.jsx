@@ -25,7 +25,6 @@ export default function Step2LoginSuccess() {
       setCountdown((prev) => {
         if (prev <= 1) {
           clearInterval(interval);
-          safeRedirect();
           return 0;
         }
         return prev - 1;
@@ -36,7 +35,13 @@ export default function Step2LoginSuccess() {
       clearTimeout(startTimer);
       clearInterval(interval);
     };
-  }, [safeRedirect]);
+  }, []);
+
+  useEffect(() => {
+    if (countdown === 0) {
+      safeRedirect();
+    }
+  }, [countdown, safeRedirect]);
 
   return (
     <div
@@ -87,7 +92,7 @@ export default function Step2LoginSuccess() {
                 }`}
               >
                 <img
-                  src="/logo.png"
+                  src="/dark_mode_logo.png"
                   alt="ARENOVA Logo"
                   className="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
                 />
@@ -282,7 +287,7 @@ export default function Step2LoginSuccess() {
             <div
               className={`h-full bg-linear-to-r from-[#00b4d8] via-[#0077b6] to-[#7209b7] rounded-full shadow-[0_0_12px_rgba(0,180,216,0.6)] ${
                 isStarted
-                  ? "w-full transition-[width] duration-2000 ease-linear"
+                  ? "w-full transition-[width] duration-4000 ease-linear"
                   : "w-0"
               }`}
             />

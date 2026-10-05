@@ -39,7 +39,10 @@ export const checkAuth = async (req, res, next) => {
         path: "/",
       });
 
-      throw new ApiError(401, "Session expired or logged out. Please log in again.");
+      throw new ApiError(
+        401,
+        "Session expired or logged out. Please log in again."
+      );
     }
 
     const user = await User.findOne({
@@ -75,7 +78,11 @@ export const requireAdminAccess = (req, res, next) => {
     return next(new ApiError(401, "Unauthorized"));
   }
 
-  if (req.user.role === "Admin" || req.user.role === "Manager") {
+  if (
+    req.user.role === "admin" ||
+    req.user.role === "teacher" ||
+    req.user.role === "manager"
+  ) {
     return next();
   }
 
@@ -87,7 +94,7 @@ export const requireTeacherAccess = (req, res, next) => {
     return next(new ApiError(401, "Unauthorized"));
   }
 
-  if (req.user.role === "Teacher" || req.user.role === "Manager") {
+  if (req.user.role === "teacher" || req.user.role === "manager") {
     return next();
   }
 
@@ -99,7 +106,7 @@ export const requireManagerAccess = (req, res, next) => {
     return next(new ApiError(401, "Unauthorized"));
   }
 
-  if (req.user.role === "Manager") {
+  if (req.user.role === "manager") {
     return next();
   }
 

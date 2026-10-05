@@ -122,15 +122,7 @@ export const loginUser = asyncHandler(async (req, res) => {
     maxAge: sessionDuration,
   });
 
-  const userResponse = {
-    username: user.username,
-    email: user.email,
-    role: user.role,
-  };
-
-  return res
-    .status(200)
-    .json(new ApiResponse(userResponse, "Login successful!"));
+  return res.status(200).json(new ApiResponse(null, "Login successful!"));
 });
 
 export const logoutUser = asyncHandler(async (req, res) => {

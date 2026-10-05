@@ -9,7 +9,9 @@ import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 
 import ProtectedRoute from "./context/ProtectedRoute";
-import MainPortal from "./components/Portal/MainPortal";
+import PortalLayout from "./components/Portal/PortalLayout";
+import PortalHome from "./components/Portal/PortalHome";
+import CreateNewStudent from "./components/Portal/Teacher/CreateNewStudent";
 
 function App() {
   return (
@@ -23,15 +25,20 @@ function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/login" element={<LoginPage />} />
 
-            {/* Protected Portal Route */}
+            {/* Protected Portal Routes using PortalLayout */}
             <Route
               path="/portal"
               element={
                 <ProtectedRoute>
-                  <MainPortal />
+                  <PortalLayout />
                 </ProtectedRoute>
               }
-            />
+            >
+              <Route index element={<PortalHome />} />
+              <Route path="*" element={<PortalHome />} />
+
+              <Route path="teacher/create-student" element={<CreateNewStudent />} />
+            </Route>
           </Routes>
         </AuthProvider>
       </ThemeProvider>

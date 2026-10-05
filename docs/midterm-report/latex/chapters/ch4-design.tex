@@ -11,36 +11,36 @@ SportSync is architected as a modular, three-tier web application adhering to th
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.88, every node/.style={transform shape},
+  scale=0.86, every node/.style={transform shape},
   block/.style={rectangle, draw=primaryblue, fill=primaryblue!8, rounded corners=5pt,
                 minimum width=2.8cm, minimum height=0.75cm, align=center, font=\scriptsize},
   bigblock/.style={rectangle, draw=accentcyan, fill=accentcyan!8, rounded corners=6pt,
-                   minimum width=4.0cm, minimum height=0.9cm, align=center, font=\scriptsize\bfseries},
+                   minimum width=4.4cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries},
   dbblock/.style={cylinder, draw=warningamber, fill=warningamber!10, shape border rotate=90,
-                  minimum width=2.2cm, minimum height=1.1cm, aspect=0.3, align=center, font=\scriptsize},
+                  minimum width=2.4cm, minimum height=1.1cm, aspect=0.3, align=center, font=\scriptsize},
   extblock/.style={rectangle, draw=successgreen, fill=successgreen!8, rounded corners=5pt,
-                   minimum width=2.5cm, minimum height=0.75cm, align=center, font=\scriptsize},
+                   minimum width=2.6cm, minimum height=0.75cm, align=center, font=\scriptsize},
   arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=primaryblue!70},
   darrow/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, draw=primaryblue!70}
 ]
   \node[bigblock] (frontend) {React 19 Frontend\\(Vite + Tailwind CSS 4)};
-  \node[bigblock, below=1.2cm of frontend] (backend) {Express.js Backend REST API\\(Node.js v20 Runtime)};
-  \node[dbblock, below=1.2cm of backend] (db) {MongoDB Atlas\\Document Store};
+  \node[bigblock, below=1.4cm of frontend] (backend) {Express.js Backend REST API\\(Node.js v20 Runtime)};
+  \node[dbblock, below=1.4cm of backend] (db) {MongoDB Atlas\\Document Store};
 
-  \node[extblock, right=2.0cm of backend] (qr) {QR Verification\\Engine (Crypto)};
-  \node[extblock, left=2.0cm of backend]  (excel) {Excel Reporting\\Engine (ExcelJS)};
+  \node[extblock, right=2.2cm of backend] (qr) {QR Verification\\Engine (Crypto)};
+  \node[extblock, left=2.2cm of backend]  (excel) {Excel Reporting\\Engine (ExcelJS)};
 
-  \node[block, above left=0.6cm and 0.1cm of frontend]  (student)  {Student Portal\\(Mobile / Desktop)};
-  \node[block, above=0.6cm of frontend]                  (admin)    {Admin / Faculty\\Console};
-  \node[block, above right=0.6cm and 0.1cm of frontend]  (incharge) {Sports In-Charge\\Dashboard};
+  \node[block, above left=0.8cm and 0.4cm of frontend]  (student)  {Student Portal\\(Mobile / Desktop)};
+  \node[block, above=0.8cm of frontend]                  (admin)    {Admin / Faculty\\Console};
+  \node[block, above right=0.8cm and 0.4cm of frontend]  (incharge) {Sports In-Charge\\Dashboard};
 
-  \draw[arrow]  (student)  -- (frontend);
-  \draw[arrow]  (admin)    -- (frontend);
-  \draw[arrow]  (incharge) -- (frontend);
-  \draw[darrow] (frontend) -- node[right, font=\tiny]{HTTPS / JSON} (backend);
-  \draw[darrow] (backend)  -- node[right, font=\tiny]{Mongoose ODM} (db);
-  \draw[arrow]  (backend)  -- node[above, font=\tiny]{evaluates} (qr);
-  \draw[arrow]  (backend)  -- node[above, font=\tiny]{exports} (excel);
+  \draw[arrow]  (student)  -- (frontend.north west);
+  \draw[arrow]  (admin)    -- (frontend.north);
+  \draw[arrow]  (incharge) -- (frontend.north east);
+  \draw[darrow] (frontend) -- node[right=3pt, font=\tiny]{HTTPS / JSON} (backend);
+  \draw[darrow] (backend)  -- node[right=3pt, font=\tiny]{Mongoose ODM} (db);
+  \draw[arrow]  (backend)  -- node[above=2pt, font=\tiny]{evaluates} (qr);
+  \draw[arrow]  (backend)  -- node[above=2pt, font=\tiny]{exports} (excel);
 \end{tikzpicture}
 \caption{Three-Tier System Architecture Block Diagram}
 \label{fig:system-architecture}
@@ -59,28 +59,28 @@ The Level 0 Context Diagram (Figure~\ref{fig:dfd-level-0}) defines the external 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.9, every node/.style={transform shape},
+  scale=0.86, every node/.style={transform shape},
   entity/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=4pt,
-                 minimum width=2.8cm, minimum height=0.9cm, align=center, font=\small\bfseries},
-  process/.style={circle, draw=accentcyan, fill=accentcyan!10, minimum size=3cm,
+                 minimum width=3.0cm, minimum height=0.95cm, align=center, font=\small\bfseries},
+  process/.style={circle, draw=accentcyan, fill=accentcyan!10, minimum size=3.2cm,
                   align=center, font=\small\bfseries},
   arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=primaryblue!70}
 ]
   \node[process] (sys) {SportSync\\Core System\\(Process 0.0)};
-  \node[entity, left=3.5cm of sys]   (student)  {Student\\Athlete};
-  \node[entity, right=3.5cm of sys]  (incharge) {Sports\\In-Charge};
-  \node[entity, above=2.5cm of sys]  (admin)    {Admin /\\Faculty Mentor};
-  \node[entity, below=2.5cm of sys]  (db)       {MongoDB\\Database};
+  \node[entity, left=4.2cm of sys]   (student)  {Student\\Athlete};
+  \node[entity, right=4.2cm of sys]  (incharge) {Sports\\In-Charge};
+  \node[entity, above=2.6cm of sys]  (admin)    {Admin /\\Faculty Mentor};
+  \node[entity, below=2.6cm of sys]  (db)       {MongoDB\\Database};
 
-  \draw[arrow] (student.15)  -- node[above, font=\scriptsize]{Profile, Registration, QR Scan} (sys.165);
-  \draw[arrow] (sys.195)      -- node[below, font=\scriptsize]{Certificates, Attendance Bio}   (student.345);
+  \draw[arrow] ([yshift=4pt]student.east)  -- node[above=2pt, font=\scriptsize, align=center]{Profile, Registration, QR Scan} ([yshift=4pt]sys.west);
+  \draw[arrow] ([yshift=-4pt]sys.west)      -- node[below=2pt, font=\scriptsize, align=center]{Certificates, Attendance Bio}   ([yshift=-4pt]student.east);
   
-  \draw[arrow] (admin.south)    -- node[right, font=\scriptsize]{Event Setup, Provisional Accounts} (sys.north);
+  \draw[arrow] (admin.south)    -- node[right=3pt, font=\scriptsize, align=left]{Event Setup,\\Provisional Accounts} (sys.north);
   
-  \draw[arrow] (incharge.195) -- node[below, font=\scriptsize]{Finalize Results, Roster Rules} (sys.15);
-  \draw[arrow] (sys.345)      -- node[above, font=\scriptsize]{Consolidated Marks, Excel File} (incharge.165);
+  \draw[arrow] ([yshift=4pt]incharge.west) -- node[above=2pt, font=\scriptsize, align=center]{Finalize Results, Roster Rules} ([yshift=4pt]sys.east);
+  \draw[arrow] ([yshift=-4pt]sys.east)      -- node[below=2pt, font=\scriptsize, align=center]{Consolidated Marks, Excel File} ([yshift=-4pt]incharge.west);
   
-  \draw[arrow] (sys.south)      -- node[right, font=\scriptsize]{CRUD Mutations \& Reads} (db.north);
+  \draw[arrow] (sys.south)      -- node[right=3pt, font=\scriptsize, align=left]{CRUD Mutations\\\& Reads} (db.north);
 \end{tikzpicture}
 \caption{Level 0 Context Data Flow Diagram}
 \label{fig:dfd-level-0}
@@ -95,22 +95,22 @@ The Level 1 DFD (Figure~\ref{fig:dfd-level-1}) decomposes Process 0.0 into four 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.9, every node/.style={transform shape},
+  scale=0.86, every node/.style={transform shape},
   process/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=6pt,
                   minimum width=3.2cm, minimum height=1.0cm, align=center, font=\small\bfseries},
   datastore/.style={rectangle, draw=warningamber, fill=warningamber!10,
-                    minimum width=2.6cm, minimum height=0.75cm, align=center, font=\scriptsize},
+                    minimum width=2.8cm, minimum height=0.75cm, align=center, font=\scriptsize},
   entity/.style={rectangle, draw=darkbg, fill=darkbg!8, rounded corners=2pt,
-                 minimum width=2.2cm, minimum height=0.75cm, align=center, font=\scriptsize\bfseries},
+                 minimum width=2.4cm, minimum height=0.8cm, align=center, font=\scriptsize\bfseries},
   arrow/.style={-{Stealth[length=2mm]}, thick, draw=primaryblue!60}
 ]
-  \node[entity] (e_student) at (-4.8, 2.8) {Student};
-  \node[entity] (e_admin)   at (4.8, 2.8)  {Admin / Sports In-Charge};
+  \node[entity] (e_student) at (-5.4, 2.8) {Student};
+  \node[entity] (e_admin)   at (5.4, 2.8)  {Admin / Sports In-Charge};
 
-  \node[process] (p1) at (-2.8, 1.4) {1.0\\Authentication \&\\Session Control};
-  \node[process] (p2) at (2.8, 1.4)  {2.0\\Tournament \& QR\\Check-in};
-  \node[process] (p3) at (-2.8, -1.4) {3.0\\Participation\\Consolidation};
-  \node[process] (p4) at (2.8, -1.4)  {4.0\\Certificate \&\\Excel Export};
+  \node[process] (p1) at (-3.2, 1.4) {1.0\\Authentication \&\\Session Control};
+  \node[process] (p2) at (3.2, 1.4)  {2.0\\Tournament \& QR\\Check-in};
+  \node[process] (p3) at (-3.2, -1.4) {3.0\\Participation\\Consolidation};
+  \node[process] (p4) at (3.2, -1.4)  {4.0\\Certificate \&\\Excel Export};
 
   \node[datastore] (d1) at (0, 2.8)    {D1: Users \& Sessions};
   \node[datastore] (d2) at (0, 1.4)    {D2: Events};
@@ -153,23 +153,23 @@ Figure~\ref{fig:use-case-student} illustrates the functional capabilities availa
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.9, every node/.style={transform shape},
+  scale=0.86, every node/.style={transform shape},
   actor/.style={rectangle, draw=darkbg, fill=darkbg!10, rounded corners=6pt,
-                minimum width=2cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+                minimum width=2.2cm, minimum height=1.2cm, align=center, font=\small\bfseries},
   usecase/.style={ellipse, draw=primaryblue, fill=primaryblue!8,
-                  minimum width=3.8cm, minimum height=0.7cm, align=center, font=\scriptsize},
+                  minimum width=4.2cm, minimum height=0.72cm, align=center, font=\scriptsize},
   arrow/.style={thick, draw=primaryblue!70}
 ]
-  \node[actor] (student) at (-4.2, 0) {Student\\Athlete};
+  \node[actor] (student) at (-4.5, 0) {Student\\Athlete};
 
-  \node[usecase] (uc1) at (2, 2.4)  {Register with OTP};
-  \node[usecase] (uc2) at (2, 1.7)  {Complete Athlete Bio};
-  \node[usecase] (uc3) at (2, 1.0)  {Upload Gov ID Proofs};
-  \node[usecase] (uc4) at (2, 0.3)  {Explore Tournament Listing};
-  \node[usecase] (uc5) at (2, -0.4) {Register for Event / Solo};
-  \node[usecase] (uc6) at (2, -1.1) {Scan Venue QR on Field};
-  \node[usecase] (uc7) at (2, -1.8) {View Consolidated Bio};
-  \node[usecase] (uc8) at (2, -2.5) {Download PDF Certificate};
+  \node[usecase] (uc1) at (2.4,  2.8) {Register with Email OTP};
+  \node[usecase] (uc2) at (2.4,  2.0) {Complete Athlete Bio};
+  \node[usecase] (uc3) at (2.4,  1.2) {Upload Gov ID Proofs};
+  \node[usecase] (uc4) at (2.4,  0.4) {Explore Tournament Listing};
+  \node[usecase] (uc5) at (2.4, -0.4) {Register for Event / Solo};
+  \node[usecase] (uc6) at (2.4, -1.2) {Scan Venue QR on Field};
+  \node[usecase] (uc7) at (2.4, -2.0) {View Consolidated Bio};
+  \node[usecase] (uc8) at (2.4, -2.8) {Download PDF Certificate};
 
   \draw[arrow] (student) -- (uc1.west);
   \draw[arrow] (student) -- (uc2.west);
@@ -193,25 +193,25 @@ Figure~\ref{fig:use-case-admin} details the administrative actions reserved for 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.9, every node/.style={transform shape},
+  scale=0.84, every node/.style={transform shape},
   actor/.style={rectangle, draw=darkbg, fill=darkbg!10, rounded corners=6pt,
                 minimum width=2.4cm, minimum height=1.1cm, align=center, font=\small\bfseries},
   usecase/.style={ellipse, draw=accentcyan, fill=accentcyan!8,
-                  minimum width=4.0cm, minimum height=0.7cm, align=center, font=\scriptsize},
+                  minimum width=4.4cm, minimum height=0.72cm, align=center, font=\scriptsize},
   arrow/.style={thick, draw=accentcyan!80}
 ]
-  \node[actor] (admin)   at (-4.2, 1.6) {Admin /\\Faculty Mentor};
-  \node[actor] (incharge) at (-4.2, -1.6) {Sports\\In-Charge};
+  \node[actor] (admin)   at (-4.6,  1.8) {Admin /\\Faculty Mentor};
+  \node[actor] (incharge) at (-4.6, -1.8) {Sports\\In-Charge};
 
-  \node[usecase] (uc1) at (2, 2.8)  {Create New Tournament};
-  \node[usecase] (uc2) at (2, 2.1)  {Launch Venue QR Display};
-  \node[usecase] (uc3) at (2, 1.4)  {Provision 1st-Year Account};
-  \node[usecase] (uc4) at (2, 0.7)  {Assign Team Captain};
-  \node[usecase] (uc5) at (2, 0.0)  {Verify Athlete Documents};
-  \node[usecase] (uc6) at (2, -0.7) {Record Tournament Results};
-  \node[usecase] (uc7) at (2, -1.4) {Finalize Event \& Trigger Certs};
-  \node[usecase] (uc8) at (2, -2.1) {Calculate Merit Matrix Marks};
-  \node[usecase] (uc9) at (2, -2.8) {Export Departmental Excel};
+  \node[usecase] (uc1) at (2.4,  3.2) {Create New Tournament};
+  \node[usecase] (uc2) at (2.4,  2.4) {Launch Venue QR Display};
+  \node[usecase] (uc3) at (2.4,  1.6) {Provision 1st-Year Account};
+  \node[usecase] (uc4) at (2.4,  0.8) {Assign Team Captain};
+  \node[usecase] (uc5) at (2.4,  0.0) {Verify Athlete Documents};
+  \node[usecase] (uc6) at (2.4, -0.8) {Record Tournament Results};
+  \node[usecase] (uc7) at (2.4, -1.6) {Finalize Event \& Trigger Certs};
+  \node[usecase] (uc8) at (2.4, -2.4) {Calculate Merit Matrix Marks};
+  \node[usecase] (uc9) at (2.4, -3.2) {Export Departmental Excel};
 
   \draw[arrow] (admin) -- (uc1.west);
   \draw[arrow] (admin) -- (uc2.west);
@@ -242,42 +242,42 @@ Figure~\ref{fig:seq-qr} illustrates the sequence of operations executed when a s
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.9, every node/.style={transform shape},
+  scale=0.86, every node/.style={transform shape},
   lifeline/.style={draw=darkbg!40, dashed, thick},
   entity/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=4pt,
-                 minimum width=2cm, minimum height=0.7cm, align=center, font=\scriptsize\bfseries},
+                 minimum width=2.4cm, minimum height=0.75cm, align=center, font=\scriptsize\bfseries},
   msg/.style={-{Stealth[length=2mm]}, font=\tiny},
   retmsg/.style={-{Stealth[length=2mm]}, dashed, font=\tiny}
 ]
-  \node[entity] (stu) at (0, 0) {Student Device};
-  \node[entity] (fe)  at (3, 0) {React SPA};
-  \node[entity] (be)  at (6, 0) {Express API};
-  \node[entity] (db)  at (9, 0) {MongoDB};
+  \node[entity] (stu) at (0, 0)   {Student Device};
+  \node[entity] (fe)  at (3.4, 0) {React SPA};
+  \node[entity] (be)  at (6.8, 0) {Express API};
+  \node[entity] (db)  at (10.2, 0){MongoDB Atlas};
 
   \draw[lifeline] (stu) -- (0, -7.0);
-  \draw[lifeline] (fe)  -- (3, -7.0);
-  \draw[lifeline] (be)  -- (6, -7.0);
-  \draw[lifeline] (db)  -- (9, -7.0);
+  \draw[lifeline] (fe)  -- (3.4, -7.0);
+  \draw[lifeline] (be)  -- (6.8, -7.0);
+  \draw[lifeline] (db)  -- (10.2, -7.0);
 
-  \draw[msg] (0, -0.7) -- node[above]{1. Scan Venue QR Token} (3, -0.7);
-  \draw[msg] (3, -1.3) -- node[above]{2. POST /events/:id/scan \{token\}} (6, -1.3);
+  \draw[msg] (0, -0.7) -- node[above=1pt]{1. Scan Venue QR Code} (3.4, -0.7);
+  \draw[msg] (3.4, -1.3) -- node[above=1pt]{2. POST /events/:id/scan \{payload\}} (6.8, -1.3);
   
-  \draw[msg] (6, -1.9) -- node[above]{3. Query Session \& Event Window} (9, -1.9);
-  \draw[retmsg] (9, -2.5) -- node[above]{4. Return Event \{start, end, status\}} (6, -2.5);
+  \draw[msg] (6.8, -1.9) -- node[above=1pt]{3. Query Session \& Registration} (10.2, -1.9);
+  \draw[retmsg] (10.2, -2.5) -- node[above=1pt]{4. Return Student Attendance State} (6.8, -2.5);
 
-  \draw[msg] (6, -3.2) -- node[right, align=left]{5. Evaluate:\\$\text{start} \le t_{\text{now}} \le \text{end}$\\\& idempotency} (6, -3.8);
+  \draw[msg] (6.8, -3.2) -- node[right=3pt, align=left]{5. Evaluate Payload:\\$t_{\text{scan}} \le \text{payload.expiresAt}$\\\& HMAC/Idempotency} (6.8, -3.8);
   
-  \draw[msg] (6, -4.4) -- node[above]{6. Update Registration \{status: present\}} (9, -4.4);
-  \draw[retmsg] (9, -5.0) -- node[above]{7. Confirm Write Completed} (6, -5.0);
+  \draw[msg] (6.8, -4.4) -- node[above=1pt]{6. Update Registration \{status: present\}} (10.2, -4.4);
+  \draw[retmsg] (10.2, -5.0) -- node[above=1pt]{7. Confirm Write Completed} (6.8, -5.0);
 
-  \draw[retmsg] (6, -5.7) -- node[above]{8. HTTP 200 OK \{verified: true\}} (3, -5.7);
-  \draw[retmsg] (3, -6.4) -- node[above]{9. Display Green Confirmation Badge} (0, -6.4);
+  \draw[retmsg] (6.8, -5.7) -- node[above=1pt]{8. HTTP 200 OK \{verified: true\}} (3.4, -5.7);
+  \draw[retmsg] (3.4, -6.4) -- node[above=1pt]{9. Display Green Confirmation Badge} (0, -6.4);
 \end{tikzpicture}
 \caption{Sequence Diagram: On-Field QR Attendance Verification}
 \label{fig:seq-qr}
 \end{figure}
 
-The verification sequence guarantees that check-in requests are authenticated, bounded within the scheduled time window, and executed idempotently, preventing duplicate attendance records for the same tournament.
+The verification sequence guarantees that check-in requests are authenticated, bounded strictly by the embedded expiration timestamp in the QR payload, and executed idempotently. If the server evaluation determines that $t_{\text{scan}} > \text{payload.expiresAt}$, registration is immediately rejected with HTTP 400 (\texttt{TOKEN\_EXPIRED}), preventing proxy check-ins and delayed submissions. Otherwise, the registration record transitions to \texttt{present}.
 
 \subsection{Sequence: Automated Batch Certificate Issuance}
 
@@ -286,35 +286,35 @@ Figure~\ref{fig:seq-cert} illustrates the automated batch issuance sequence trig
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.9, every node/.style={transform shape},
+  scale=0.86, every node/.style={transform shape},
   lifeline/.style={draw=darkbg!40, dashed, thick},
   entity/.style={rectangle, draw=accentcyan, fill=accentcyan!10, rounded corners=4pt,
-                 minimum width=2cm, minimum height=0.7cm, align=center, font=\scriptsize\bfseries},
+                 minimum width=2.4cm, minimum height=0.75cm, align=center, font=\scriptsize\bfseries},
   msg/.style={-{Stealth[length=2mm]}, font=\tiny},
   retmsg/.style={-{Stealth[length=2mm]}, dashed, font=\tiny}
 ]
-  \node[entity] (admin) at (0, 0) {Sports In-Charge};
-  \node[entity] (be)    at (3.2, 0) {Express API};
-  \node[entity] (calc)  at (6.4, 0) {Merit Matrix Engine};
-  \node[entity] (db)    at (9.6, 0) {MongoDB Atlas};
+  \node[entity] (admin) at (0, 0)   {Sports In-Charge};
+  \node[entity] (be)    at (3.4, 0) {Express API};
+  \node[entity] (calc)  at (6.8, 0) {Merit Matrix Engine};
+  \node[entity] (db)    at (10.2, 0){MongoDB Atlas};
 
   \draw[lifeline] (admin) -- (0, -7.0);
-  \draw[lifeline] (be)    -- (3.2, -7.0);
-  \draw[lifeline] (calc)  -- (6.4, -7.0);
-  \draw[lifeline] (db)    -- (9.6, -7.0);
+  \draw[lifeline] (be)    -- (3.4, -7.0);
+  \draw[lifeline] (calc)  -- (6.8, -7.0);
+  \draw[lifeline] (db)    -- (10.2, -7.0);
 
-  \draw[msg] (0, -0.7) -- node[above]{1. Finalize Tournament \{results\}} (3.2, -0.7);
-  \draw[msg] (3.2, -1.4) -- node[above]{2. Query Present Registrations} (9.6, -1.4);
-  \draw[retmsg] (9.6, -2.1) -- node[above]{3. Return Attendees Array} (3.2, -2.1);
+  \draw[msg] (0, -0.7) -- node[above=1pt]{1. Finalize Tournament \{results\}} (3.4, -0.7);
+  \draw[msg] (3.4, -1.4) -- node[above=1pt]{2. Query Present Registrations} (10.2, -1.4);
+  \draw[retmsg] (10.2, -2.1) -- node[above=1pt]{3. Return Attendees Array} (3.4, -2.1);
 
-  \draw[msg] (3.2, -2.9) -- node[above]{4. Compute Marks (Matrix)} (6.4, -2.9);
-  \draw[retmsg] (6.4, -3.6) -- node[above]{5. Return Merit Scores} (3.2, -3.6);
+  \draw[msg] (3.4, -2.9) -- node[above=1pt]{4. Compute Marks (Matrix)} (6.8, -2.9);
+  \draw[retmsg] (6.8, -3.6) -- node[above=1pt]{5. Return Merit Scores} (3.4, -3.6);
 
-  \draw[msg] (3.2, -4.3) -- node[above]{6. Batch Insert Certificates} (9.6, -4.3);
-  \draw[msg] (3.2, -5.0) -- node[above]{7. Set Event Status = Completed} (9.6, -5.0);
-  \draw[retmsg] (9.6, -5.7) -- node[above]{8. Batch Confirmation} (3.2, -5.7);
+  \draw[msg] (3.4, -4.3) -- node[above=1pt]{6. Batch Insert Certificates} (10.2, -4.3);
+  \draw[msg] (3.4, -5.0) -- node[above=1pt]{7. Set Event Status = Completed} (10.2, -5.0);
+  \draw[retmsg] (10.2, -5.7) -- node[above=1pt]{8. Batch Confirmation} (3.4, -5.7);
 
-  \draw[retmsg] (3.2, -6.4) -- node[above]{9. HTTP 200 Finalized \& Certs Ready} (0, -6.4);
+  \draw[retmsg] (3.4, -6.4) -- node[above=1pt]{9. HTTP 200 Finalized \& Certs Ready} (0, -6.4);
 \end{tikzpicture}
 \caption{Sequence Diagram: Automated Batch Certificate Issuance}
 \label{fig:seq-cert}
@@ -329,35 +329,35 @@ Figure~\ref{fig:seq-team} demonstrates the team formation sequence for multi-pla
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.9, every node/.style={transform shape},
+  scale=0.86, every node/.style={transform shape},
   lifeline/.style={draw=darkbg!40, dashed, thick},
   entity/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=4pt,
-                 minimum width=2cm, minimum height=0.7cm, align=center, font=\scriptsize\bfseries},
+                 minimum width=2.4cm, minimum height=0.75cm, align=center, font=\scriptsize\bfseries},
   msg/.style={-{Stealth[length=2mm]}, font=\tiny},
   retmsg/.style={-{Stealth[length=2mm]}, dashed, font=\tiny}
 ]
-  \node[entity] (cap) at (0, 0) {Team Captain};
-  \node[entity] (fe)  at (3.2, 0) {React SPA};
-  \node[entity] (be)  at (6.4, 0) {Express API};
-  \node[entity] (db)  at (9.6, 0) {MongoDB Atlas};
+  \node[entity] (cap) at (0, 0)   {Team Captain};
+  \node[entity] (fe)  at (3.4, 0) {React SPA};
+  \node[entity] (be)  at (6.8, 0) {Express API};
+  \node[entity] (db)  at (10.2, 0){MongoDB Atlas};
 
   \draw[lifeline] (cap) -- (0, -7.0);
-  \draw[lifeline] (fe)  -- (3.2, -7.0);
-  \draw[lifeline] (be)  -- (6.4, -7.0);
-  \draw[lifeline] (db)  -- (9.6, -7.0);
+  \draw[lifeline] (fe)  -- (3.4, -7.0);
+  \draw[lifeline] (be)  -- (6.8, -7.0);
+  \draw[lifeline] (db)  -- (10.2, -7.0);
 
-  \draw[msg] (0, -0.7) -- node[above]{1. Open Team Roster Builder} (3.2, -0.7);
-  \draw[msg] (3.2, -1.4) -- node[above]{2. GET /events/:id/unassigned-pool} (6.4, -1.4);
-  \draw[retmsg] (6.4, -2.1) -- node[above]{3. Return Eligible Students} (3.2, -2.1);
+  \draw[msg] (0, -0.7) -- node[above=1pt]{1. Open Team Roster Builder} (3.4, -0.7);
+  \draw[msg] (3.4, -1.4) -- node[above=1pt]{2. GET /events/:id/unassigned-pool} (6.8, -1.4);
+  \draw[retmsg] (6.8, -2.1) -- node[above=1pt]{3. Return Eligible Students} (3.4, -2.1);
 
-  \draw[msg] (0, -2.9) -- node[above]{4. Select Members \& Submit Roster} (3.2, -2.9);
-  \draw[msg] (3.2, -3.6) -- node[above]{5. POST /events/:id/team-roster} (6.4, -3.6);
+  \draw[msg] (0, -2.9) -- node[above=1pt]{4. Select Members \& Submit Roster} (3.4, -2.9);
+  \draw[msg] (3.4, -3.6) -- node[above=1pt]{5. POST /events/:id/team-roster} (6.8, -3.6);
 
-  \draw[msg] (6.4, -4.3) -- node[above]{6. Set parent\_id = captain\_reg\_id} (9.6, -4.3);
-  \draw[retmsg] (9.6, -5.1) -- node[above]{7. Confirm Roster Persisted} (6.4, -5.1);
+  \draw[msg] (6.8, -4.3) -- node[above=1pt]{6. Set parent\_id = captain\_reg\_id} (10.2, -4.3);
+  \draw[retmsg] (10.2, -5.1) -- node[above=1pt]{7. Confirm Roster Persisted} (6.8, -5.1);
 
-  \draw[retmsg] (6.4, -5.9) -- node[above]{8. HTTP 200 Roster Locked} (3.2, -5.9);
-  \draw[retmsg] (3.2, -6.6) -- node[above]{9. Display Verified Team Roster} (0, -6.6);
+  \draw[retmsg] (6.8, -5.9) -- node[above=1pt]{8. HTTP 200 Roster Locked} (3.4, -5.9);
+  \draw[retmsg] (3.4, -6.6) -- node[above=1pt]{9. Display Verified Team Roster} (0, -6.6);
 \end{tikzpicture}
 \caption{Sequence Diagram: Team Captain Roster Selection}
 \label{fig:seq-team}
@@ -393,7 +393,7 @@ Figure~\ref{fig:act-student} illustrates the sequential actions and decisions ex
   \node[action, below=0.45cm of bio]    (event) {Browse \& Register for Tournament};
   \node[action, below=0.45cm of event]  (ground){Arrive at Sports Ground};
   \node[action, below=0.45cm of ground] (scan)  {Scan Projected Venue QR Code};
-  \node[decision, below=0.65cm of scan] (check) {Scan Inside\\Time Window?};
+  \node[decision, below=0.65cm of scan] (check) {Scan Time $\le$\\Payload Expiry?};
   
   \node[action, right=1.2cm of check]   (rej)   {Reject Attendance\\(Mark Absent)};
   \node[action, below=0.65cm of check]  (succ)  {Mark Attendance Present};
@@ -418,7 +418,7 @@ Figure~\ref{fig:act-student} illustrates the sequential actions and decisions ex
 \label{fig:act-student}
 \end{figure}
 
-The decision node strictly evaluates whether the physical scan occurs within the configured time window. Scans outside the window terminate in attendance rejection, while valid scans trigger the successful certification path.
+The decision node strictly evaluates whether the physical scan occurs before the expiration timestamp embedded in the QR payload ($t_{\text{scan}} \le \text{payload.expiresAt}$). Scans exceeding this embedded threshold terminate in attendance rejection, while valid scans trigger the successful certification path.
 
 \newpage
 \subsection{Administrative Tournament Lifecycle Activity}
@@ -478,7 +478,7 @@ Figure~\ref{fig:state-event} models the operational state transitions of an athl
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.9, every node/.style={transform shape},
+  scale=0.86, every node/.style={transform shape},
   state/.style={rectangle, draw=primaryblue, fill=primaryblue!8, rounded corners=8pt,
                 minimum width=2.6cm, minimum height=0.85cm, align=center, font=\small\bfseries},
   initial/.style={circle, fill=darkbg, minimum size=0.35cm},
@@ -486,19 +486,19 @@ Figure~\ref{fig:state-event} models the operational state transitions of an athl
                 double, double distance=1.5pt},
   arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=primaryblue!70}
 ]
-  \node[initial]  (start)     at (0, 0)    {};
-  \node[state]    (upcoming)  at (2.8, 0)  {Upcoming};
-  \node[state]    (active)    at (6.8, 0)  {Active};
-  \node[state]    (completed) at (10.8, 1.2) {Completed};
-  \node[state]    (cancelled) at (10.8,-1.2) {Cancelled};
-  \node[final]    (end_c)     at (13, 1.2) {};
-  \node[final]    (end_x)     at (13,-1.2) {};
+  \node[initial]  (start)     at (0, 0)      {};
+  \node[state]    (upcoming)  at (3.0, 0)    {Upcoming};
+  \node[state]    (active)    at (7.2, 0)    {Active};
+  \node[state]    (completed) at (11.5, 1.4) {Completed};
+  \node[state]    (cancelled) at (11.5,-1.4) {Cancelled};
+  \node[final]    (end_c)     at (13.8, 1.4) {};
+  \node[final]    (end_x)     at (13.8,-1.4) {};
 
   \draw[arrow] (start)    -- (upcoming);
-  \draw[arrow] (upcoming) -- node[above, font=\scriptsize]{Admin activates} (active);
-  \draw[arrow] (active)   -- node[above, font=\scriptsize, sloped]{Results logged} (completed);
-  \draw[arrow] (active)   -- node[below, font=\scriptsize, sloped]{Inclement weather} (cancelled);
-  \draw[arrow] (upcoming) -- node[below, font=\scriptsize, sloped]{Admin aborts} (cancelled);
+  \draw[arrow] (upcoming) -- node[above=2pt, font=\scriptsize]{Admin activates} (active);
+  \draw[arrow] (active)   -- node[above=2pt, font=\scriptsize, sloped]{Results logged} (completed);
+  \draw[arrow] (active)   -- node[below=2pt, font=\scriptsize, sloped]{Inclement weather} (cancelled);
+  \draw[arrow] (upcoming) to [bend right=25] node[below=2pt, font=\scriptsize, sloped]{Admin aborts} (cancelled);
   \draw[arrow] (completed) -- (end_c);
   \draw[arrow] (cancelled) -- (end_x);
 \end{tikzpicture}
@@ -515,25 +515,25 @@ Figure~\ref{fig:state-reg} illustrates attendance state transitions for register
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.88, every node/.style={transform shape},
+  scale=0.84, every node/.style={transform shape},
   state/.style={rectangle, draw=accentcyan, fill=accentcyan!8, rounded corners=8pt,
-                minimum width=2.6cm, minimum height=0.85cm, align=center, font=\small\bfseries},
+                minimum width=2.8cm, minimum height=0.85cm, align=center, font=\small\bfseries},
   initial/.style={circle, fill=darkbg, minimum size=0.35cm},
   final/.style={circle, draw=darkbg, fill=darkbg, minimum size=0.3cm,
                 double, double distance=1.5pt},
   arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=accentcyan!80}
 ]
   \node[initial] (start)   at (0, 0) {};
-  \node[state]   (pend)    at (2.5, 0) {Pending};
-  \node[state]   (pres)    at (7.5, 1.3) {Present};
-  \node[state]   (abs)     at (7.5,-1.3) {Absent};
-  \node[state]   (cert)    at (12.8, 1.3) {Certified};
-  \node[final]   (end1)    at (15.0, 1.3) {};
-  \node[final]   (end2)    at (10.2,-1.3) {};
+  \node[state]   (pend)    at (2.8, 0) {Pending};
+  \node[state]   (pres)    at (8.0, 1.4) {Present};
+  \node[state]   (abs)     at (8.0,-1.4) {Absent};
+  \node[state]   (cert)    at (13.2, 1.4) {Certified};
+  \node[final]   (end1)    at (15.6, 1.4) {};
+  \node[final]   (end2)    at (10.8,-1.4) {};
 
   \draw[arrow] (start) -- (pend);
-  \draw[arrow] (pend)  -- node[above=3pt, font=\scriptsize, sloped, align=center]{Valid QR scan\\in window} (pres);
-  \draw[arrow] (pend)  -- node[below=3pt, font=\scriptsize, sloped, align=center]{Window elapsed /\\no scan} (abs);
+  \draw[arrow] (pend)  -- node[above=3pt, font=\scriptsize, sloped, align=center]{Scan time $\le$\\payload expiry} (pres);
+  \draw[arrow] (pend)  -- node[below=3pt, font=\scriptsize, sloped, align=center]{Scan time $>$\\expiry / no scan} (abs);
   \draw[arrow] (pres)  -- node[above=3pt, font=\scriptsize]{Event completed} (cert);
   \draw[arrow] (cert)  -- (end1);
   \draw[arrow] (abs)   -- (end2);
@@ -542,7 +542,7 @@ Figure~\ref{fig:state-reg} illustrates attendance state transitions for register
 \label{fig:state-reg}
 \end{figure}
 
-Registrations default to \texttt{pending}. Valid physical QR scans elevate the record to \texttt{present}, enabling automatic transition to \texttt{certified} upon event finalization. Registrations with no verified scan transition to \texttt{absent} when the registration window closes.
+Registrations default to \texttt{pending}. Valid physical QR scans presented before the embedded payload expiration timestamp elevate the record to \texttt{present}, enabling automatic transition to \texttt{certified} upon event finalization. Scans evaluated with $t_{\text{scan}} > \text{payload.expiresAt}$ or unsubmitted registrations transition to \texttt{absent} when the registration window closes.
 
 \section{Database Design}
 
@@ -555,32 +555,32 @@ Figure~\ref{fig:er-diagram} details the logical entity-relationship model connec
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.88, every node/.style={transform shape},
+  scale=0.86, every node/.style={transform shape},
   entity/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=4pt,
-                 text width=3.2cm, minimum height=0.9cm, align=center, font=\scriptsize\bfseries},
+                 text width=3.4cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries},
   arrow/.style={thick, draw=primaryblue!70}
 ]
-  \node[entity] (sess)  at (-4.5, 3.2) {SESSION\\(Role Concurrency)};
-  \node[entity] (user)  at (0, 3.2)    {USER\\(Account \& Auth)};
-  \node[entity] (otp)   at (4.5, 3.2)  {OTP\\(5-Min TTL)};
+  \node[entity] (sess)  at (-4.8, 3.4) {SESSION\\(Role Concurrency)};
+  \node[entity] (user)  at (0, 3.4)    {USER\\(Account \& Auth)};
+  \node[entity] (otp)   at (4.8, 3.4)  {OTP\\(5-Min TTL)};
 
-  \node[entity] (prof)  at (-2.4, 0.6) {ATHLETE\_PROFILE\\(Academic Bio)};
-  \node[entity] (doc)   at (2.4, 0.6)  {ATHLETE\_DOCUMENTS\\(Uploaded Credentials)};
+  \node[entity] (prof)  at (-2.6, 0.8) {ATHLETE\_PROFILE\\(Academic Bio)};
+  \node[entity] (doc)   at (2.6, 0.8)  {ATHLETE\_DOCUMENTS\\(Uploaded Credentials)};
 
-  \node[entity] (event) at (-4.5, -2.0) {EVENT\\(Tournament Rules)};
-  \node[entity] (reg)   at (0, -2.0)    {REGISTRATION\\(Attendance Log)};
-  \node[entity] (cert)  at (4.5, -2.0)  {CERTIFICATE\\(Verifiable Credential)};
+  \node[entity] (event) at (-4.8, -2.2) {EVENT\\(Tournament Rules)};
+  \node[entity] (reg)   at (0, -2.2)    {REGISTRATION\\(Attendance Log)};
+  \node[entity] (cert)  at (4.8, -2.2)  {CERTIFICATE\\(Verifiable Credential)};
 
-  \draw[arrow] (sess) -- node[above, font=\tiny]{N : 1} (user);
-  \draw[arrow] (otp)  -- node[above, font=\tiny]{N : 1} (user);
-  \draw[arrow] (user) -- node[right, font=\tiny]{1 : 1} (prof);
-  \draw[arrow] (prof) -- node[above, font=\tiny]{1 : 1} (doc);
+  \draw[arrow] (sess) -- node[above=2pt, font=\tiny]{N : 1} (user);
+  \draw[arrow] (otp)  -- node[above=2pt, font=\tiny]{N : 1} (user);
+  \draw[arrow] (user) -- node[right=2pt, font=\tiny]{1 : 1} (prof);
+  \draw[arrow] (prof) -- node[above=2pt, font=\tiny]{1 : 1} (doc);
 
-  \draw[arrow] (prof)  -- node[right, font=\tiny]{1 : N} (reg);
-  \draw[arrow] (event) -- node[above, font=\tiny]{1 : N} (reg);
-  \draw[arrow] (reg)   -- node[above, font=\tiny]{1 : 1} (cert);
+  \draw[arrow] (prof)  -- node[right=2pt, font=\tiny]{1 : N} (reg);
+  \draw[arrow] (event) -- node[above=2pt, font=\tiny]{1 : N} (reg);
+  \draw[arrow] (reg)   -- node[above=2pt, font=\tiny]{1 : 1} (cert);
 
-  \draw[arrow] (reg) to [out=230,in=310,looseness=3] node[below, font=\tiny]{Parent Captain (1 : N)} (reg);
+  \draw[arrow] (reg) to [out=230,in=310,looseness=3] node[below=2pt, font=\tiny]{Parent Captain (1 : N)} (reg);
 \end{tikzpicture}
 \caption{Entity-Relationship (ER) Diagram}
 \label{fig:er-diagram}
@@ -599,7 +599,7 @@ The model enforces essential relationships:
 
 The database schemas implemented in the live backend are organized in Table~\ref{tab:database-schemas}. The document definitions reflect the exact collection structures initialized via \texttt{setup.js}.
 
-\begin{longtable}{|p{3.2cm}|p{2.2cm}|p{2.4cm}|p{6.2cm}|}
+\begin{longtable}{|p{2.8cm}|p{2.0cm}|p{2.2cm}|p{6.4cm}|}
 \caption{Consolidated Database Schema Specifications} \label{tab:database-schemas} \\
 \hline
 \textbf{Field Name} & \textbf{BSON Type} & \textbf{Constraint} & \textbf{Description} \\
@@ -626,11 +626,11 @@ The database schemas implemented in the live backend are organized in Table~\ref
 \hline
 \texttt{is\_email\_verified} & Boolean & Default: false & Set to true upon valid 6-digit OTP check \\
 \hline
-\texttt{is\_provisional} & Boolean & Default: false & Flag indicating temporary freshman status \\
+\texttt{is\_provisional} & Boolean & Default: false & Flag indicating temporary freshman status (initial 4--5 months) \\
 \hline
-\texttt{created\_by} & ObjectId & Nullable, Ref & Reference to teacher provisioning freshman \\
+\texttt{created\_by} & ObjectId & Nullable, Ref & Reference to authorized teacher/manager who provisioned account \\
 \hline
-\texttt{provisional\_expires} & Date & Nullable & Automated expiration date for temporary account \\
+\texttt{provisional\_expires\_at} & Date & Nullable & Dynamically 3--5 months; requires data update to continue portal use \\
 \hline
 \texttt{createdAt / updatedAt} & Date & Timestamps & Automated Mongoose audit timestamps \\
 \hline

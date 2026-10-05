@@ -244,7 +244,7 @@ export default function LandingPage() {
       }
     };
 
-    fetchLiveEvents();
+    // fetchLiveEvents();
 
     return () => {
       isMounted = false;

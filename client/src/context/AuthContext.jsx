@@ -10,15 +10,12 @@ export function AuthProvider({ children }) {
 
   const API_URL = import.meta.env.VITE_API_URL;
 
-  const checkAuth = useCallback(async () => {
-    if (authChecked && user) return user;
-
+  const fetchUserProfile = useCallback(async () => {
     try {
       setLoading(true);
       const response = await axios.get(`${API_URL}/user/profile`, {
         withCredentials: true,
       });
-
       if (response.data?.success && response.data?.data) {
         setUser(response.data.data);
         setAuthChecked(true);
@@ -36,7 +33,12 @@ export function AuthProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, [API_URL, authChecked, user]);
+  }, [API_URL]);
+
+  const checkAuth = useCallback(async () => {
+    if (authChecked && user) return user;
+    return await fetchUserProfile();
+  }, [authChecked, user, fetchUserProfile]);
 
   const login = useCallback(
     async (credentials) => {
@@ -50,10 +52,10 @@ export function AuthProvider({ children }) {
           },
         );
 
-        if (response.success && response.data) {
-          setUser(response.data);
-          setAuthChecked(true);
+        if (response.success && response.message === "Login successful!") {
+          await fetchUserProfile();
         }
+
         return response;
       } catch (error) {
         console.error("Login failed:", error);
@@ -62,7 +64,7 @@ export function AuthProvider({ children }) {
         setLoading(false);
       }
     },
-    [API_URL],
+    [API_URL, fetchUserProfile],
   );
 
   const logout = useCallback(async () => {
