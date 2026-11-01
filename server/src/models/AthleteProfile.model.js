@@ -5,6 +5,7 @@ import {
   COURSE_BRANCH_MAP,
   getYearOptions,
 } from "../utils/academicData.js";
+import telegramMediaSchema from "./schemas/TelegramMedia.schema.js";
 
 const athleteProfileSchema = new mongoose.Schema(
   {
@@ -15,15 +16,21 @@ const athleteProfileSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+    athlete_photo_pic_doc: {
+      type: telegramMediaSchema,
+      required: true,
+    },
     full_name: {
       type: String,
       trim: true,
+      required: true,
       minlength: [3, "Full name must be at least 3 characters long"],
       maxlength: [50, "Full name cannot exceed 50 characters"],
     },
     father_name: {
       type: String,
       trim: true,
+      required: true,
       minlength: [3, "Full name must be at least 3 characters long"],
       maxlength: [50, "Full name cannot exceed 50 characters"],
     },
@@ -40,19 +47,15 @@ const athleteProfileSchema = new mongoose.Schema(
         message: "Enter a valid date of birth",
       },
     },
-    aadhar_card_number: {
-      type: String,
-      required: true,
-      trim: true,
-      match: [/^\d{12}$/, "Enter a valid 12-digit Aadhaar number"],
-      unique: true,
-    },
     gender: {
       type: String,
+      required: true,
       enum: ["Male", "Female"],
     },
     course: {
       type: String,
+      required: true,
+
       enum: {
         values: COURSE_OPTIONS,
         message: "{VALUE} is not a supported course",
@@ -61,6 +64,7 @@ const athleteProfileSchema = new mongoose.Schema(
     branch: {
       type: String,
       trim: true,
+      required: true,
       validate: {
         validator: function (branchValue) {
           if (!branchValue) return true; // Optional or not filled yet
@@ -78,17 +82,20 @@ const athleteProfileSchema = new mongoose.Schema(
       },
     },
     crn: {
-      type: Number,
+      type: String,
+      trim: true,
       unique: true,
       sparse: true,
     },
     urn: {
-      type: Number,
+      type: String,
+      trim: true,
       unique: true,
       sparse: true,
     },
     year: {
       type: String,
+      required: true,
       enum: {
         values: ALL_YEAR_OPTIONS,
         message: "{VALUE} is not a valid academic year",
@@ -107,6 +114,7 @@ const athleteProfileSchema = new mongoose.Schema(
     phone: {
       type: String,
       trim: true,
+      required: true,
       minlength: 10,
       maxlength: 10,
       match: [/^[6-9]\d{9}$/, "Enter a valid 10-digit phone number"],
@@ -114,7 +122,12 @@ const athleteProfileSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    strict: "throw",
+    retainKeyOrder: true,
   }
 );
 
-export const AthleteProfile = mongoose.model("AthleteProfile", athleteProfileSchema);
+export const AthleteProfile = mongoose.model(
+  "AthleteProfile",
+  athleteProfileSchema
+);

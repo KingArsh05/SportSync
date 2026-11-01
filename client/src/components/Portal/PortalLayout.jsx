@@ -4,7 +4,6 @@ import axios from "axios";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import HamburgerMenu from "./HamburgerMenu";
-import UserControlCenter from "./UserControlCenter";
 
 import {
   HamburgerIcon,
@@ -12,6 +11,7 @@ import {
   MoonIcon,
   LogoutIcon,
 } from "../../icons/Portal/PortalLayoutIcons";
+import { LogOut } from "lucide-react";
 
 export default function PortalLayout() {
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ export default function PortalLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showLogoutPopup, setShowLogoutPopup] = useState(false);
-  const [logoutState, setLogoutState] = useState("confirm"); // 'confirm' | 'logging-out' | 'success'
+  const [logoutState, setLogoutState] = useState("confirm");
   const timeoutRef = useRef(null);
 
   const API_URL = import.meta.env.VITE_API_URL;
@@ -57,7 +57,6 @@ export default function PortalLayout() {
 
       if (response?.success) {
         setLogoutState("success");
-        // Wait for success animation then navigate
         timeoutRef.current = setTimeout(() => {
           setShowLogoutPopup(false);
           setLogoutState("confirm");
@@ -68,7 +67,7 @@ export default function PortalLayout() {
       }
     } catch (err) {
       console.error("Logout failed:", err);
-      // Fallback: logout on client and redirect
+
       setLogoutState("success");
       timeoutRef.current = setTimeout(() => {
         setShowLogoutPopup(false);
@@ -88,92 +87,177 @@ export default function PortalLayout() {
   return (
     <div
       className={`min-h-screen ${
-        darkMode
-          ? "bg-slate-950 text-white"
-          : "bg-slate-50 text-slate-900"
+        darkMode ? "bg-[#040814] text-white" : "bg-[#f8fafc] text-slate-900"
       }`}
     >
-      <header className="fixed inset-x-0 top-3 z-40">
-        <div className="mx-auto max-w-7xl px-3 sm:px-6">
+      {/* ================= FIXED FLOATING COMPACT HEADER ================= */}
+      <header className="fixed inset-x-0 top-3 sm:top-4 z-40 select-none">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
           <div
-            className={`h-16 rounded-2xl transition-colors ${
+            className={`h-16 sm:h-16.5 rounded-2xl px-3 sm:px-4 lg:px-5 flex items-center justify-between gap-3 border backdrop-blur-xl ${
               darkMode
-                ? "bg-slate-900/80 border border-white/10 shadow-[0_10px_35px_rgba(0,0,0,0.6)] backdrop-blur-xl"
-                : "bg-white/95 border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.06)] backdrop-blur-xl"
+                ? "bg-[#0b1528]/95 border-sky-500/20 shadow-[0_12px_36px_-6px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(56,189,248,0.12)] text-white"
+                : "bg-white/95 border-slate-200/90 shadow-[0_8px_30px_-6px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] text-slate-900"
             }`}
           >
-            <div className="h-full rounded-2xl px-3.5 sm:px-5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(true)}
-                  aria-label="Open menu"
-                  className={`p-2 rounded-xl cursor-pointer transition-colors active:scale-95 ${
-                    darkMode
-                      ? "text-slate-300 hover:text-white hover:bg-white/10"
-                      : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
-                  }`}
-                >
-                  <HamburgerIcon className="w-5 h-5" />
-                </button>
+            {/* LEFT SECTION: Hamburger + Logo & Sports Badge */}
+            <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 shrink-0">
+              {/* Navigation Drawer Trigger */}
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={menuOpen}
+                className={`flex h-10 w-10 sm:h-10.5 sm:w-10.5 shrink-0 items-center justify-center rounded-xl cursor-pointer border shadow-2xs hover:shadow-xs active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sky-500/50 hover:transition-[background-color,border-color,box-shadow,color] hover:duration-200 ${
+                  darkMode
+                    ? "bg-[#0b162c] border-white/5 text-slate-300 hover:text-white hover:bg-[#122344] hover:border-white/10"
+                    : "bg-slate-50 border-slate-200 text-slate-700 hover:text-black hover:bg-slate-100 hover:border-slate-300"
+                }`}
+              >
+                <HamburgerIcon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              </button>
 
-                <div className="flex items-center gap-2.5">
-                  <img
-                    src={darkMode ? "/dark_mode_logo.png" : "/light_mode_logo.png"}
-                    alt="ARENOVA Logo"
-                    className="h-10 sm:h-12 w-auto object-contain select-none shrink-0"
-                    onError={(e) => {
-                      e.currentTarget.src = "/favicon.svg";
-                    }}
-                  />
+              {/* Brand Lockup */}
+              <div
+                onClick={() => navigate("/portal")}
+                className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === "Enter" && navigate("/portal")}
+                aria-label="Go to portal home"
+              >
+                <img
+                  src={
+                    darkMode ? "/dark_mode_logo.png" : "/light_mode_logo.png"
+                  }
+                  alt="ARENOVA Logo"
+                  onError={(e) => {
+                    e.currentTarget.src = "/favicon.svg";
+                  }}
+                  className="h-9 sm:h-10.5 w-auto shrink-0 object-contain drop-shadow-sm"
+                />
 
-                  <div className="hidden sm:block leading-tight select-none">
-                    <h1
-                      className={`font-black tracking-tight text-base font-['Outfit'] ${
-                        darkMode ? "text-white" : "text-slate-900"
+                <div className="flex flex-col justify-center leading-none min-w-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <span
+                      className={`font-['Outfit'] text-base sm:text-[17px] font-black tracking-tight ${
+                        darkMode ? "text-white" : "text-black"
                       }`}
                     >
                       ARENOVA
-                    </h1>
-                    <p
-                      className={`text-xs font-semibold ${
+                    </span>
+                    <span
+                      className={`hidden xs:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wider uppercase ${
                         darkMode
-                          ? "bg-linear-to-r from-sky-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent"
-                          : "text-slate-500"
+                          ? "bg-sky-500/15 text-sky-400 border border-sky-500/30"
+                          : "bg-slate-100 text-slate-800 border border-slate-300"
                       }`}
                     >
-                      GNDEC Sports Portal
-                    </p>
+                      SPORTS
+                    </span>
                   </div>
+                  <span
+                    className={`text-[10px] sm:text-xs font-semibold tracking-tight truncate max-w-44 xs:max-w-64 sm:max-w-none ${
+                      darkMode ? "text-slate-400" : "text-slate-500"
+                    }`}
+                  >
+                    GNDEC Sports Portal
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT SECTION: Theme Toggle + Profile Card + Logout */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Theme Toggle Button - Unified Capsule in both Light & Dark modes */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={
+                  darkMode ? "Switch to light mode" : "Switch to dark mode"
+                }
+                title={
+                  darkMode ? "Switch to light mode" : "Switch to dark mode"
+                }
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl cursor-pointer border shadow-2xs hover:shadow-xs active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 hover:transition-[background-color,border-color,box-shadow,color] hover:duration-200 ${
+                  darkMode
+                    ? "bg-[#0b162c] border-white/5 text-amber-400 hover:text-amber-300 hover:bg-[#122344] hover:border-white/10 focus-visible:ring-sky-500/40"
+                    : "bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-300 focus-visible:ring-slate-400"
+                }`}
+              >
+                {darkMode ? (
+                  <SunIcon className="h-5 w-5" />
+                ) : (
+                  <MoonIcon className="h-4.5 w-4.5 text-slate-600 hover:text-slate-900" />
+                )}
+              </button>
+
+              {/* Athlete / Staff Profile Pill - Navigates to athlete profile on click */}
+              <div
+                onClick={() => navigate("/portal/athlete-onboarding")}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  e.key === "Enter" && navigate("/portal/athlete-onboarding");
+                }}
+                aria-label="View athlete profile"
+                className={`flex items-center gap-2 p-1 sm:pl-1.5 sm:pr-3 sm:py-1 rounded-xl select-none cursor-pointer border shadow-2xs hover:shadow-xs active:scale-98 focus-visible:outline-hidden focus-visible:ring-2 hover:transition-[background-color,border-color,box-shadow] hover:duration-200 ${
+                  darkMode
+                    ? "bg-[#0b162c] border-white/5 hover:bg-[#122344] hover:border-white/10 focus-visible:ring-sky-500/40"
+                    : "bg-slate-50 border-slate-200 hover:bg-slate-100 hover:border-slate-300 focus-visible:ring-slate-400"
+                }`}
+              >
+                {/* Sports Avatar Initial - Reflecting Logo Gradient Tone */}
+                <div
+                  className={`flex h-8 w-8 sm:h-8.5 sm:w-8.5 shrink-0 items-center justify-center rounded-lg text-xs sm:text-sm font-extrabold shadow-xs ${
+                    darkMode
+                      ? "bg-linear-to-br from-cyan-400 via-sky-500 to-blue-600 text-white shadow-sky-500/25"
+                      : "bg-linear-to-br from-slate-600 via-slate-800 to-black text-white shadow-slate-900/15 border border-slate-700/30"
+                  }`}
+                >
+                  {user?.username?.charAt(0)?.toUpperCase() || "A"}
+                </div>
+
+                {/* Identity Metadata */}
+                <div className="hidden sm:flex flex-col text-left leading-tight">
+                  <span
+                    className={`max-w-24 md:max-w-32 xl:max-w-36 truncate text-xs font-bold tracking-tight ${
+                      darkMode ? "text-slate-100" : "text-black"
+                    }`}
+                  >
+                    {user?.username
+                      ? user.username.charAt(0).toUpperCase() +
+                        user.username.slice(1)
+                      : "Athlete"}
+                  </span>
+                  <span
+                    className={`text-[10px] font-semibold tracking-wide capitalize ${
+                      darkMode ? "text-sky-400" : "text-slate-500"
+                    }`}
+                  >
+                    {user?.role
+                      ? user.role.charAt(0).toUpperCase() +
+                        user.role.slice(1).toLowerCase()
+                      : "Student"}
+                  </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label="Toggle theme"
-                  className="relative w-10 h-10 rounded-xl cursor-pointer flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10"
-                >
-                  <span
-                    className={`absolute inset-0 rounded-xl blur-lg transition-opacity ${
-                      darkMode ? "bg-yellow-400/20" : "bg-slate-400/20"
-                    }`}
-                  />
-                  {darkMode ? (
-                    <SunIcon className="w-5 h-5 text-yellow-400" />
-                  ) : (
-                    <MoonIcon className="w-5 h-5 text-slate-700" />
-                  )}
-                </button>
-
-                {!loading && userDetail && (
-                  <UserControlCenter
-                    user={userDetail}
-                    onLogoutClick={() => setShowLogoutPopup(true)}
-                  />
-                )}
-              </div>
+              {/* Logout Action Button - Hidden on mobile (<sm), accessible via Hamburger drawer */}
+              <button
+                type="button"
+                onClick={() => setShowLogoutPopup(true)}
+                aria-label="Logout"
+                title="Logout"
+                className={`group hidden sm:flex h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3 text-xs font-semibold cursor-pointer border select-none shadow-2xs hover:shadow-xs active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rose-500/40 shrink-0 hover:transition-[background-color,border-color,box-shadow,color] hover:duration-200 ${
+                  darkMode
+                    ? "bg-rose-500/10 border-rose-500/20 text-rose-400 hover:bg-rose-500/20 hover:border-rose-400/35 hover:text-rose-300"
+                    : "bg-rose-50/80 border-rose-200 text-rose-600 hover:bg-rose-100 hover:border-rose-300 hover:text-rose-700"
+                }`}
+              >
+                <LogOut className="h-4 w-4 shrink-0 transition-transform duration-100 motion-safe:group-hover:translate-x-0.5" />
+                <span className="tracking-tight font-bold">Logout</span>
+              </button>
             </div>
           </div>
         </div>
@@ -185,9 +269,9 @@ export default function PortalLayout() {
         user={userDetail}
       />
 
-      <main className="pt-24 min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <Outlet context={{ user: userDetail }} />
+      <main className="pt-20 sm:pt-22 min-h-screen flex flex-col">
+        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 flex flex-col">
+          <Outlet />
         </div>
       </main>
 

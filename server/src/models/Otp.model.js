@@ -30,8 +30,10 @@ const OtpSchema = new mongoose.Schema(
     },
   },
   {
+    timestamps: true,
     strict: "throw",
-    retainKeyOrder: true,
+    retainKeyOrder: true
+
   }
 );
 

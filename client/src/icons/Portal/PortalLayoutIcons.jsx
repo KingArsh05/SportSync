@@ -36,12 +36,12 @@ export const MoonIcon = ({ className }) => (
     fill="none"
     stroke="currentColor"
     viewBox="0 0 24 24"
-    strokeWidth="2"
+    strokeWidth="2.2"
   >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
-      d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+      d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"
     />
   </svg>
 );

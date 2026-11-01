@@ -6,26 +6,30 @@ export default function PortalHeader({ onToggleSidebar }) {
   const { darkMode, toggleTheme } = useTheme();
 
   // User display metadata (2 variables)
-  const username = user?.username ? user.username[0].toUpperCase() + user.username.slice(1) : "Athlete";
-  const role = user?.role ? user.role[0].toUpperCase() + user.role.slice(1) : "Manager";
+  const username = user?.username
+    ? user.username[0].toUpperCase() + user.username.slice(1)
+    : "Athlete";
+  const role = user?.role
+    ? user.role[0].toUpperCase() + user.role.slice(1)
+    : "Manager";
 
   return (
-    <header className="w-full pt-4 pb-2 px-3 sm:px-6 sticky top-0 z-40">
+    <header className="w-full pt-3 sm:pt-4 pb-2 px-2.5 sm:px-6 sticky top-0 z-40">
       <div
-        className={`max-w-7xl mx-auto rounded-2xl sm:rounded-2xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between relative border ${
+        className={`max-w-7xl mx-auto rounded-2xl px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between relative border ${
           darkMode
             ? "bg-[#0b1329]/90 border-slate-700/60 shadow-[0_12px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl"
             : "bg-linear-to-b from-[#ffffff] via-[#f8fafc] to-[#f1f5f9] border-slate-300/80 shadow-[0_4px_20px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.03)] backdrop-blur-xl"
         }`}
       >
         {/* ================= LEFT SECTION: Hamburger + Logo & Title ================= */}
-        <div className="flex items-center gap-2.5 sm:gap-3.5">
+        <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
           {/* Hamburger Menu Button */}
           <button
             type="button"
             onClick={onToggleSidebar}
             aria-label="Toggle navigation menu"
-            className={`p-1.5 sm:p-2 rounded-xl cursor-pointer flex items-center justify-center ${
+            className={`p-1.5 sm:p-2 rounded-xl cursor-pointer shrink-0 flex items-center justify-center ${
               darkMode
                 ? "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 active:scale-95"
                 : "text-slate-500 hover:text-slate-800 hover:bg-slate-100/80 active:scale-95"
@@ -47,46 +51,48 @@ export default function PortalHeader({ onToggleSidebar }) {
           </button>
 
           {/* Logo & Brand Details */}
-          <div className="flex items-center gap-2.5 sm:gap-3 select-none">
+          <div className="flex items-center gap-2 sm:gap-3 select-none min-w-0">
             {/* Logo Emblem Icon */}
             <img
               src={darkMode ? "/dark_mode_logo.png" : "/light_mode_logo.png"}
               alt="ARENOVA Logo"
-              className="h-10 sm:h-12 w-auto object-contain select-none shrink-0"
+              className="h-8 sm:h-11 w-auto object-contain select-none shrink-0"
               onError={(e) => {
                 e.currentTarget.src = "/favicon.svg";
               }}
             />
 
             {/* Typography */}
-            <div className="flex flex-col justify-center text-left leading-tight">
+            <div className="flex flex-col justify-center text-left leading-tight min-w-0">
               <span
-                className={`font-black text-sm sm:text-base tracking-tight font-['Outfit'] ${
+                className={`font-black text-sm sm:text-base tracking-tight font-['Outfit'] truncate ${
                   darkMode ? "text-white" : "text-slate-900"
                 }`}
               >
                 ARENOVA
               </span>
               <span
-                className={`text-[11px] sm:text-xs font-semibold tracking-tight mt-0.5 ${
+                className={`text-[10px] sm:text-xs font-semibold tracking-tight mt-0.5 truncate hidden xs:inline sm:inline ${
                   darkMode ? "text-[#0099ff]" : "text-slate-500"
                 }`}
               >
-                GNDEC Sports Portal
+                GNDEC
               </span>
             </div>
           </div>
         </div>
 
         {/* ================= RIGHT SECTION: Theme Toggle + Profile Pill + Logout ================= */}
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Theme Toggle Button */}
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={
+              darkMode ? "Switch to light mode" : "Switch to dark mode"
+            }
             title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-            className={`p-2 rounded-xl cursor-pointer flex items-center justify-center relative ${
+            className={`p-1.5 sm:p-2 rounded-xl cursor-pointer flex items-center justify-center shrink-0 ${
               darkMode
                 ? "text-amber-400 hover:text-amber-300 hover:bg-slate-800/60 active:scale-95"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 active:scale-95"
@@ -94,7 +100,7 @@ export default function PortalHeader({ onToggleSidebar }) {
           >
             {darkMode ? (
               <svg
-                className="w-5 h-5"
+                className="w-4 h-4 sm:w-5 sm:h-5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -108,7 +114,7 @@ export default function PortalHeader({ onToggleSidebar }) {
               </svg>
             ) : (
               <svg
-                className="w-5 h-5"
+                className="w-4 h-4 sm:w-5 sm:h-5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -123,9 +129,9 @@ export default function PortalHeader({ onToggleSidebar }) {
             )}
           </button>
 
-          {/* User Profile Pill Container (Exact Athletix Style) */}
+          {/* User Profile Pill Container (Compact on mobile, full on tablet/desktop) */}
           <div
-            className={`flex items-center gap-2.5 pl-1.5 pr-3 sm:pr-4 py-1 rounded-xl border select-none ${
+            className={`flex items-center gap-2 p-1 sm:pl-1.5 sm:pr-3 sm:py-1 rounded-xl border select-none ${
               darkMode
                 ? "bg-[#0f1b34]/70 border-slate-700/60"
                 : "bg-white border-slate-200/90 shadow-xs"
@@ -140,10 +146,10 @@ export default function PortalHeader({ onToggleSidebar }) {
               {username[0]}
             </div>
 
-            {/* Username and Role */}
-            <div className="flex flex-col text-left leading-tight">
+            {/* Username and Role (Hidden on small mobile screens to prevent overflow) */}
+            <div className="hidden sm:flex flex-col text-left leading-tight">
               <span
-                className={`text-xs sm:text-[13px] font-bold tracking-tight truncate max-w-28 sm:max-w-36 ${
+                className={`text-xs sm:text-[13px] font-bold tracking-tight truncate max-w-24 md:max-w-32 ${
                   darkMode ? "text-slate-100" : "text-slate-800"
                 }`}
               >
@@ -161,18 +167,20 @@ export default function PortalHeader({ onToggleSidebar }) {
 
           {/* Vertical Separator Hairline */}
           <div
-            className={`h-5 w-px ${darkMode ? "bg-slate-700/80" : "bg-slate-200"}`}
+            className={`h-4 sm:h-5 w-px ${darkMode ? "bg-slate-700/80" : "bg-slate-200"}`}
             aria-hidden="true"
           />
 
-          {/* Logout Action */}
+          {/* Logout Action (Icon only on mobile, text on tablet/desktop) */}
           <button
             type="button"
             onClick={logout}
-            className="flex items-center gap-1.5 font-bold text-xs sm:text-sm tracking-tight text-[#ff334b] hover:text-[#ff1a35] cursor-pointer active:scale-95"
+            title="Logout"
+            aria-label="Logout"
+            className="flex items-center gap-1.5 px-2 py-1.5 sm:px-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-tight text-[#ff334b] hover:bg-rose-500/10 cursor-pointer active:scale-95 transition-none"
           >
             <svg
-              className="w-4 h-4"
+              className="w-4 h-4 shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -184,7 +192,7 @@ export default function PortalHeader({ onToggleSidebar }) {
               <polyline points="16 17 21 12 16 7" />
               <line x1="21" y1="12" x2="9" y2="12" />
             </svg>
-            <span>Logout</span>
+            <span className="hidden sm:inline">Logout</span>
           </button>
         </div>
       </div>

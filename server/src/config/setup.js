@@ -108,13 +108,67 @@ try {
   });
 
   // ==========================================
+  // Reusable Sub-Schema: Telegram Media Schema
+  // Model: server/src/models/schemas/TelegramMedia.schema.js
+  // ==========================================
+  const telegramMediaBsonSchema = {
+    bsonType: "object",
+    required: ["file_id", "file_unique_id", "mime_type"],
+    properties: {
+      file_id: {
+        bsonType: "string",
+        description: "Telegram persistent file identifier",
+      },
+      file_unique_id: {
+        bsonType: "string",
+        description: "Telegram globally unique file identifier",
+      },
+      file_name: {
+        bsonType: ["string", "null"],
+        description: "Original filename uploaded by client",
+      },
+      mime_type: {
+        bsonType: "string",
+        enum: [
+          "image/jpeg",
+          "image/jpg",
+          "image/png",
+          "application/pdf",
+        ],
+        description: "MIME type restricted to image (jpeg, jpg, png) or pdf",
+      },
+      file_size: {
+        bsonType: ["int", "long", "double", "null"],
+        description: "File size in bytes",
+      },
+      file_hash: {
+        bsonType: ["string", "null"],
+        description: "MD5 hash for deduplication",
+      },
+    },
+    additionalProperties: false,
+  };
+
+  // ==========================================
   // 2. Athlete Profiles Collection
   // Model: server/src/models/AthleteProfile.model.js
   // ==========================================
   await ensureCollectionWithValidator(db, "athleteprofiles", {
     $jsonSchema: {
       bsonType: "object",
-      required: ["_id", "user_id", "date_of_birth", "aadhar_card_number"],
+      required: [
+        "_id",
+        "user_id",
+        "athlete_photo_pic_doc",
+        "date_of_birth",
+        "full_name",
+        "father_name",
+        "gender",
+        "course",
+        "branch",
+        "year",
+        "phone",
+      ],
       properties: {
         _id: { bsonType: "objectId" },
 
@@ -122,6 +176,8 @@ try {
           bsonType: "objectId",
           description: "Reference to the User document",
         },
+
+        athlete_photo_pic_doc: telegramMediaBsonSchema,
 
         full_name: {
           bsonType: ["string", "null"],
@@ -142,12 +198,6 @@ try {
           description: "Date of birth of the athlete",
         },
 
-        aadhar_card_number: {
-          bsonType: "string",
-          pattern: "^[0-9]{12}$",
-          description: "12-digit Aadhaar card number",
-        },
-
         gender: {
           bsonType: ["string", "null"],
           enum: ["Male", "Female", null],
@@ -166,12 +216,12 @@ try {
         },
 
         crn: {
-          bsonType: ["int", "long", "double", "null"],
+          bsonType: ["string", "null"],
           description: "College Roll Number",
         },
 
         urn: {
-          bsonType: ["int", "long", "double", "null"],
+          bsonType: ["string", "null"],
           description: "University Roll Number",
         },
 
@@ -199,33 +249,13 @@ try {
   // 3. Athlete Documents Collection
   // Model: server/src/models/AthleteDocuments.model.js
   // ==========================================
-  const fileDocumentSchema = {
-    bsonType: "object",
-    required: ["url"],
-    properties: {
-      url: {
-        bsonType: "string",
-        description: "Cloud storage URL of the file",
-      },
-      public_id: {
-        bsonType: ["string", "null"],
-        description: "Cloud storage public ID identifier",
-      },
-      uploaded_at: {
-        bsonType: "date",
-        description: "Timestamp when document was uploaded",
-      },
-    },
-    additionalProperties: false,
-  };
-
   await ensureCollectionWithValidator(db, "athletedocuments", {
     $jsonSchema: {
       bsonType: "object",
       required: [
         "_id",
-        "athlete_id",
         "user_id",
+        "aadhar_card_number",
         "tenth_marksheet",
         "twelfth_marksheet",
         "last_available_dmc",
@@ -236,21 +266,22 @@ try {
       properties: {
         _id: { bsonType: "objectId" },
 
-        athlete_id: {
-          bsonType: "objectId",
-          description: "Reference to AthleteProfile document",
-        },
-
         user_id: {
           bsonType: "objectId",
           description: "Reference to User document",
         },
 
-        tenth_marksheet: fileDocumentSchema,
-        twelfth_marksheet: fileDocumentSchema,
-        last_available_dmc: fileDocumentSchema,
-        photo: fileDocumentSchema,
-        signature: fileDocumentSchema,
+        aadhar_card_number: {
+          bsonType: "string",
+          pattern: "^[0-9]{12}$",
+          description: "12-digit Aadhaar card number",
+        },
+
+        tenth_marksheet: telegramMediaBsonSchema,
+        twelfth_marksheet: telegramMediaBsonSchema,
+        last_available_dmc: telegramMediaBsonSchema,
+        photo: telegramMediaBsonSchema,
+        signature: telegramMediaBsonSchema,
 
         verification_status: {
           bsonType: "string",
@@ -458,9 +489,6 @@ try {
     .createIndex({ user_id: 1 }, { unique: true });
 
   // AthleteDocuments indexes
-  await db
-    .collection("athletedocuments")
-    .createIndex({ athlete_id: 1 }, { unique: true });
   await db
     .collection("athletedocuments")
     .createIndex({ user_id: 1 }, { unique: true });

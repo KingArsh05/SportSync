@@ -39,7 +39,7 @@ export const loginUser = asyncHandler(async (req, res) => {
     throw new ApiError(401, "User does not exist. Signup to continue!");
   }
 
-  if (!user.is_email_verified) {
+  if (!user.is_provisional && !user.is_email_verified) {
     throw new ApiError(403, "Please verify your email before logging in.");
   }
 

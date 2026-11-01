@@ -1,33 +1,8 @@
 import mongoose, { Schema } from "mongoose";
-
-const fileDocumentSchema = new Schema(
-  {
-    url: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    public_id: {
-      type: String,
-      trim: true,
-    },
-    uploaded_at: {
-      type: Date,
-      default: Date.now,
-    },
-  },
-  { _id: false }
-);
+import telegramMediaSchema from "./schemas/TelegramMedia.schema.js";
 
 const athleteDocumentsSchema = new mongoose.Schema(
   {
-    athlete_id: {
-      type: Schema.Types.ObjectId,
-      ref: "AthleteProfile",
-      required: true,
-      unique: true,
-      index: true,
-    },
     user_id: {
       type: Schema.Types.ObjectId,
       ref: "User",
@@ -35,25 +10,28 @@ const athleteDocumentsSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+    signature: {
+      type: telegramMediaSchema,
+      required: [true, "Signature document is required"],
+    },
+    aadhar_card_number: {
+      type: String,
+      required: true,
+      trim: true,
+      match: [/^\d{12}$/, "Enter a valid 12-digit Aadhaar number"],
+      unique: true,
+    },
     tenth_marksheet: {
-      type: fileDocumentSchema,
+      type: telegramMediaSchema,
       required: [true, "10th Marksheet document is required"],
     },
     twelfth_marksheet: {
-      type: fileDocumentSchema,
+      type: telegramMediaSchema,
       required: [true, "12th Marksheet document is required"],
     },
     last_available_dmc: {
-      type: fileDocumentSchema,
+      type: telegramMediaSchema,
       required: [true, "Last available DMC is required"],
-    },
-    photo: {
-      type: fileDocumentSchema,
-      required: [true, "Passport-sized photograph is required"],
-    },
-    signature: {
-      type: fileDocumentSchema,
-      required: [true, "Signature document is required"],
     },
     verification_status: {
       type: String,
@@ -82,6 +60,8 @@ const athleteDocumentsSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    strict: "throw",
+    retainKeyOrder: true
   }
 );
 

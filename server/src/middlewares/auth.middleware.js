@@ -48,7 +48,16 @@ export const checkAuth = async (req, res, next) => {
     const user = await User.findOne({
       _id: session.userId,
       status: "active",
-      is_email_verified: true,
+      $or: [
+        {
+          is_email_verified: true,
+          is_provisional: false,
+        },
+        {
+          is_email_verified: false,
+          is_provisional: true,
+        },
+      ],
     })
       .select("-password")
       .lean();

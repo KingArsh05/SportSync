@@ -16,6 +16,7 @@ export function AuthProvider({ children }) {
       const response = await axios.get(`${API_URL}/user/profile`, {
         withCredentials: true,
       });
+
       if (response.data?.success && response.data?.data) {
         setUser(response.data.data);
         setAuthChecked(true);

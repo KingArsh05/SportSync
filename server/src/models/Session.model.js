@@ -20,7 +20,10 @@ const sessionSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { strict: "throw" }
+  {
+    strict: "throw",
+    retainKeyOrder: true,
+  }
 );
 
 export const Session = mongoose.model("Session", sessionSchema);

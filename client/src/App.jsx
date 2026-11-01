@@ -11,7 +11,9 @@ import { ThemeProvider } from "./context/ThemeContext";
 import ProtectedRoute from "./context/ProtectedRoute";
 import PortalLayout from "./components/Portal/PortalLayout";
 import PortalHome from "./components/Portal/PortalHome";
-import CreateNewStudent from "./components/Portal/Teacher/CreateNewStudent";
+
+import AthleteProfile from "./components/Portal/Features/AthleteProfile/AthleteProfile";
+import { AppToastContainer } from "./common/AppToast";
 
 function App() {
   return (
@@ -19,6 +21,7 @@ function App() {
       <ThemeProvider>
         <AuthProvider>
           <ScrollToTop />
+          <AppToastContainer />
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<LandingPage />} />
@@ -37,7 +40,7 @@ function App() {
               <Route index element={<PortalHome />} />
               <Route path="*" element={<PortalHome />} />
 
-              <Route path="teacher/create-student" element={<CreateNewStudent />} />
+              <Route path="athlete-onboarding" element={<AthleteProfile />} />
             </Route>
           </Routes>
         </AuthProvider>

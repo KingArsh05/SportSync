@@ -90,6 +90,9 @@ const eventSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    strict: "throw",
+    retainKeyOrder: true
+
   }
 );
 
