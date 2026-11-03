@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import telegramMediaSchema from "./schemas/TelegramMedia.schema.js";
+import storedFileSchema from "./schemas/StoredFile.schema.js";
 
 const athleteDocumentsSchema = new mongoose.Schema(
   {
@@ -11,7 +11,7 @@ const athleteDocumentsSchema = new mongoose.Schema(
       index: true,
     },
     signature: {
-      type: telegramMediaSchema,
+      type: storedFileSchema,
       required: [true, "Signature document is required"],
     },
     aadhar_card_number: {
@@ -22,15 +22,15 @@ const athleteDocumentsSchema = new mongoose.Schema(
       unique: true,
     },
     tenth_marksheet: {
-      type: telegramMediaSchema,
+      type: storedFileSchema,
       required: [true, "10th Marksheet document is required"],
     },
     twelfth_marksheet: {
-      type: telegramMediaSchema,
+      type: storedFileSchema,
       required: [true, "12th Marksheet document is required"],
     },
     last_available_dmc: {
-      type: telegramMediaSchema,
+      type: storedFileSchema,
       required: [true, "Last available DMC is required"],
     },
     verification_status: {
@@ -61,7 +61,6 @@ const athleteDocumentsSchema = new mongoose.Schema(
   {
     timestamps: true,
     strict: "throw",
-    retainKeyOrder: true
   }
 );
 

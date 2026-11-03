@@ -5,6 +5,7 @@ dotenv.config({ path: ".env" });
 
 import { COURSE_OPTIONS, ALL_YEAR_OPTIONS } from "../utils/academicData.js";
 import { EVENT_LEVELS } from "../models/Events.js";
+import { ALLOWED_FILE_MIME_TYPES } from "../models/schemas/StoredFile.schema.js";
 
 await connectDB();
 const client = mongoose.connection.getClient();
@@ -108,42 +109,59 @@ try {
   });
 
   // ==========================================
-  // Reusable Sub-Schema: Telegram Media Schema
-  // Model: server/src/models/schemas/TelegramMedia.schema.js
+  // Reusable Sub-Schema: Stored File Schema (Cloudinary)
+  // Model: server/src/models/schemas/StoredFile.schema.js
   // ==========================================
-  const telegramMediaBsonSchema = {
+  const storedFileBsonSchema = {
     bsonType: "object",
-    required: ["file_id", "file_unique_id", "mime_type"],
+    required: [
+      "url",
+      "public_id",
+      "resource_type",
+      "format",
+      "mime_type",
+      "size",
+      "file_hash",
+    ],
     properties: {
-      file_id: {
+      url: {
         bsonType: "string",
-        description: "Telegram persistent file identifier",
+        description: "Cloudinary secure public URL",
       },
-      file_unique_id: {
+      public_id: {
         bsonType: "string",
-        description: "Telegram globally unique file identifier",
+        description: "Cloudinary public identifier",
       },
-      file_name: {
+      resource_type: {
+        bsonType: "string",
+        enum: ["image", "raw"],
+        description: "Cloudinary resource type ('image' or 'raw')",
+      },
+      format: {
+        bsonType: "string",
+        description: "File extension/format (e.g. webp, jpg, png, pdf)",
+      },
+      original_name: {
         bsonType: ["string", "null"],
         description: "Original filename uploaded by client",
       },
       mime_type: {
         bsonType: "string",
-        enum: [
-          "image/jpeg",
-          "image/jpg",
-          "image/png",
-          "application/pdf",
-        ],
-        description: "MIME type restricted to image (jpeg, jpg, png) or pdf",
+        enum: ALLOWED_FILE_MIME_TYPES,
+        description: "Strict allowed MIME types",
       },
-      file_size: {
-        bsonType: ["int", "long", "double", "null"],
+      size: {
+        bsonType: ["int", "long", "double"],
+        minimum: 1,
         description: "File size in bytes",
       },
       file_hash: {
-        bsonType: ["string", "null"],
-        description: "MD5 hash for deduplication",
+        bsonType: "string",
+        description: "SHA-256 hash for deduplication",
+      },
+      uploaded_at: {
+        bsonType: "date",
+        description: "Upload timestamp",
       },
     },
     additionalProperties: false,
@@ -159,7 +177,7 @@ try {
       required: [
         "_id",
         "user_id",
-        "athlete_photo_pic_doc",
+        "athlete_photo",
         "date_of_birth",
         "full_name",
         "father_name",
@@ -177,7 +195,7 @@ try {
           description: "Reference to the User document",
         },
 
-        athlete_photo_pic_doc: telegramMediaBsonSchema,
+        athlete_photo: storedFileBsonSchema,
 
         full_name: {
           bsonType: ["string", "null"],
@@ -255,12 +273,11 @@ try {
       required: [
         "_id",
         "user_id",
+        "signature",
         "aadhar_card_number",
         "tenth_marksheet",
         "twelfth_marksheet",
         "last_available_dmc",
-        "photo",
-        "signature",
         "verification_status",
       ],
       properties: {
@@ -271,17 +288,17 @@ try {
           description: "Reference to User document",
         },
 
+        signature: storedFileBsonSchema,
+
         aadhar_card_number: {
           bsonType: "string",
           pattern: "^[0-9]{12}$",
           description: "12-digit Aadhaar card number",
         },
 
-        tenth_marksheet: telegramMediaBsonSchema,
-        twelfth_marksheet: telegramMediaBsonSchema,
-        last_available_dmc: telegramMediaBsonSchema,
-        photo: telegramMediaBsonSchema,
-        signature: telegramMediaBsonSchema,
+        tenth_marksheet: storedFileBsonSchema,
+        twelfth_marksheet: storedFileBsonSchema,
+        last_available_dmc: storedFileBsonSchema,
 
         verification_status: {
           bsonType: "string",
@@ -420,7 +437,7 @@ try {
 
         otp_type: {
           bsonType: "string",
-          enum: ["registration", "forgotPassword"],
+          enum: ["registration", "forgotPassword", "emailUpdate"],
           description: "Type/purpose of the generated OTP",
         },
 
@@ -492,6 +509,9 @@ try {
   await db
     .collection("athletedocuments")
     .createIndex({ user_id: 1 }, { unique: true });
+  await db
+    .collection("athletedocuments")
+    .createIndex({ aadhar_card_number: 1 }, { unique: true });
 
   // Otps indexes & TTL
   await db.collection("otps").createIndex({ email: 1 });

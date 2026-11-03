@@ -1,6 +1,9 @@
 import { useRef, useState, useEffect } from "react";
-import { X, Mail, CheckCircle2, ArrowRight } from "lucide-react";
+import { X, Mail, CheckCircle2, ArrowRight, Loader2, AlertCircle } from "lucide-react";
 import { useTheme } from "../../../../context/ThemeContext";
+import axios from "axios";
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 export default function EmailUpdateOtpModal({
   isOpen,
@@ -11,17 +14,25 @@ export default function EmailUpdateOtpModal({
   const { darkMode } = useTheme();
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [resending, setResending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [resendTimer, setResendTimer] = useState(60);
   const otpRefs = useRef([]);
 
-  // Auto focus first field on open
+  // Auto focus first field on modal open & lock background scroll
   useEffect(() => {
     if (isOpen) {
+      document.body.style.overflow = "hidden";
       const timer = setTimeout(() => {
         otpRefs.current[0]?.focus();
-      }, 50);
-      return () => clearTimeout(timer);
+      }, 60);
+      return () => {
+        clearTimeout(timer);
+        document.body.style.overflow = "unset";
+      };
+    } else {
+      document.body.style.overflow = "unset";
     }
   }, [isOpen]);
 
@@ -34,11 +45,24 @@ export default function EmailUpdateOtpModal({
     return () => clearInterval(interval);
   }, [isOpen, resendTimer]);
 
+  // Escape key handler
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && isOpen && !loading) {
+        handleClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, loading]);
+
   if (!isOpen) return null;
 
   const handleClose = () => {
+    if (loading) return; // Prevent closing while verification request is in flight
     setDigits(["", "", "", "", "", ""]);
-    setMessage("");
+    setErrorMessage("");
+    setSuccessMessage("");
     setResendTimer(60);
     onClose();
   };
@@ -53,6 +77,7 @@ export default function EmailUpdateOtpModal({
       const updated = [...digits];
       updated[index] = key;
       setDigits(updated);
+      setErrorMessage("");
 
       if (index < 5) {
         otpRefs.current[index + 1]?.focus();
@@ -68,12 +93,14 @@ export default function EmailUpdateOtpModal({
       if (digits[index]) {
         updated[index] = "";
         setDigits(updated);
+        setErrorMessage("");
         return;
       }
 
       if (index > 0) {
         updated[index - 1] = "";
         setDigits(updated);
+        setErrorMessage("");
         otpRefs.current[index - 1]?.focus();
       }
     }
@@ -84,6 +111,7 @@ export default function EmailUpdateOtpModal({
     const updated = [...digits];
     updated[index] = val;
     setDigits(updated);
+    setErrorMessage("");
 
     if (val && index < 5) {
       otpRefs.current[index + 1]?.focus();
@@ -93,87 +121,137 @@ export default function EmailUpdateOtpModal({
   const handlePaste = (e) => {
     e.preventDefault();
     const paste = e.clipboardData.getData("text").replace(/\D/g, "");
-    const pastedDigits = paste.slice(0, 6).split("");
+    if (!paste) return;
 
+    const pastedDigits = paste.slice(0, 6).split("");
     const updated = [...digits];
     pastedDigits.forEach((d, i) => {
       updated[i] = d;
     });
     setDigits(updated);
+    setErrorMessage("");
 
-    if (pastedDigits.length < 6) {
-      otpRefs.current[pastedDigits.length]?.focus();
-    } else {
-      otpRefs.current[5]?.focus();
+    const nextIndex = Math.min(5, pastedDigits.length);
+    otpRefs.current[nextIndex]?.focus();
+  };
+
+  const handleResend = async () => {
+    if (resendTimer > 0 || resending) return;
+
+    try {
+      setResending(true);
+      setErrorMessage("");
+      setSuccessMessage("");
+
+      await axios.post(
+        `${API_URL}/user/request-email-otp`,
+        { newEmail },
+        { withCredentials: true }
+      );
+
+      setDigits(["", "", "", "", "", ""]);
+      setSuccessMessage("New 6-digit verification code dispatched!");
+      setResendTimer(60);
+      otpRefs.current[0]?.focus();
+    } catch (err) {
+      const apiMsg =
+        err.response?.data?.message ||
+        "Failed to resend code. Please try again.";
+      setErrorMessage(apiMsg);
+    } finally {
+      setResending(false);
     }
   };
 
-  const handleResend = () => {
-    if (resendTimer > 0) return;
-    setDigits(["", "", "", "", "", ""]);
-    setMessage("ℹ️ A new verification code has been dispatched.");
-    setResendTimer(60);
-    otpRefs.current[0]?.focus();
-  };
-
-  const handleVerify = (e) => {
+  const handleVerify = async (e) => {
     e?.preventDefault();
     const enteredOtp = digits.join("");
 
     if (enteredOtp.length !== 6) {
-      setMessage("❌ Please enter all 6 digits of the OTP.");
+      setErrorMessage("Please enter all 6 digits of your OTP code.");
       return;
     }
 
-    setLoading(true);
-    setMessage("Verifying code...");
+    try {
+      setLoading(true);
+      setErrorMessage("");
+      setSuccessMessage("Verifying code with GNDEC mail registry...");
 
-    // Simulated verification UI step
-    setTimeout(() => {
+      const response = await axios.post(
+        `${API_URL}/user/verify-email-otp`,
+        {
+          newEmail,
+          otp: enteredOtp,
+        },
+        { withCredentials: true }
+      );
+
+      setSuccessMessage("Official college email verified and updated!");
+
+      const updatedUser = response.data?.data?.user;
+
+      setTimeout(() => {
+        if (onOtpVerified) {
+          onOtpVerified(newEmail, updatedUser);
+        }
+        handleClose();
+      }, 700);
+    } catch (err) {
+      const apiMsg =
+        err.response?.data?.message ||
+        "Verification failed. Please check the code and try again.";
+      setErrorMessage(apiMsg);
+      setSuccessMessage("");
+      // Select the first input on error for easy correction
+      otpRefs.current[0]?.focus();
+      otpRefs.current[0]?.select?.();
+    } finally {
       setLoading(false);
-      setMessage("✅ Email verified successfully!");
-      if (onOtpVerified) {
-        setTimeout(() => {
-          onOtpVerified(newEmail);
-          handleClose();
-        }, 600);
-      }
-    }, 800);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="email-otp-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+    >
       {/* Backdrop */}
       <div
         onClick={handleClose}
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-950/65 backdrop-blur-xs transition-opacity"
       />
 
       {/* Modal Dialog Card */}
       <div
-        className={`w-full max-w-md rounded-3xl p-6 sm:p-8 flex flex-col justify-between border relative shadow-2xl z-10 transition-none ${
+        className={`w-full max-w-[440px] rounded-2xl sm:rounded-3xl p-6 sm:p-7 flex flex-col gap-5 border relative shadow-2xl z-10 transition-none ${
           darkMode
-            ? "bg-[#081225]/95 border-slate-800 text-white shadow-[0_25px_60px_rgba(0,0,0,0.7),0_0_35px_rgba(6,182,212,0.08)]"
-            : "bg-white border-slate-100 text-slate-900 shadow-[0_20px_60px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.03)]"
+            ? "bg-[#0b1528] border-white/10 text-white shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_35px_rgba(14,165,233,0.1)]"
+            : "bg-white border-slate-200 text-slate-900 shadow-[0_20px_50px_rgba(0,0,0,0.08)]"
         }`}
       >
         {/* Close Button */}
         <button
           type="button"
           onClick={handleClose}
-          className={`absolute top-5 right-5 p-2 rounded-xl transition-none cursor-pointer ${
+          disabled={loading}
+          aria-label="Close verification modal"
+          className={`absolute top-4 right-4 p-2 rounded-xl transition-none cursor-pointer ${
+            loading ? "opacity-40 cursor-not-allowed" : ""
+          } ${
             darkMode
-              ? "text-slate-400 hover:text-white hover:bg-slate-800/60"
+              ? "text-slate-400 hover:text-white hover:bg-slate-800"
               : "text-slate-500 hover:text-slate-900 hover:bg-slate-100"
           }`}
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
-        {/* Header */}
-        <div className="text-center mt-2">
+        {/* Header Section */}
+        <div className="text-center pt-1">
           <div
-            className={`w-12 h-12 mx-auto rounded-2xl flex items-center justify-center mb-4 ${
+            className={`w-12 h-12 mx-auto rounded-2xl flex items-center justify-center mb-3 ${
               darkMode
                 ? "bg-sky-500/10 text-sky-400 border border-sky-500/20"
                 : "bg-sky-50 text-sky-600 border border-sky-200"
@@ -182,19 +260,22 @@ export default function EmailUpdateOtpModal({
             <Mail className="w-6 h-6" />
           </div>
 
-          <h3 className="text-lg sm:text-xl font-bold tracking-tight">
+          <h3
+            id="email-otp-modal-title"
+            className="text-lg sm:text-xl font-bold tracking-tight font-['Outfit']"
+          >
             Verify College Email
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
             Enter the 6-digit verification code sent to{" "}
-            <span className="font-semibold text-sky-500 underline underline-offset-2">
+            <span className="font-semibold text-sky-500 break-all underline underline-offset-2">
               {newEmail}
             </span>
           </p>
         </div>
 
         {/* 6 Digit Input Boxes */}
-        <div className="flex justify-center gap-2 sm:gap-2.5 my-6">
+        <div className="flex justify-center items-center gap-2 sm:gap-2.5 my-1" role="group" aria-label="6-digit verification code">
           {Array.from({ length: 6 }).map((_, i) => (
             <input
               key={i}
@@ -202,87 +283,68 @@ export default function EmailUpdateOtpModal({
               inputMode="numeric"
               pattern="[0-9]*"
               autoComplete="one-time-code"
+              aria-label={`Digit ${i + 1}`}
+              disabled={loading}
               value={digits[i]}
               ref={(el) => (otpRefs.current[i] = el)}
               onKeyDown={(e) => handleKeyDown(e, i)}
               onChange={(e) => handleChange(e, i)}
               onPaste={handlePaste}
-              className={`w-10 h-12 sm:w-12 sm:h-14 text-center text-lg font-bold rounded-xl outline-none border transition-none ${
-                darkMode
-                  ? "bg-[#0c1933]/70 text-white border-slate-700/60 focus:border-cyan-400 focus:ring-3 focus:ring-cyan-500/20"
-                  : "bg-slate-50 text-slate-900 border-slate-200 focus:border-cyan-500 focus:ring-3 focus:ring-cyan-500/15"
+              className={`w-10 h-12 sm:w-12 sm:h-13 text-center text-lg font-bold rounded-xl outline-none border transition-none select-none ${
+                errorMessage
+                  ? "border-rose-500 bg-rose-500/5 text-rose-500"
+                  : darkMode
+                  ? "bg-[#0f1d38] text-white border-slate-700/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20"
+                  : "bg-slate-50 text-slate-900 border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15"
               }`}
             />
           ))}
         </div>
 
-        {/* Feedback Message */}
-        <div className="min-h-6 flex items-center justify-center mb-4 px-2 text-center">
-          {message ? (
-            <p
-              className={`text-xs font-semibold leading-tight ${
-                message.includes("✅")
-                  ? "text-emerald-500"
-                  : message.includes("Verifying")
-                    ? "text-cyan-500 animate-pulse"
-                    : message.includes("ℹ️")
-                      ? "text-sky-500"
-                      : "text-rose-500"
-              }`}
-            >
-              {message}
-            </p>
+        {/* Feedback / Error Status Container (fixed height to prevent layout jumps) */}
+        <div className="min-h-5 flex items-center justify-center px-2 text-center">
+          {errorMessage ? (
+            <div role="alert" className="flex items-center gap-1.5 text-xs font-semibold text-rose-500">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          ) : successMessage ? (
+            <div role="status" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-500">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>{successMessage}</span>
+            </div>
           ) : (
-            <span className="invisible text-xs select-none leading-tight">
-              &nbsp;
+            <span className="text-[11px] text-slate-400 dark:text-slate-500">
+              Enter your code from GNDEC webmail
             </span>
           )}
         </div>
 
-        {/* Verify Action Button */}
-        <div>
+        {/* Action Buttons: 44px (h-11) standardized height */}
+        <div className="flex flex-col gap-3">
           <button
             type="button"
             onClick={handleVerify}
             disabled={loading}
-            className={`w-full h-11 px-4 rounded-xl font-bold text-xs sm:text-sm tracking-wide text-white transition-none shadow-md flex items-center justify-center gap-2 select-none cursor-pointer bg-linear-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 ${
-              loading ? "opacity-75 cursor-not-allowed" : "active:scale-98"
+            className={`w-full h-11 px-4 rounded-xl font-bold text-xs sm:text-sm tracking-wide text-white transition-none shadow-sm flex items-center justify-center gap-2 select-none cursor-pointer bg-linear-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 active:scale-98 ${
+              loading ? "opacity-75 cursor-not-allowed" : ""
             }`}
           >
             {loading ? (
               <>
-                <svg
-                  className="animate-spin h-4 w-4 text-white"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                  />
-                </svg>
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 <span>Verifying Code...</span>
               </>
             ) : (
               <>
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Confirm & Update Email</span>
               </>
             )}
           </button>
 
-          {/* Resend & External Mail Link */}
-          <div className="mt-4 flex items-center justify-between text-xs px-1">
+          {/* Resend Action Row */}
+          <div className="flex items-center justify-between text-xs px-1">
             <span className="text-slate-500 dark:text-slate-400">
               Didn&apos;t get the code?
             </span>
@@ -294,28 +356,28 @@ export default function EmailUpdateOtpModal({
               <button
                 type="button"
                 onClick={handleResend}
-                className="font-bold text-sky-500 hover:text-sky-400 cursor-pointer select-none"
+                disabled={resending}
+                className="font-bold text-sky-500 hover:text-sky-400 cursor-pointer select-none disabled:opacity-50"
               >
-                Resend OTP
+                {resending ? "Sending..." : "Resend OTP"}
               </button>
             )}
           </div>
 
-          <div className="mt-3 text-center">
-            <a
-              href="https://mail.gndec.ac.in/?_task=login"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`w-full py-2.5 px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-none ${
-                darkMode
-                  ? "border-slate-800 bg-[#0c1933]/50 text-cyan-400 hover:bg-[#0c1933]"
-                  : "border-slate-200 bg-slate-50 text-sky-600 hover:bg-slate-100"
-              }`}
-            >
-              <span>Open College Webmail</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
+          {/* Secondary Webmail Link Button (Standardized 44px h-11 height) */}
+          <a
+            href="https://mail.gndec.ac.in/?_task=login"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`w-full h-11 px-4 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-none select-none cursor-pointer ${
+              darkMode
+                ? "border-white/10 bg-slate-800/60 text-sky-400 hover:bg-slate-800"
+                : "border-slate-200 bg-slate-50 text-sky-600 hover:bg-slate-100"
+            }`}
+          >
+            <span>Open College Webmail</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
         </div>
       </div>
     </div>

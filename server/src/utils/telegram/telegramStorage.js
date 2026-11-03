@@ -7,13 +7,20 @@ const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_MEDIA_CHAT_ID;
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
-export const telegramFileSaver = async (file, username = "user", existingHash = null) => {
+export const telegramFileSaver = async (
+  file,
+  username = "user",
+  existingHash = null
+) => {
   if (!file || !file.buffer) {
     throw new ApiError(400, "File buffer is required for upload.");
   }
 
   if (file.size > MAX_FILE_SIZE_BYTES) {
-    throw new ApiError(400, "File size exceeds the 2 MB limit. Please upload a smaller file.");
+    throw new ApiError(
+      400,
+      "File size exceeds the 2 MB limit. Please upload a smaller file."
+    );
   }
 
   const fileHash = crypto
@@ -72,4 +79,23 @@ export const telegramFileSaver = async (file, username = "user", existingHash = 
     mime_type: data.result.document.mime_type,
     file_hash: fileHash,
   };
+};
+
+export const telegramFileURL = async (file_id) => {
+  if (!file_id) {
+    throw new ApiError(400, "File ID is required for fetch file URL");
+  }
+  let athlete_photo_url = null;
+  try {
+    const { data } = await axios.get(
+      `https://api.telegram.org/bot${BOT_TOKEN}/getFile`,
+      { params: { file_id } }
+    );
+    if (data?.ok && data.result?.file_path) {
+      athlete_photo_url = `https://api.telegram.org/file/bot${BOT_TOKEN}/${data.result.file_path}`;
+    }
+  } catch (err) {
+    console.error("Failed to fetch Telegram photo URL:", err.message);
+  }
+  return athlete_photo_url;
 };

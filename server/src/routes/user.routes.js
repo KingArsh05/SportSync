@@ -2,7 +2,10 @@ import { Router } from "express";
 import {
   getCurrentUser,
   getAllUsers,
-  athleteProfileDetails,
+  getAthleteProfile,
+  upsertAthleteProfile,
+  requestEmailUpdateOtp,
+  verifyAndUpdateEmail,
 } from "../controllers/user.controller.js";
 import { requireAdminAccess } from "../middlewares/auth.middleware.js";
 import multer from "multer";
@@ -20,6 +23,10 @@ router.route("/profile").get(getCurrentUser);
 
 router
   .route("/athlete-profile")
-  .post(upload.single("photo"), athleteProfileDetails);
+  .get(getAthleteProfile)
+  .post(upload.single("photo"), upsertAthleteProfile);
+
+router.route("/request-email-otp").post(requestEmailUpdateOtp);
+router.route("/verify-email-otp").post(verifyAndUpdateEmail);
 
 export default router;

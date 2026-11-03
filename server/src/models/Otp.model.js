@@ -14,7 +14,7 @@ const OtpSchema = new mongoose.Schema(
 
     otp_type: {
       type: String,
-      enum: ["registration", "forgotPassword"],
+      enum: ["registration", "forgotPassword", "emailUpdate"],
       required: true,
     },
 
@@ -30,10 +30,8 @@ const OtpSchema = new mongoose.Schema(
     },
   },
   {
-    timestamps: true,
+    timestamps: false,
     strict: "throw",
-    retainKeyOrder: true
-
   }
 );
 

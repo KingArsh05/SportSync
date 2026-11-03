@@ -110,6 +110,20 @@ export const requireTeacherAccess = (req, res, next) => {
   return next(new ApiError(403, "Teacher access required"));
 };
 
+export const requireNonTeacherAccess = (req, res, next) => {
+  if (!req.user) {
+    return next(new ApiError(401, "Unauthorized"));
+  }
+
+  if (req.user.role === "teacher") {
+    return next(
+      new ApiError(403, "Teachers are not allowed to perform this action.")
+    );
+  }
+
+  return next();
+};
+
 export const requireManagerAccess = (req, res, next) => {
   if (!req.user) {
     return next(new ApiError(401, "Unauthorized"));

@@ -5,7 +5,7 @@ import {
   COURSE_BRANCH_MAP,
   getYearOptions,
 } from "../utils/academicData.js";
-import telegramMediaSchema from "./schemas/TelegramMedia.schema.js";
+import storedFileSchema from "./schemas/StoredFile.schema.js";
 
 const athleteProfileSchema = new mongoose.Schema(
   {
@@ -16,8 +16,8 @@ const athleteProfileSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
-    athlete_photo_pic_doc: {
-      type: telegramMediaSchema,
+    athlete_photo: {
+      type: storedFileSchema,
       required: true,
     },
     full_name: {
@@ -123,7 +123,6 @@ const athleteProfileSchema = new mongoose.Schema(
   {
     timestamps: true,
     strict: "throw",
-    retainKeyOrder: true,
   }
 );
 

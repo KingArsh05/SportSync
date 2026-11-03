@@ -90,8 +90,17 @@ export function AuthProvider({ children }) {
     return checkAuth();
   }, [checkAuth]);
 
+  const updateUser = useCallback((userData) => {
+    setUser((prev) => {
+      if (!prev) return userData;
+      return { ...prev, ...userData };
+    });
+  }, []);
+
   const value = {
     user,
+    setUser,
+    updateUser,
     loading,
     authChecked,
     checkAuth,

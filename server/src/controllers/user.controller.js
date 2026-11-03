@@ -1,12 +1,14 @@
+import crypto from "node:crypto";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import { User } from "../models/User.model.js";
 import { formatDateTime } from "../utils/generator.js";
 import { AthleteProfile } from "../models/AthleteProfile.model.js";
-import { telegramFileSaver } from "../utils/telegram/telegramStorage.js";
-
-import crypto from "crypto";
+import { uploadToCloudinary } from "../utils/cloudinary/cloudinary.js";
+import { Otp } from "../models/Otp.model.js";
+import { otpGenerator, verifyOtp } from "../utils/generator.js";
+import { mailSender } from "../utils/mailSender.js";
 
 const roleAccessPoints = (role) => {
   if (role === "manager") return 4;
@@ -23,7 +25,7 @@ export const getCurrentUser = asyncHandler(async (req, res) => {
 
   const { user } = req;
 
-  const is_athlete_profile_completed = await AthleteProfile.findOne({
+  const is_athlete_profile_details_exists = await AthleteProfile.findOne({
     user_id: user._id,
   });
 
@@ -32,7 +34,7 @@ export const getCurrentUser = asyncHandler(async (req, res) => {
     email: user.email,
     role: user.role,
     is_provisional: user.is_provisional,
-    is_athlete_profile_completed: !!is_athlete_profile_completed,
+    is_athlete_profile_details_exists: !!is_athlete_profile_details_exists,
   };
   if (user.is_provisional) {
     userResponse.provisional_expires_at = formatDateTime(
@@ -57,107 +59,287 @@ export const getAllUsers = asyncHandler(async (req, res) => {
     .json(new ApiResponse(users, "Users fetched successfully"));
 });
 
-export const athleteProfileDetails = asyncHandler(async (req, res) => {
+export const upsertAthleteProfile = asyncHandler(async (req, res) => {
   if (!req.user) {
     throw new ApiError(401, "Not authenticated");
   }
-  const { user } = req;
-
+  const user = req.user;
   const {
     full_name,
     father_name,
     date_of_birth,
     gender,
-    crn,
-    urn,
+    phone,
     course,
     branch,
+    crn,
+    urn,
     year,
-    phone,
   } = req.body;
 
-  const athletePhotoPicDoc = req.file;
-
-  const existingProfile = await AthleteProfile.findOne({ user_id: user._id })
-    .select("athlete_photo_pic_doc")
-    .lean();
-
-  if (!existingProfile && !athletePhotoPicDoc) {
-    throw new ApiError(
-      400,
-      "Athlete photo is required for initial profile creation."
-    );
-  }
-
-  const newTelegramFile = athletePhotoPicDoc
-    ? await telegramFileSaver(
-        athletePhotoPicDoc,
-        user.username,
-        existingProfile?.athlete_photo_pic_doc?.file_hash
-      )
-    : null;
-
-  const profilePayload = {
+  const existingProfile = await AthleteProfile.findOne({
+    user_id: user._id,
+  });
+  const updateData = {
     full_name,
     father_name,
     date_of_birth,
     gender,
-    crn: crn ? String(crn).trim() : null,
-    urn: urn ? String(urn).trim() : null,
+    phone,
     course,
     branch,
+    crn,
+    urn,
     year,
-    phone,
-    ...(newTelegramFile && { athlete_photo_pic_doc: newTelegramFile }),
   };
 
-  let athleteProfile;
-  let isCreated = false;
+  if (!existingProfile && !req.file) {
+    throw new ApiError(400, "Athlete photo is required.");
+  }
 
-  if (!existingProfile) {
-    try {
-      athleteProfile = await AthleteProfile.create({
-        user_id: user._id,
-        ...profilePayload,
-      });
-      isCreated = true;
-    } catch (insertErr) {
-      if (insertErr.code === 11000 && insertErr.keyPattern?.user_id) {
-        athleteProfile = await AthleteProfile.findOneAndUpdate(
-          { user_id: user._id },
-          { $set: profilePayload },
-          {
-            returnDocument: "after",
-            runValidators: true,
-            lean: true,
-            select: "-__v",
-          }
-        );
-      } else {
-        throw insertErr;
-      }
+  if (req.file) {
+    const fileHash = crypto
+      .createHash("sha256")
+      .update(req.file.buffer)
+      .digest("hex");
+
+    if (existingProfile?.athlete_photo?.file_hash === fileHash) {
+      throw new ApiError(409, "This photo is already uploaded.");
     }
-  } else {
-    athleteProfile = await AthleteProfile.findOneAndUpdate(
-      { user_id: user._id },
-      { $set: profilePayload },
-      {
-        returnDocument: "after",
-        runValidators: true,
-        lean: true,
-        select: "-__v",
-      }
+
+    const uploadedPhoto = await uploadToCloudinary(
+      req.file,
+      "athlete-profile-pic",
+      "image"
+    );
+    updateData.athlete_photo = uploadedPhoto;
+  }
+
+  const athleteProfile = await AthleteProfile.findOneAndUpdate(
+    { user_id: user._id },
+    { $set: updateData },
+    {
+      returnDocument: "after",
+      upsert: true,
+      runValidators: true,
+      setDefaultsOnInsert: true,
+    }
+  );
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(athleteProfile, "Athlete profile saved successfully.")
+    );
+});
+
+export const getAthleteProfile = asyncHandler(async (req, res) => {
+  if (!req.user) {
+    throw new ApiError(401, "Not authenticated");
+  }
+  const { user } = req;
+
+  const athleteProfile = await AthleteProfile.findOne({
+    user_id: user._id,
+  })
+    .select(
+      "-_id athlete_photo.url branch course crn date_of_birth father_name full_name gender phone urn year"
+    )
+    .lean();
+
+  const response = {
+    ...athleteProfile,
+    athlete_photo: athleteProfile?.athlete_photo?.url ?? null,
+  };
+
+  console.log(response);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(response, "Athlete profile fetched successfully."));
+});
+
+export const requestEmailUpdateOtp = asyncHandler(async (req, res) => {
+  if (!req.user) {
+    throw new ApiError(401, "Not authenticated");
+  }
+
+  const { user } = req;
+  const { newEmail } = req.body;
+  const normalizedEmail = String(newEmail || "")
+    .trim()
+    .toLowerCase();
+
+  if (!normalizedEmail) {
+    throw new ApiError(400, "Official college email is required.");
+  }
+
+  if (!/^[a-zA-Z0-9._%+-]+@gndec\.ac\.in$/.test(normalizedEmail)) {
+    throw new ApiError(400, "Email must be a valid @gndec.ac.in address.");
+  }
+
+  if (normalizedEmail === user.email.toLowerCase()) {
+    throw new ApiError(
+      400,
+      "Enter a new email address. Current email is expired."
+    );
+  }
+
+  const existingAccount = await User.findOne({ email: normalizedEmail }).lean();
+  if (existingAccount && String(existingAccount._id) !== String(user._id)) {
+    throw new ApiError(
+      409,
+      "This email is already linked to another student account."
+    );
+  }
+
+  const otpExpiryMs = 5 * 60 * 1000;
+  const now = Date.now();
+  const existingOtp = await Otp.findOne({
+    email: normalizedEmail,
+    otp_type: "emailUpdate",
+  }).lean();
+
+  if (existingOtp) {
+    const ageMs = now - new Date(existingOtp.createdAt).getTime();
+    if (ageMs < 60 * 1000) {
+      const waitSec = Math.ceil((60 * 1000 - ageMs) / 1000);
+      throw new ApiError(
+        429,
+        `Please wait ${waitSec}s before requesting another verification code.`
+      );
+    }
+    await Otp.deleteMany({ email: normalizedEmail, otp_type: "emailUpdate" });
+  }
+
+  const otp = otpGenerator();
+  await Otp.create({
+    email: normalizedEmail,
+    otp,
+    otp_type: "emailUpdate",
+    createdAt: new Date(),
+  });
+
+  try {
+    await mailSender(user.username, normalizedEmail, otp, "email_update");
+  } catch (err) {
+    console.error("❌ Email update OTP delivery failed:", err.message);
+    await Otp.deleteMany({ email: normalizedEmail, otp_type: "emailUpdate" });
+    throw new ApiError(
+      500,
+      "Failed to send verification code. Please try again later."
     );
   }
 
   return res
-    .status(isCreated ? 201 : 200)
+    .status(200)
     .json(
       new ApiResponse(
-        athleteProfile,
-        isCreated
-          ? "Athlete profile created successfully."
-          : "Athlete profile updated successfully."
+        null,
+        `Verification code dispatched to ${normalizedEmail}.`
       )
     );
+});
+
+export const verifyAndUpdateEmail = asyncHandler(async (req, res) => {
+  if (!req.user) {
+    throw new ApiError(401, "Not authenticated");
+  }
+
+  const { user } = req;
+  const { newEmail, otp } = req.body;
+  const normalizedEmail = String(newEmail || "")
+    .trim()
+    .toLowerCase();
+  const cleanOtp = String(otp || "").trim();
+
+  if (!normalizedEmail || !cleanOtp) {
+    throw new ApiError(400, "New email and 6-digit OTP code are required.");
+  }
+
+  if (!/^[a-zA-Z0-9._%+-]+@gndec\.ac\.in$/.test(normalizedEmail)) {
+    throw new ApiError(400, "Email must be a valid @gndec.ac.in address.");
+  }
+
+  const otpDoc = await Otp.findOne({
+    email: normalizedEmail,
+    otp_type: "emailUpdate",
+  });
+
+  if (!otpDoc) {
+    throw new ApiError(
+      400,
+      "No active verification code found for this email. Please request a new one."
+    );
+  }
+
+  const otpExpiryMs = 5 * 60 * 1000;
+  const ageMs = Date.now() - new Date(otpDoc.createdAt).getTime();
+  if (ageMs > otpExpiryMs) {
+    await Otp.deleteOne({ _id: otpDoc._id });
+    throw new ApiError(
+      400,
+      "Verification code expired. Please request a new OTP."
+    );
+  }
+
+  const isValid = verifyOtp(cleanOtp, otpDoc.otp);
+  if (!isValid) {
+    const updated = await Otp.findByIdAndUpdate(
+      otpDoc._id,
+      { $inc: { attempts: 1 } },
+      { returnDocument: "after" }
+    );
+
+    if (updated?.attempts >= 3) {
+      await Otp.deleteOne({ _id: otpDoc._id });
+      throw new ApiError(
+        400,
+        "Too many invalid attempts. Code expired. Please request a new OTP."
+      );
+    }
+
+    throw new ApiError(
+      400,
+      `Incorrect verification code. ${3 - (updated?.attempts || 0)} attempts remaining.`
+    );
+  }
+
+  await Otp.deleteOne({ _id: otpDoc._id });
+
+  const existingAccount = await User.findOne({ email: normalizedEmail }).lean();
+  if (existingAccount && String(existingAccount._id) !== String(user._id)) {
+    throw new ApiError(
+      409,
+      "This college email is already in use by another account."
+    );
+  }
+
+  const updatedUser = await User.findByIdAndUpdate(
+    user._id,
+    {
+      $set: {
+        email: normalizedEmail,
+        is_email_verified: true,
+        is_provisional: false,
+        provisional_expires_at: null,
+      },
+    },
+    { returnDocument: "after", runValidators: true }
+  ).select("-password -__v");
+
+  return res.status(200).json(
+    new ApiResponse(
+      {
+        user: {
+          username: updatedUser.username,
+          email: updatedUser.email,
+          role: updatedUser.role,
+          is_provisional: updatedUser.is_provisional,
+          is_email_verified: updatedUser.is_email_verified,
+        },
+      },
+      "Official college email verified and updated successfully!"
+    )
+  );
 });

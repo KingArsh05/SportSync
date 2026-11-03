@@ -40,7 +40,14 @@ function App() {
               <Route index element={<PortalHome />} />
               <Route path="*" element={<PortalHome />} />
 
-              <Route path="athlete-onboarding" element={<AthleteProfile />} />
+              <Route
+                path="athlete-onboarding"
+                element={
+                  <ProtectedRoute allowedRoles={["manager", "admin", "student"]}>
+                    <AthleteProfile />
+                  </ProtectedRoute>
+                }
+              />
             </Route>
           </Routes>
         </AuthProvider>
