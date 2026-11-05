@@ -92,7 +92,7 @@ export default function Step2LoginSuccess() {
                 }`}
               >
                 <img
-                  src="/dark_mode_logo.png"
+                  src="/logo.png"
                   alt="ARENOVA Logo"
                   className="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
                 />

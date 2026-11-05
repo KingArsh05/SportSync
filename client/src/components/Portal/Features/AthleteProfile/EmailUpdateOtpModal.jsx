@@ -1,7 +1,14 @@
 import { useRef, useState, useEffect } from "react";
-import { X, Mail, CheckCircle2, ArrowRight, Loader2, AlertCircle } from "lucide-react";
 import { useTheme } from "../../../../context/ThemeContext";
 import axios from "axios";
+import {
+  CloseIcon,
+  CheckCircleIcon,
+  AlertCircleIcon,
+  SpinnerIcon,
+  ArrowRightIcon,
+} from "../../../../icons/common/ActionIcons";
+import { MailIcon } from "../../../../icons/Profile/ProfileSectionIcons";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -19,6 +26,15 @@ export default function EmailUpdateOtpModal({
   const [successMessage, setSuccessMessage] = useState("");
   const [resendTimer, setResendTimer] = useState(60);
   const otpRefs = useRef([]);
+
+  const handleClose = () => {
+    if (loading) return; // Prevent closing while verification request is in flight
+    setDigits(["", "", "", "", "", ""]);
+    setErrorMessage("");
+    setSuccessMessage("");
+    setResendTimer(60);
+    onClose();
+  };
 
   // Auto focus first field on modal open & lock background scroll
   useEffect(() => {
@@ -57,15 +73,6 @@ export default function EmailUpdateOtpModal({
   }, [isOpen, loading]);
 
   if (!isOpen) return null;
-
-  const handleClose = () => {
-    if (loading) return; // Prevent closing while verification request is in flight
-    setDigits(["", "", "", "", "", ""]);
-    setErrorMessage("");
-    setSuccessMessage("");
-    setResendTimer(60);
-    onClose();
-  };
 
   const handleKeyDown = (e, index) => {
     const key = e.key;
@@ -227,8 +234,8 @@ export default function EmailUpdateOtpModal({
       <div
         className={`w-full max-w-[440px] rounded-2xl sm:rounded-3xl p-6 sm:p-7 flex flex-col gap-5 border relative shadow-2xl z-10 transition-none ${
           darkMode
-            ? "bg-[#0b1528] border-white/10 text-white shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_35px_rgba(14,165,233,0.1)]"
-            : "bg-white border-slate-200 text-slate-900 shadow-[0_20px_50px_rgba(0,0,0,0.08)]"
+            ? "bg-[#202020] border-[#C18A49]/25 text-[#F9F6F0] shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_35px_rgba(193,138,73,0.12)]"
+            : "bg-white border-[#D8CCBD] text-[#171717] shadow-[0_20px_50px_rgba(41,37,34,0.08)]"
         }`}
       >
         {/* Close Button */}
@@ -241,11 +248,11 @@ export default function EmailUpdateOtpModal({
             loading ? "opacity-40 cursor-not-allowed" : ""
           } ${
             darkMode
-              ? "text-slate-400 hover:text-white hover:bg-slate-800"
-              : "text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+              ? "text-[#8E8271] hover:text-[#F9F6F0] hover:bg-[#292522]"
+              : "text-[#8E8271] hover:text-[#171717] hover:bg-[#ECE4D8]"
           }`}
         >
-          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+          <CloseIcon className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
         {/* Header Section */}
@@ -253,11 +260,11 @@ export default function EmailUpdateOtpModal({
           <div
             className={`w-12 h-12 mx-auto rounded-2xl flex items-center justify-center mb-3 ${
               darkMode
-                ? "bg-sky-500/10 text-sky-400 border border-sky-500/20"
-                : "bg-sky-50 text-sky-600 border border-sky-200"
+                ? "bg-[#C18A49]/15 text-[#E9C99B] border border-[#C18A49]/30"
+                : "bg-[#ECE4D8] text-[#C18A49] border border-[#D8CCBD]"
             }`}
           >
-            <Mail className="w-6 h-6" />
+            <MailIcon className="w-6 h-6" />
           </div>
 
           <h3
@@ -266,9 +273,9 @@ export default function EmailUpdateOtpModal({
           >
             Verify College Email
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
+          <p className="text-xs text-[#8E8271] mt-1 max-w-xs mx-auto leading-relaxed">
             Enter the 6-digit verification code sent to{" "}
-            <span className="font-semibold text-sky-500 break-all underline underline-offset-2">
+            <span className="font-semibold text-[#C18A49] break-all underline underline-offset-2">
               {newEmail}
             </span>
           </p>
@@ -294,8 +301,8 @@ export default function EmailUpdateOtpModal({
                 errorMessage
                   ? "border-rose-500 bg-rose-500/5 text-rose-500"
                   : darkMode
-                  ? "bg-[#0f1d38] text-white border-slate-700/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20"
-                  : "bg-slate-50 text-slate-900 border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15"
+                  ? "bg-[#292522] text-[#F9F6F0] border-white/10 focus:border-[#C18A49] focus:ring-2 focus:ring-[#C18A49]/20"
+                  : "bg-[#F9F6F0] text-[#171717] border-[#ECE4D8] focus:border-[#C18A49] focus:ring-2 focus:ring-[#C18A49]/15"
               }`}
             />
           ))}
@@ -305,16 +312,16 @@ export default function EmailUpdateOtpModal({
         <div className="min-h-5 flex items-center justify-center px-2 text-center">
           {errorMessage ? (
             <div role="alert" className="flex items-center gap-1.5 text-xs font-semibold text-rose-500">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <AlertCircleIcon className="w-3.5 h-3.5 shrink-0" />
               <span>{errorMessage}</span>
             </div>
           ) : successMessage ? (
             <div role="status" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-500">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <CheckCircleIcon className="w-3.5 h-3.5 shrink-0" />
               <span>{successMessage}</span>
             </div>
           ) : (
-            <span className="text-[11px] text-slate-400 dark:text-slate-500">
+            <span className="text-[11px] text-[#8E8271]">
               Enter your code from GNDEC webmail
             </span>
           )}
@@ -326,18 +333,18 @@ export default function EmailUpdateOtpModal({
             type="button"
             onClick={handleVerify}
             disabled={loading}
-            className={`w-full h-11 px-4 rounded-xl font-bold text-xs sm:text-sm tracking-wide text-white transition-none shadow-sm flex items-center justify-center gap-2 select-none cursor-pointer bg-linear-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 active:scale-98 ${
+            className={`w-full h-11 px-4 rounded-xl font-bold text-xs sm:text-sm tracking-wide text-[#171717] transition-none shadow-sm flex items-center justify-center gap-2 select-none cursor-pointer bg-linear-to-r from-[#C18A49] to-[#E9C99B] hover:brightness-105 active:scale-98 ${
               loading ? "opacity-75 cursor-not-allowed" : ""
             }`}
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <SpinnerIcon className="w-4 h-4 shrink-0" />
                 <span>Verifying Code...</span>
               </>
             ) : (
               <>
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <CheckCircleIcon className="w-4 h-4 shrink-0" />
                 <span>Confirm & Update Email</span>
               </>
             )}
@@ -345,11 +352,11 @@ export default function EmailUpdateOtpModal({
 
           {/* Resend Action Row */}
           <div className="flex items-center justify-between text-xs px-1">
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-[#8E8271]">
               Didn&apos;t get the code?
             </span>
             {resendTimer > 0 ? (
-              <span className="text-slate-400 font-medium">
+              <span className="text-[#8E8271] font-medium">
                 Resend in {resendTimer}s
               </span>
             ) : (
@@ -357,7 +364,7 @@ export default function EmailUpdateOtpModal({
                 type="button"
                 onClick={handleResend}
                 disabled={resending}
-                className="font-bold text-sky-500 hover:text-sky-400 cursor-pointer select-none disabled:opacity-50"
+                className="font-bold text-[#C18A49] hover:text-[#E9C99B] cursor-pointer select-none disabled:opacity-50"
               >
                 {resending ? "Sending..." : "Resend OTP"}
               </button>
@@ -371,12 +378,12 @@ export default function EmailUpdateOtpModal({
             rel="noopener noreferrer"
             className={`w-full h-11 px-4 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-none select-none cursor-pointer ${
               darkMode
-                ? "border-white/10 bg-slate-800/60 text-sky-400 hover:bg-slate-800"
-                : "border-slate-200 bg-slate-50 text-sky-600 hover:bg-slate-100"
+                ? "border-white/10 bg-[#292522] text-[#E9C99B] hover:bg-[#332B25]"
+                : "border-[#ECE4D8] bg-[#F9F6F0] text-[#292522] hover:bg-[#ECE4D8]"
             }`}
           >
             <span>Open College Webmail</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRightIcon className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>

@@ -18,8 +18,8 @@ export default function PortalHeader({ onToggleSidebar }) {
       <div
         className={`max-w-7xl mx-auto rounded-2xl px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between relative border ${
           darkMode
-            ? "bg-[#0b1329]/90 border-slate-700/60 shadow-[0_12px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl"
-            : "bg-linear-to-b from-[#ffffff] via-[#f8fafc] to-[#f1f5f9] border-slate-300/80 shadow-[0_4px_20px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.03)] backdrop-blur-xl"
+            ? "bg-[#201F1D]/90 border-[#493A29] shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+            : "bg-white border-[#E5D7C2] shadow-[0_4px_20px_rgba(0,0,0,0.04)] backdrop-blur-xl"
         }`}
       >
         {/* ================= LEFT SECTION: Hamburger + Logo & Title ================= */}
@@ -54,7 +54,7 @@ export default function PortalHeader({ onToggleSidebar }) {
           <div className="flex items-center gap-2 sm:gap-3 select-none min-w-0">
             {/* Logo Emblem Icon */}
             <img
-              src={darkMode ? "/dark_mode_logo.png" : "/light_mode_logo.png"}
+              src="/logo.png"
               alt="ARENOVA Logo"
               className="h-8 sm:h-11 w-auto object-contain select-none shrink-0"
               onError={(e) => {
@@ -73,7 +73,7 @@ export default function PortalHeader({ onToggleSidebar }) {
               </span>
               <span
                 className={`text-[10px] sm:text-xs font-semibold tracking-tight mt-0.5 truncate hidden xs:inline sm:inline ${
-                  darkMode ? "text-[#0099ff]" : "text-slate-500"
+                  darkMode ? "text-[#C99A50]" : "text-[#8C7C67]"
                 }`}
               >
                 GNDEC
@@ -133,14 +133,14 @@ export default function PortalHeader({ onToggleSidebar }) {
           <div
             className={`flex items-center gap-2 p-1 sm:pl-1.5 sm:pr-3 sm:py-1 rounded-xl border select-none ${
               darkMode
-                ? "bg-[#0f1b34]/70 border-slate-700/60"
-                : "bg-white border-slate-200/90 shadow-xs"
+                ? "bg-[#292622] border-[#493A29]"
+                : "bg-[#F7F4EE] border-[#E5D7C2] shadow-xs"
             }`}
           >
             {/* Square Rounded Avatar Initial */}
             <div
               className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center font-black text-xs sm:text-sm shadow-xs shrink-0 ${
-                darkMode ? "bg-[#0099ff] text-white" : "bg-[#0f172a] text-white"
+                darkMode ? "bg-[#C99A50] text-[#171614]" : "bg-[#292622] text-[#D6B477]"
               }`}
             >
               {username[0]}
@@ -150,14 +150,14 @@ export default function PortalHeader({ onToggleSidebar }) {
             <div className="hidden sm:flex flex-col text-left leading-tight">
               <span
                 className={`text-xs sm:text-[13px] font-bold tracking-tight truncate max-w-24 md:max-w-32 ${
-                  darkMode ? "text-slate-100" : "text-slate-800"
+                  darkMode ? "text-[#F5F1E8]" : "text-[#26231F]"
                 }`}
               >
                 {username}
               </span>
               <span
                 className={`text-[10px] sm:text-[11px] font-semibold tracking-tight ${
-                  darkMode ? "text-[#0099ff]" : "text-slate-500"
+                  darkMode ? "text-[#C99A50]" : "text-[#8C7C67]"
                 }`}
               >
                 {role}

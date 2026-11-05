@@ -60,7 +60,7 @@ export function FormNumberStepper({
     <div className={`w-full relative pb-5 ${className}`}>
       {label && (
         <label className={`flex items-center gap-1.5 ${labelClass} mb-1.5`}>
-          {Icon && <Icon className="w-4 h-4 text-cyan-500" />}
+          {Icon && <Icon className="w-4 h-4 text-[#C18A49] dark:text-[#E9C99B]" />}
           {label}
         </label>
       )}
@@ -88,24 +88,22 @@ export function FormNumberStepper({
 
           return (
             <div
-              className={`flex items-center rounded-xl border h-12 transition-all duration-200 ${
+              className={`flex items-center rounded-xl border h-11 transition-none font-medium ${
                 error
-                  ? darkMode
-                    ? "bg-rose-950/25 border-rose-500/80"
-                    : "bg-rose-50/70 border-rose-400"
+                  ? "border-rose-500 bg-rose-500/5 text-rose-500"
                   : darkMode
-                    ? "bg-[#0c1933]/70 border-slate-700/60 hover:border-slate-600"
-                    : "bg-slate-50/70 border-slate-200/90 hover:border-slate-300 shadow-xs"
+                  ? "bg-[#1E1B18] border-[#C18A49]/20 text-[#F9F6F0]"
+                  : "bg-[#F9F6F0] border-[#D8CCBD] text-[#171717]"
               }`}
             >
               <button
                 type="button"
                 onClick={decrement}
                 disabled={num <= min}
-                className={`flex items-center justify-center w-10 h-full shrink-0 transition-all duration-150 border-r rounded-l-xl ${
+                className={`flex items-center justify-center w-10 h-full shrink-0 transition-none border-r rounded-l-xl ${
                   darkMode
-                    ? "border-slate-700/60 text-slate-400 hover:bg-white/5 hover:text-cyan-400 disabled:opacity-30"
-                    : "border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-cyan-600 disabled:opacity-30"
+                    ? "border-[#C18A49]/20 text-[#8E8271] hover:bg-white/5 hover:text-[#E9C99B] disabled:opacity-30"
+                    : "border-[#D8CCBD] text-[#8E8271] hover:bg-[#ECE4D8] hover:text-[#292522] disabled:opacity-30"
                 } disabled:cursor-not-allowed cursor-pointer`}
               >
                 <MinusIcon className="w-4 h-4" />
@@ -130,8 +128,8 @@ export function FormNumberStepper({
                   }
                   field.onChange(parsed);
                 }}
-                className={`flex-1 min-w-0 text-center text-sm font-normal bg-transparent outline-none placeholder:text-slate-400 ${
-                  darkMode ? "text-white" : "text-slate-900"
+                className={`flex-1 min-w-0 text-center text-sm font-medium bg-transparent outline-none placeholder:text-[#8E8271] ${
+                  darkMode ? "text-[#F9F6F0]" : "text-[#171717]"
                 }`}
               />
 
@@ -139,10 +137,10 @@ export function FormNumberStepper({
                 type="button"
                 onClick={increment}
                 disabled={max !== undefined && num >= max}
-                className={`flex items-center justify-center w-10 h-full shrink-0 transition-all duration-150 border-l rounded-r-xl ${
+                className={`flex items-center justify-center w-10 h-full shrink-0 transition-none border-l rounded-r-xl ${
                   darkMode
-                    ? "border-slate-700/60 text-slate-400 hover:bg-white/5 hover:text-cyan-400 disabled:opacity-30"
-                    : "border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-cyan-600 disabled:opacity-30"
+                    ? "border-[#C18A49]/20 text-[#8E8271] hover:bg-white/5 hover:text-[#E9C99B] disabled:opacity-30"
+                    : "border-[#D8CCBD] text-[#8E8271] hover:bg-[#ECE4D8] hover:text-[#292522] disabled:opacity-30"
                 } disabled:cursor-not-allowed cursor-pointer`}
               >
                 <PlusIcon className="w-4 h-4" />

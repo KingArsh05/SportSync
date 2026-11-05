@@ -32,6 +32,7 @@ import { useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTheme } from "../../context/ThemeContext";
 import { EyeOpenIcon, EyeOffIcon } from "../../icons/common/FormControlIcons";
+import { formControlTokens } from "./formControlTokens";
 
 export default function FormPassword({
   name,
@@ -71,13 +72,12 @@ export default function FormPassword({
 
   const error = getNestedError(errors, fieldName);
 
-  const inputBase = `w-full h-11 rounded-xl px-3.5 pr-11 text-sm outline-none border transition-none font-medium ${
-    error
-      ? "border-rose-500 bg-rose-500/5 text-rose-500 focus:border-rose-500"
-      : darkMode
-      ? "bg-[#0f1d38] border-white/10 text-white placeholder:text-slate-500 focus:border-sky-500"
-      : "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500"
-  } ${disabled ? "opacity-60 cursor-not-allowed" : ""} ${inputClassName}`;
+  const inputBase = formControlTokens.getInputClass({
+    error: Boolean(error),
+    darkMode,
+    disabled,
+    extra: `pr-11 ${inputClassName}`,
+  });
 
   // Register RHF without numeric coercion so empty strings properly fail required validation
   const registeredProps = register
@@ -104,11 +104,11 @@ export default function FormPassword({
       {/* Label & Header */}
       <div className="flex items-center justify-between mb-1.5 h-4.5">
         {label && (
-          <label htmlFor={fieldName} className="flex items-center gap-1.5 text-xs font-semibold">
-            {Icon && <Icon className="w-3.5 h-3.5 text-sky-500 shrink-0" />}
+          <label htmlFor={fieldName} className={formControlTokens.label}>
+            {Icon && <Icon className={formControlTokens.labelIcon} />}
             <span>{label}</span>
             {optional && (
-              <span className="text-[10px] font-normal text-slate-400">
+              <span className={formControlTokens.labelOptional}>
                 (optional)
               </span>
             )}
@@ -122,7 +122,7 @@ export default function FormPassword({
             type="button"
             onClick={handleForgotClick}
             disabled={forgotLoading}
-            className="text-xs font-semibold flex items-center gap-1 cursor-pointer select-none text-sky-500 hover:text-sky-400 transition-none"
+            className="text-xs font-semibold flex items-center gap-1 cursor-pointer select-none text-[#C18A49] dark:text-[#E9C99B] hover:brightness-110 transition-none"
           >
             {forgotLoading ? "Processing..." : "Forgot Password?"}
           </button>
@@ -167,9 +167,9 @@ export default function FormPassword({
             }`}
           >
             {showPassword ? (
-              <EyeOffIcon className="w-4 h-4 text-sky-500" />
+              <EyeOffIcon className="w-4 h-4 text-[#C18A49] dark:text-[#E9C99B]" />
             ) : (
-              <EyeOpenIcon className="w-4 h-4 text-slate-400 hover:text-slate-300" />
+              <EyeOpenIcon className="w-4 h-4 text-[#8E8271] hover:text-[#C18A49]" />
             )}
           </button>
         </div>
@@ -177,7 +177,7 @@ export default function FormPassword({
 
       {/* Helper text when no error */}
       {!error && helperText && (
-        <span className="text-[10px] text-slate-400 mt-1 block">
+        <span className={formControlTokens.helperText}>
           {helperText}
         </span>
       )}
@@ -185,7 +185,7 @@ export default function FormPassword({
       {/* Error message slot with stable height */}
       <div className="min-h-[18px] mt-1 flex items-center">
         {error && (
-          <p className="text-[11px] text-rose-500 font-medium tracking-tight flex items-center gap-1 leading-none">
+          <p className={formControlTokens.errorText}>
             <svg className="w-3 h-3 shrink-0" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fillRule="evenodd"

@@ -25,13 +25,13 @@ export default function AuthBrandHeader({
       >
         {/* Cinematic Athletic Neon Glow Aura (Brand Cyan -> Electric Blue -> Violet -> Neon Magenta) */}
         <div
-          className="absolute -inset-2 rounded-full bg-gradient-to-tr from-cyan-400 via-blue-500 via-indigo-500 to-purple-500 opacity-25 blur-md group-hover:opacity-90 group-hover:blur-xl group-hover:scale-120 group-hover:rotate-180 transition-all duration-700 pointer-events-none"
+          className="absolute -inset-2 rounded-full bg-linear-to-tr from-cyan-400 via-blue-500 to-purple-500 opacity-25 blur-md group-hover:opacity-90 group-hover:blur-xl group-hover:scale-125 group-hover:rotate-180 transition-all duration-700 pointer-events-none"
           aria-hidden="true"
         />
 
         {/* Crisp Dynamic Orbit Rim */}
         <div
-          className="absolute -inset-1 rounded-full bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-500 opacity-60 group-hover:opacity-100 group-hover:rotate-180 transition-all duration-700 pointer-events-none"
+          className="absolute -inset-1 rounded-full bg-linear-to-tr from-cyan-400 via-blue-500 to-purple-500 opacity-60 group-hover:opacity-100 group-hover:rotate-180 transition-all duration-700 pointer-events-none"
           aria-hidden="true"
         />
 
@@ -48,7 +48,7 @@ export default function AuthBrandHeader({
             }`}
           >
             <img
-              src="/dark_mode_logo.png"
+              src="/logo.png"
               alt="ARENOVA Logo"
               className="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
             />

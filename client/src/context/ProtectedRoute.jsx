@@ -2,6 +2,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { useEffect } from "react";
 import AccessDenied from "../common/AccessDenied";
+import { OtherSkeleton } from "../common/loading";
 
 export default function ProtectedRoute({ children, allowedRoles = [] }) {
   const { user, loading, isAuthenticated, authChecked, checkAuth } = useAuth();
@@ -14,11 +15,11 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
     }
   }, [authChecked, checkAuth]);
 
-  // Show loading while checking auth OR before authChecked is completed
+  // Show authenticating loading skeleton when checking auth
   if (loading || !authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
-        <div className="w-8 h-8 border-3 border-cyan-500 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-[#F9F6F0] dark:bg-[#171717] px-4">
+        <OtherSkeleton layout="auth" />
       </div>
     );
   }

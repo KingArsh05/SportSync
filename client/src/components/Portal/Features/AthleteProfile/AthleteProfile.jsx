@@ -1,66 +1,70 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useAuth } from "../../../../context/AuthContext";
 import { useTheme } from "../../../../context/ThemeContext";
 import { ACADEMIC_PROGRAMS } from "../../../../common/academicData";
+import { ProfileSkeleton } from "../../../../common/loading";
 import EmailUpdateOtpModal from "./EmailUpdateOtpModal";
-import {
-  Camera,
-  CheckCircle2,
-  AlertCircle,
-  GraduationCap,
-  User,
-  Check,
-  Info,
-  X,
-  Loader2,
-  Pencil,
-  Calendar,
-  Phone,
-  Mail,
-  BookOpen,
-  Hash,
-} from "lucide-react";
+import ProfilePhotoManager from "./ProfilePhotoManager";
 import FormControl from "../../../../common/FormControl";
+import axios from "axios";
+
+// Custom SVG Icons (Zero third-party icon libraries)
 import {
-  MailIcon,
+  UserIcon,
+  GraduationCapIcon,
+  CalendarIcon,
+  PhoneIcon,
+  MailIcon as ProfileMailIcon,
+  BookOpenIcon,
+  HashIcon,
+  InfoIcon,
+} from "../../../../icons/Profile/ProfileSectionIcons";
+import {
+  CheckIcon,
+  CheckCircleIcon,
+  AlertCircleIcon,
+  SpinnerIcon,
+  RotateCcwIcon,
+} from "../../../../icons/common/ActionIcons";
+import {
+  MailIcon as FormMailIcon,
   PhoneCallIcon,
 } from "../../../../icons/common/FormControlIcons";
-import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
 const FIELD_ICONS = {
-  "Full Name": User,
-  "Father's Name": User,
-  "Date of Birth": Calendar,
-  Gender: User,
-  "Phone Number": Phone,
-  "College Email": Mail,
-  "Course Program": GraduationCap,
-  "Department / Branch": GraduationCap,
-  "Academic Year": BookOpen,
-  "University Roll No (URN)": Hash,
-  "College Roll No (CRN)": Hash,
+  "Full Name": UserIcon,
+  "Father's Name": UserIcon,
+  "Date of Birth": CalendarIcon,
+  Gender: UserIcon,
+  "Phone Number": PhoneIcon,
+  "College Email": ProfileMailIcon,
+  "Course Program": GraduationCapIcon,
+  "Department / Branch": GraduationCapIcon,
+  "Academic Year": BookOpenIcon,
+  "University Roll No (URN)": HashIcon,
+  "College Roll No (CRN)": HashIcon,
 };
 
-// Reusable clean read-only field display component for View Mode
+// Reusable clean read-only field display component for View Mode (Warm Editorial Styling)
 function DisplayField({ label, value, placeholder = "—" }) {
-  const Icon = FIELD_ICONS[label] || Info;
+  const Icon = FIELD_ICONS[label] || InfoIcon;
   return (
-    <div className="flex items-center gap-3 py-3 border-b border-slate-100 dark:border-white/5 last:border-b-0">
-      <div className="shrink-0 w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center">
-        <Icon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+    <div className="flex items-center gap-3.5 py-3.5 border-b border-black/5 dark:border-white/5 last:border-b-0">
+      <div className="shrink-0 w-8.5 h-8.5 rounded-xl bg-[#ECE4D8]/60 dark:bg-[#292522] flex items-center justify-center border border-[#D8CCBD]/40 dark:border-white/5">
+        <Icon className="w-4 h-4 text-[#C18A49] dark:text-[#E9C99B]" />
       </div>
       <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-[#8E8271] dark:text-[#8E8271]">
           {label}
         </span>
         <span
           className={`text-sm font-semibold truncate ${
             value
-              ? "text-slate-900 dark:text-white"
-              : "text-slate-400 dark:text-slate-600 italic font-normal"
+              ? "text-[#171717] dark:text-[#F9F6F0]"
+              : "text-[#8E8271] dark:text-[#8E8271] italic font-normal"
           }`}
         >
           {value || placeholder}
@@ -73,6 +77,13 @@ function DisplayField({ label, value, placeholder = "—" }) {
 export default function AthleteProfile() {
   const { user, updateUser } = useAuth();
   const { darkMode } = useTheme();
+
+  // Loading, success & error lifecycle states for data fetching
+  const [isLoadingProfile, setIsLoadingProfile] = useState(
+    Boolean(user?.is_athlete_profile_details_exists)
+  );
+  const [profileError, setProfileError] = useState(null);
+  const isLoadedRef = useRef(false);
 
   // Mode state: false = View Mode (default), true = Edit Mode
   const [isEditing, setIsEditing] = useState(
@@ -97,6 +108,35 @@ export default function AthleteProfile() {
   // Saved snapshots for pristine cancel restoration without redundant API calls
   const [savedProfile, setSavedProfile] = useState({});
   const [savedPhotoUrl, setSavedPhotoUrl] = useState(null);
+
+  // Active identity badge popover tooltip state: null | 'verified_photo' | 'urn' | 'crn' | 'active_status'
+  const [activeBadgePopover, setActiveBadgePopover] = useState(null);
+  const badgePopoverRef = useRef(null);
+
+  // Click outside to dismiss badge popovers
+  useEffect(() => {
+    const handleDocumentClick = (e) => {
+      if (
+        badgePopoverRef.current &&
+        !badgePopoverRef.current.contains(e.target)
+      ) {
+        setActiveBadgePopover(null);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setActiveBadgePopover(null);
+      }
+    };
+    if (activeBadgePopover) {
+      document.addEventListener("mousedown", handleDocumentClick);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleDocumentClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activeBadgePopover]);
 
   // Cleanup temporary Blob URLs
   useEffect(() => {
@@ -126,8 +166,23 @@ export default function AthleteProfile() {
     },
   });
 
-  useEffect(() => {
-    const populateForm = (data) => {
+  const fetchAthleteProfileDetails = useCallback(async () => {
+    if (!user?.is_athlete_profile_details_exists) {
+      return;
+    }
+
+    try {
+      setIsLoadingProfile(true);
+      setProfileError(null);
+
+      const { data: response } = await axios.get(
+        `${API_URL}/user/athlete-profile`,
+        {
+          withCredentials: true,
+        },
+      );
+
+      const data = response?.data;
       const formData = {
         full_name: data?.full_name || "",
         father_name: data?.father_name || "",
@@ -162,26 +217,25 @@ export default function AthleteProfile() {
           preview: photoUrl,
         });
       }
-    };
 
-    const getAthleteProfileDetails = async () => {
-      try {
-        const { data: response } = await axios.get(
-          `${API_URL}/user/athlete-profile`,
-          {
-            withCredentials: true,
-          },
-        );
-        populateForm(response.data);
-      } catch (error) {
-        console.log(error.message);
-      }
-    };
-
-    if (user?.is_athlete_profile_details_exists) {
-      getAthleteProfileDetails();
+      isLoadedRef.current = true;
+    } catch (error) {
+      console.error("Failed to load athlete profile:", error);
+      setProfileError(
+        error.response?.data?.message ||
+          "Unable to load your sports profile records. Please check your connection and retry."
+      );
+    } finally {
+      setIsLoadingProfile(false);
     }
-  }, [user?.is_athlete_profile_details_exists, user?.email, reset]);
+  }, [user, reset]);
+
+  useEffect(() => {
+    // Only fetch on initial mount or when existence flag changes
+    if (user?.is_athlete_profile_details_exists && !isLoadedRef.current) {
+      fetchAthleteProfileDetails();
+    }
+  }, [user?.is_athlete_profile_details_exists, fetchAthleteProfileDetails]);
 
   // Use useWatch hook for safe, compiler-compatible reactivity
   const formValues = useWatch({ control });
@@ -376,322 +430,281 @@ export default function AthleteProfile() {
     }
   };
 
+  // 1. Initial Loading State: Render centralized ProfileSkeleton matching exact layout
+  if (isLoadingProfile) {
+    return <ProfileSkeleton />;
+  }
+
+  // 2. Error State: Clear error message and retry action
+  if (profileError) {
+    return (
+      <div
+        role="alert"
+        className={`w-full rounded-3xl p-6 sm:p-8 border flex flex-col items-center justify-center text-center gap-4 ${
+          darkMode
+            ? "bg-[#202020] border-rose-500/20 text-[#F9F6F0]"
+            : "bg-white border-rose-200 text-[#171717] shadow-sm"
+        }`}
+      >
+        <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-500">
+          <AlertCircleIcon className="w-6 h-6" />
+        </div>
+        <div className="space-y-1 max-w-md">
+          <h3 className="text-base sm:text-lg font-bold font-['Outfit']">
+            Unable to Load Sports Profile
+          </h3>
+          <p className="text-xs sm:text-sm text-[#8E8271] leading-relaxed">
+            {profileError}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => fetchAthleteProfileDetails()}
+          className={`h-11 px-5 rounded-xl font-bold text-xs flex items-center gap-2 border transition-none cursor-pointer active:scale-98 ${
+            darkMode
+              ? "bg-[#292522] border-[#C18A49]/30 text-[#E9C99B] hover:bg-[#332B25]"
+              : "bg-[#F9F6F0] border-[#ECE4D8] text-[#171717] hover:bg-[#ECE4D8]"
+          }`}
+        >
+          <RotateCcwIcon className="w-4 h-4 shrink-0" />
+          <span>Retry Profile Fetch</span>
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full sm:pb-4 space-y-6">
+    <div className="w-full pb-24 sm:pb-8 space-y-6">
       {/* First-Time Onboarding Banner */}
       {!user?.is_athlete_profile_details_exists && (
         <div
           className={`rounded-2xl p-4 flex items-start gap-3 border ${
             darkMode
-              ? "bg-sky-500/5 border-sky-500/15 text-sky-300"
-              : "bg-sky-50 border-sky-100 text-sky-700"
+              ? "bg-[#C18A49]/10 border-[#C18A49]/25 text-[#E9C99B]"
+              : "bg-[#ECE4D8] border-[#D8CCBD] text-[#292522]"
           }`}
         >
-          <Info className="w-4 h-4 shrink-0 mt-0.5 text-sky-500" />
+          <InfoIcon className="w-4 h-4 shrink-0 mt-0.5 text-[#C18A49]" />
           <div>
-            <p className="text-xs font-bold mb-0.5">Profile Setup Required</p>
+            <p className="text-xs font-bold mb-0.5 font-['Outfit']">Profile Setup Required</p>
             <p className="text-[11px] leading-relaxed opacity-90">
               Complete your athlete profile to register for GNDEC sports events.
-              All fields marked required are needed for PTU Inter-College
-              clearance.
+              All fields marked required are needed for PTU Inter-College clearance.
             </p>
           </div>
         </div>
       )}
 
-      {/* ================= 1. TOP ATHLETE SUMMARY CARD ================= */}
+      {/* ================= 1. WARM EDITORIAL TOP ATHLETE SUMMARY HERO CARD ================= */}
       <div
-        className={`rounded-2xl p-4 sm:p-5 md:p-6 border relative ${
+        className={`rounded-3xl p-5 sm:p-7 md:p-8 border relative overflow-hidden transition-none ${
           darkMode
-            ? "bg-[#0b1528] border-white/10 text-white"
-            : "bg-white border-slate-200 text-slate-900"
+            ? "bg-linear-to-r from-[#2A231C] via-[#221D18] to-[#1A1714] border-[#C18A49]/25 text-[#F9F6F0] shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
+            : "bg-linear-to-r from-[#F7F2EA] via-[#EFE6D8] to-[#E9DEC9] border-[#D8CCBD] text-[#171717] shadow-[0_12px_36px_rgba(41,37,34,0.06)]"
         }`}
       >
-        {/* Mobile-Only Compact Icon Edit Button (top-right corner of card below 640px) */}
-        {!isEditing && user?.is_athlete_profile_details_exists && (
-          <button
-            type="button"
-            onClick={() => setIsEditing(true)}
-            aria-label="Edit Profile"
-            title="Edit Profile"
-            className={`sm:hidden absolute top-3.5 right-3.5 w-10 h-10 rounded-xl border flex items-center justify-center transition-none cursor-pointer active:scale-95 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-              darkMode
-                ? "bg-slate-800/80 border-white/10 text-slate-300 hover:bg-slate-700/80 hover:text-white"
-                : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-            }`}
-          >
-            <Pencil className="w-4 h-4" />
-          </button>
-        )}
+        {/* Subtle Ambient Warm Glow (Right side of hero) */}
+        <div
+          className={`absolute -right-20 -top-20 w-80 h-80 rounded-full blur-3xl pointer-events-none ${
+            darkMode ? "bg-[#C18A49]/15" : "bg-[#E9C99B]/35"
+          }`}
+        />
 
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
+        <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
           {/* Left: Avatar / Photo Upload + Identity Details */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 flex-1 min-w-0 w-full">
-            {/* Photo Column - Complete vertical unit centered against identity section */}
-            <div className="flex flex-col items-center justify-center shrink-0 self-center">
-              {isEditing ? (
-                /* EDIT MODE: Upload Dropzone with input & remove button */
-                <>
-                  <input
-                    id="athlete_photo_input"
-                    type="file"
-                    onChange={handlePhotoChange}
-                    accept=".png, .jpg, .jpeg"
-                    className="hidden"
-                  />
-                  <div className="relative group">
-                    <label
-                      htmlFor="athlete_photo_input"
-                      className={`relative w-28 h-28 sm:w-[120px] sm:h-[120px] lg:w-32 lg:h-32 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer overflow-hidden transition-none ${
-                        athleteProfilePicDoc?.preview
-                          ? "border-emerald-500 bg-emerald-500/5"
-                          : photoError
-                            ? "border-rose-500 bg-rose-500/5 text-rose-500"
-                            : darkMode
-                              ? "border-sky-500/30 bg-[#0f1d38] hover:border-sky-400"
-                              : "border-sky-300 bg-sky-50/50 hover:border-sky-500"
-                      }`}
-                    >
-                      {athleteProfilePicDoc?.preview ? (
-                        <>
-                          <img
-                            src={athleteProfilePicDoc.preview}
-                            alt="Preview"
-                            className="w-full h-full object-cover"
-                          />
-                          {/* Hover Overlay to Re-upload */}
-                          <div className="absolute inset-0 bg-black/45 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Camera className="w-5 h-5 text-white mb-0.5" />
-                            <span className="text-[10px] font-bold text-white tracking-wide">
-                              CHANGE
-                            </span>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <Camera
-                            className={`w-7 h-7 mb-1 ${
-                              photoError ? "text-rose-500" : "text-sky-500"
-                            }`}
-                          />
-                          <span
-                            className={`text-[11px] font-bold tracking-tight ${
-                              photoError
-                                ? "text-rose-500"
-                                : "text-sky-600 dark:text-sky-400"
-                            }`}
-                          >
-                            ADD PHOTO
-                          </span>
-                        </>
-                      )}
-                    </label>
+          <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-7 flex-1 min-w-0 w-full">
+            {/* Dedicated Profile Photo Manager (Mutually exclusive states, zero layout shifts) */}
+            <ProfilePhotoManager
+              isEditing={isEditing}
+              previewUrl={athleteProfilePicDoc?.preview}
+              photoError={photoError}
+              darkMode={darkMode}
+              hasExistingProfile={Boolean(user?.is_athlete_profile_details_exists)}
+              onPhotoChange={handlePhotoChange}
+              onRemovePhoto={handleRemovePhoto}
+              onEnterEdit={() => setIsEditing(true)}
+            />
 
-                    {/* Remove / Cross Button when photo is set */}
-                    {athleteProfilePicDoc?.preview && (
-                      <button
-                        type="button"
-                        onClick={handleRemovePhoto}
-                        title="Remove Photo"
-                        aria-label="Remove Photo"
-                        className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-md shadow-rose-950/40 border-2 border-white dark:border-[#0b1528] cursor-pointer z-10 transition-transform active:scale-95"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Status Badge & Helper/Error Container - Fixed Height */}
-                  <div className="flex flex-col items-center mt-2 min-h-11 justify-start">
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold border ${
-                        athleteProfilePicDoc?.preview
-                          ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/25"
-                          : photoError
-                            ? "bg-rose-500/10 text-rose-500 border-rose-500/30"
-                            : "bg-amber-500/10 text-amber-600 border-amber-500/25"
-                      }`}
+            {/* Profile Header Text - Editorial Typography */}
+            <div className="flex flex-col justify-center gap-2.5 text-center sm:text-left flex-1 min-w-0 self-center">
+              {/* Group A: Profile Status (Interactive Profile Active Badge) */}
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 relative">
+                {user?.is_athlete_profile_details_exists ? (
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveBadgePopover((prev) =>
+                          prev === "active_status" ? null : "active_status"
+                        )
+                      }
+                      aria-label="Profile status details"
+                      aria-expanded={activeBadgePopover === "active_status"}
+                      className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1 hover:bg-emerald-500/25 cursor-pointer transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.15)]"
                     >
-                      {athleteProfilePicDoc?.preview
-                        ? "Photo Added"
-                        : photoError
-                          ? "Action Required"
-                          : "Pending Photo"}
-                    </span>
+                      <CheckCircleIcon className="w-3 h-3 text-emerald-500 dark:text-emerald-400" />
+                      <span>Profile Active</span>
+                    </button>
 
-                    <p
-                      role="alert"
-                      className={`text-[10px] font-medium mt-0.5 text-center max-w-28 leading-tight transition-opacity ${
-                        photoError
-                          ? "text-rose-500 opacity-100"
-                          : "opacity-0 pointer-events-none select-none"
-                      }`}
-                      aria-hidden={!photoError}
-                    >
-                      {photoError || "Placeholder"}
-                    </p>
-                  </div>
-                </>
-              ) : (
-                /* VIEW MODE: Solid Clean Avatar Image with Trust Ring & Corner Badge */
-                <>
-                  <div className="relative w-28 h-28 sm:w-[120px] sm:h-[120px] lg:w-32 lg:h-32 shrink-0">
-                    <div className="w-full h-full rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 ring-2 ring-emerald-500/30 ring-offset-2 ring-offset-white dark:ring-offset-[#0b1528] shadow-sm flex items-center justify-center bg-slate-100 dark:bg-[#0f1d38]">
-                      {athleteProfilePicDoc?.preview ? (
-                        <img
-                          src={athleteProfilePicDoc.preview}
-                          alt="Athlete Profile"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex flex-col items-center justify-center text-slate-400">
-                          <Camera className="w-8 h-8 opacity-40 mb-1" />
-                          <span className="text-[10px] font-bold tracking-wider">
-                            NO PHOTO
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    {/* Bottom-right verified badge pinned over the corner */}
-                    {athleteProfilePicDoc?.preview && (
+                    {activeBadgePopover === "active_status" && (
                       <div
-                        className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white dark:border-[#0b1528] flex items-center justify-center shadow-sm"
-                        title="Verified Photo"
+                        ref={badgePopoverRef}
+                        className={`absolute left-0 sm:left-0 top-full mt-2 z-50 w-64 rounded-xl border p-3 text-left shadow-2xl backdrop-blur-md animate-fade-in ${
+                          darkMode
+                            ? "bg-[#201F1D] border-[#493A29] text-[#F5F1E8]"
+                            : "bg-[#FFFFFF] border-[#E5D7C2] text-[#26231F]"
+                        }`}
                       >
-                        <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+                        <p className="font-bold text-xs text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-1.5">
+                          <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-500" />
+                          <span>Collegiate Sports Clearance</span>
+                        </p>
+                        <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] leading-relaxed">
+                          Your profile is fully active in the GNDEC sports directory and cleared to register for upcoming tournaments.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setActiveBadgePopover(null)}
+                          className="mt-2 text-[10px] font-bold text-[#C18A49] dark:text-[#E9C99B] hover:underline cursor-pointer"
+                        >
+                          Dismiss
+                        </button>
                       </div>
                     )}
                   </div>
-
-                  {/* Reserved space equal to Edit Mode's status & error container */}
-                  <div className="flex flex-col items-center mt-2 min-h-11 justify-start">
-                    <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25">
-                      Verified Photo
-                    </span>
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Profile Header Text - Compact & Natural Flow */}
-            <div className="flex flex-col justify-center gap-2 text-center sm:text-left flex-1 min-w-0 self-center">
-              {/* Group A: Profile Status */}
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                {user?.is_athlete_profile_details_exists ? (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-500" />
-                    Profile Active
-                  </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                     Profile Setup Required
                   </span>
                 )}
 
                 {isEditing && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#C18A49]/15 text-[#C18A49] dark:text-[#E9C99B] border border-[#C18A49]/30">
                     Editing Mode
                   </span>
                 )}
               </div>
 
-              {/* Group B: Identity Heading with Edit Profile button directly beside username (Tablet & Desktop only) */}
+              {/* Group B: Identity Heading */}
               <div>
-                <div className="flex items-center justify-center sm:justify-start gap-2.5 flex-wrap">
-                  <h1 className="text-xl sm:text-2xl md:text-3xl font-black font-['Outfit'] tracking-tight">
-                    {user?.username.charAt(0).toUpperCase() +
-                      user.username.slice(1)}
+                <div className="flex items-center justify-center sm:justify-start gap-3 flex-wrap">
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl font-black font-['Outfit'] tracking-tight">
+                    {user?.username ? user.username.charAt(0).toUpperCase() + user.username.slice(1) : "Athlete"}
                   </h1>
-
-                  {!isEditing && user?.is_athlete_profile_details_exists && (
-                    <button
-                      type="button"
-                      onClick={() => setIsEditing(true)}
-                      className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border transition-none cursor-pointer active:scale-95 ${
-                        darkMode
-                          ? "bg-sky-500/10 border-sky-500/20 text-sky-400 hover:bg-sky-500/20"
-                          : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
-                      }`}
-                      title="Edit Profile"
-                    >
-                      <Pencil className="w-3 h-3" />
-                      <span>Edit Profile</span>
-                    </button>
-                  )}
                 </div>
-                <p className="text-xs text-slate-400 font-medium mt-0.5">
-                  @{user?.username}
+                <p className="text-xs text-[#8E8271] font-medium mt-0.5">
+                  @{user?.username} · {formValues?.course || "Athlete"}
                 </p>
               </div>
 
-              {/* Group C: Contact info: Email on top, Phone on bottom with crisp icons */}
-              <div className="flex flex-col items-center sm:items-start gap-1 text-xs">
+              {/* Group C: Contact Info */}
+              <div className="flex flex-col items-center sm:items-start gap-1.5 text-xs">
                 {/* Email row */}
-                <div className="flex items-center gap-1.5 font-medium max-w-full">
-                  <MailIcon
+                <div className="flex items-center gap-2 font-medium max-w-full">
+                  <FormMailIcon
                     className={`w-3.5 h-3.5 shrink-0 ${
-                      user?.is_provisional
-                        ? "text-rose-500"
-                        : "text-emerald-500"
+                      user?.is_provisional ? "text-rose-500" : "text-[#C18A49]"
                     }`}
                   />
                   <span
                     className={`truncate ${
                       user?.is_provisional
                         ? "text-rose-600 dark:text-rose-400 font-semibold"
-                        : "text-emerald-600 dark:text-emerald-400 font-semibold"
+                        : "text-[#292522] dark:text-[#E9C99B] font-semibold"
                     }`}
                   >
                     {user?.email}
                   </span>
                   {user?.is_provisional ? (
-                    <div className="relative group inline-flex items-center">
+                    <div className="relative inline-flex items-center">
                       <button
                         type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveBadgePopover((prev) =>
+                            prev === "email_info" ? null : "email_info"
+                          );
+                        }}
                         aria-label="Provisional Email Info"
-                        className="p-0.5 rounded-full hover:bg-rose-500/10 focus:outline-none cursor-help transition-none"
+                        className="p-1 rounded-full hover:bg-rose-500/10 focus:outline-none cursor-pointer transition-none"
                       >
-                        <Info className="w-3.5 h-3.5 text-rose-500 hover:text-rose-600" />
+                        <InfoIcon className="w-3.5 h-3.5 text-rose-500 hover:text-rose-600" />
                       </button>
-                      <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:flex flex-col items-center z-50 pointer-events-none w-64">
-                        <div className="bg-slate-900/95 dark:bg-slate-800 text-white text-[11px] leading-relaxed rounded-xl py-2 px-3 shadow-xl border border-white/10 text-center font-normal">
-                          <p className="font-semibold text-rose-400 mb-0.5">
+
+                      {activeBadgePopover === "email_info" && (
+                        <div
+                          ref={badgePopoverRef}
+                          className={`absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 bottom-full mb-2 z-50 w-64 max-w-[calc(100vw-3rem)] rounded-xl border p-3 text-center shadow-2xl backdrop-blur-md animate-fade-in ${
+                            darkMode
+                              ? "bg-[#201F1D] border-[#493A29] text-[#F5F1E8]"
+                              : "bg-[#FFFFFF] border-[#E5D7C2] text-[#26231F]"
+                          }`}
+                        >
+                          <p className="font-semibold text-rose-500 text-xs mb-1">
                             Temporary Assigned Email
                           </p>
-                          This email is provisional. You must update it within 3
-                          months when official college credentials are released.
+                          <p className="text-[11px] leading-relaxed text-[#8C7C67] dark:text-[#A99A85]">
+                            This email is provisional. You must update it within 3 months when official college credentials are released.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setActiveBadgePopover(null)}
+                            className="mt-2 text-[10px] font-bold text-[#C18A49] dark:text-[#E9C99B] hover:underline cursor-pointer"
+                          >
+                            Dismiss
+                          </button>
                         </div>
-                        <div className="w-2 h-2 -mt-1 rotate-45 bg-slate-900/95 dark:bg-slate-800 border-r border-b border-white/10"></div>
-                      </div>
+                      )}
                     </div>
                   ) : (
-                    <div className="relative group inline-flex items-center">
+                    <div className="relative inline-flex items-center">
                       <button
                         type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveBadgePopover((prev) =>
+                            prev === "email_info" ? null : "email_info"
+                          );
+                        }}
                         aria-label="Verified Institutional Email"
-                        className="p-0.5 rounded-full hover:bg-emerald-500/10 focus:outline-none cursor-help transition-none"
+                        className="p-1 rounded-full hover:bg-[#C18A49]/10 focus:outline-none cursor-pointer transition-none"
                       >
-                        <Info className="w-3.5 h-3.5 text-emerald-500 hover:text-emerald-600" />
+                        <InfoIcon className="w-3.5 h-3.5 text-[#C18A49]" />
                       </button>
-                      <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:flex flex-col items-center z-50 pointer-events-none w-60">
-                        <div className="bg-slate-900/95 dark:bg-slate-800 text-white text-[11px] leading-relaxed rounded-xl py-2 px-3 shadow-xl border border-white/10 text-center font-normal">
-                          <p className="font-semibold text-emerald-400 mb-0.5">
+
+                      {activeBadgePopover === "email_info" && (
+                        <div
+                          ref={badgePopoverRef}
+                          className={`absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 bottom-full mb-2 z-50 w-64 max-w-[calc(100vw-3rem)] rounded-xl border p-3 text-center shadow-2xl backdrop-blur-md animate-fade-in ${
+                            darkMode
+                              ? "bg-[#201F1D] border-[#493A29] text-[#F5F1E8]"
+                              : "bg-[#FFFFFF] border-[#E5D7C2] text-[#26231F]"
+                          }`}
+                        >
+                          <p className="font-semibold text-[#C18A49] dark:text-[#D6B477] text-xs mb-1">
                             Verified Institutional Email
                           </p>
-                          Authenticated directly via GNDEC institutional Google
-                          Workspace.
+                          <p className="text-[11px] leading-relaxed text-[#8C7C67] dark:text-[#A99A85]">
+                            Authenticated directly via GNDEC institutional Google Workspace directory.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setActiveBadgePopover(null)}
+                            className="mt-2 text-[10px] font-bold text-[#C18A49] dark:text-[#E9C99B] hover:underline cursor-pointer"
+                          >
+                            Dismiss
+                          </button>
                         </div>
-                        <div className="w-2 h-2 -mt-1 rotate-45 bg-slate-900/95 dark:bg-slate-800 border-r border-b border-white/10"></div>
-                      </div>
+                      )}
                     </div>
                   )}
                 </div>
 
                 {/* Phone row */}
-                <div className="flex items-center gap-1.5 font-medium">
+                <div className="flex items-center gap-2 font-medium">
                   {phoneValue && phoneValue.trim().length === 10 ? (
-                    <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                      <PhoneCallIcon className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <div className="flex items-center gap-1.5 text-[#292522] dark:text-[#E9C99B]">
+                      <PhoneCallIcon className="w-3.5 h-3.5 text-[#C18A49] shrink-0" />
                       <span>+91 {phoneValue}</span>
                     </div>
                   ) : (
@@ -703,50 +716,130 @@ export default function AthleteProfile() {
                 </div>
               </div>
 
-              {/* Group D: Academic Identifiers (URN / CRN Badges) */}
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
-                <span
-                  className={`px-2.5 py-0.5 rounded text-[11px] font-semibold border tracking-tight ${
-                    urnValue
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/5"
-                  }`}
-                >
-                  URN: {urnValue ? urnValue : "Pending"}
-                </span>
-                <span
-                  className={`px-2.5 py-0.5 rounded text-[11px] font-semibold border tracking-tight ${
-                    crnValue
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/5"
-                  }`}
-                >
-                  CRN: {crnValue ? crnValue : "Pending"}
-                </span>
+              {/* Group D: Academic Identifiers (Interactive URN / CRN Badges) */}
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1 relative">
+                {/* URN Badge with Interactive Tooltip Popover */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveBadgePopover((prev) =>
+                        prev === "urn" ? null : "urn"
+                      );
+                    }}
+                    aria-label="University Roll Number information"
+                    aria-expanded={activeBadgePopover === "urn"}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border tracking-tight cursor-pointer transition-none flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C18A49] ${
+                      urnValue
+                        ? "bg-[#C18A49]/15 text-[#292522] dark:text-[#E9C99B] border-[#C18A49]/30 hover:bg-[#C18A49]/25"
+                        : "bg-[#ECE4D8]/60 dark:bg-[#292522] text-[#8E8271] border-[#D8CCBD]/40 dark:border-white/5 hover:border-[#C18A49]/30"
+                    }`}
+                  >
+                    <span>URN: {urnValue ? urnValue : "Pending"}</span>
+                  </button>
+
+                  {activeBadgePopover === "urn" && (
+                    <div
+                      ref={badgePopoverRef}
+                      className={`absolute left-0 sm:left-0 bottom-full mb-2 z-50 w-64 max-w-[calc(100vw-3rem)] rounded-xl border p-3 text-left shadow-2xl backdrop-blur-md animate-fade-in ${
+                        darkMode
+                          ? "bg-[#201F1D] border-[#493A29] text-[#F5F1E8]"
+                          : "bg-[#FFFFFF] border-[#E5D7C2] text-[#26231F]"
+                      }`}
+                    >
+                      <p className="font-bold text-xs text-[#C18A49] dark:text-[#D6B477] mb-0.5">
+                        University Roll Number (URN)
+                      </p>
+                      <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] leading-relaxed">
+                        Issued by I.K. Gujral Punjab Technical University (IKGPTU). Required for inter-college university athletic eligibility stamping.
+                      </p>
+                      <p className="text-[11px] font-semibold mt-1 text-[#26231F] dark:text-[#F5F1E8]">
+                        Current: {urnValue || "Pending university allotment"}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setActiveBadgePopover(null)}
+                        className="mt-2 text-[10px] font-bold text-[#C18A49] dark:text-[#D6B477] hover:underline cursor-pointer"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* CRN Badge with Interactive Tooltip Popover */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveBadgePopover((prev) =>
+                        prev === "crn" ? null : "crn"
+                      );
+                    }}
+                    aria-label="College Roll Number information"
+                    aria-expanded={activeBadgePopover === "crn"}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border tracking-tight cursor-pointer transition-none flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C18A49] ${
+                      crnValue
+                        ? "bg-[#C18A49]/15 text-[#292522] dark:text-[#E9C99B] border-[#C18A49]/30 hover:bg-[#C18A49]/25"
+                        : "bg-[#ECE4D8]/60 dark:bg-[#292522] text-[#8E8271] border-[#D8CCBD]/40 dark:border-white/5 hover:border-[#C18A49]/30"
+                    }`}
+                  >
+                    <span>CRN: {crnValue ? crnValue : "Pending"}</span>
+                  </button>
+
+                  {activeBadgePopover === "crn" && (
+                    <div
+                      ref={badgePopoverRef}
+                      className={`absolute right-0 sm:left-0 sm:right-auto bottom-full mb-2 z-50 w-64 max-w-[calc(100vw-3rem)] rounded-xl border p-3 text-left shadow-2xl backdrop-blur-md animate-fade-in ${
+                        darkMode
+                          ? "bg-[#201F1D] border-[#493A29] text-[#F5F1E8]"
+                          : "bg-[#FFFFFF] border-[#E5D7C2] text-[#26231F]"
+                      }`}
+                    >
+                      <p className="font-bold text-xs text-[#C18A49] dark:text-[#D6B477] mb-0.5">
+                        College Roll Number (CRN)
+                      </p>
+                      <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] leading-relaxed">
+                        Internal departmental roll number assigned by Guru Nanak Dev Engineering College (GNDEC) for campus athletic records.
+                      </p>
+                      <p className="text-[11px] font-semibold mt-1 text-[#26231F] dark:text-[#F5F1E8]">
+                        Current: {crnValue || "Pending college allotment"}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setActiveBadgePopover(null)}
+                        className="mt-2 text-[10px] font-bold text-[#C18A49] dark:text-[#D6B477] hover:underline cursor-pointer"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Right: Mandatory Details Dynamic Progress Card */}
+          {/* Right: Mandatory Details Dynamic Progress Card (Editorial Styling) */}
           <div className="w-full lg:w-auto flex justify-center lg:justify-end shrink-0 self-center">
             <div
-              className={`p-4 sm:p-5 rounded-2xl border transition-none w-full sm:w-88 flex flex-col gap-3 ${
+              className={`p-5 rounded-2xl border transition-none w-full max-w-sm sm:w-88 flex flex-col gap-3.5 ${
                 completionPercent === 100
                   ? darkMode
-                    ? "bg-linear-to-br from-emerald-950/30 via-[#0f1d38] to-[#0b1528] border-emerald-500/30 shadow-lg shadow-emerald-950/20"
-                    : "bg-linear-to-br from-emerald-50/60 via-white to-slate-50 border-emerald-200 shadow-sm shadow-emerald-500/5"
+                    ? "bg-[#292522]/90 border-[#C18A49]/40 shadow-xl shadow-black/40"
+                    : "bg-white border-[#C18A49]/30 shadow-md shadow-[#C18A49]/5"
                   : darkMode
-                    ? "bg-[#0f1d38]/90 border-white/10 shadow-lg shadow-black/20"
-                    : "bg-white border-slate-200/90 shadow-sm shadow-slate-200/60"
+                    ? "bg-[#202020] border-white/10 shadow-lg shadow-black/30"
+                    : "bg-white/95 border-[#D8CCBD] shadow-sm"
               }`}
             >
               <div className="flex items-center gap-4">
                 {/* Dynamic Circular Progress Meter */}
                 <div className="relative w-13 h-13 flex items-center justify-center shrink-0">
-                  {/* Subtle pulse celebration ring when 100% complete */}
                   {completionPercent === 100 && (
                     <div
-                      className="absolute inset-0 rounded-full bg-emerald-400/20 animate-ping pointer-events-none"
+                      className="absolute inset-0 rounded-full bg-[#C18A49]/20 animate-ping pointer-events-none"
                       style={{ animationDuration: "2s" }}
                     />
                   )}
@@ -757,11 +850,7 @@ export default function AthleteProfile() {
                     {/* Background Track */}
                     <path
                       className={
-                        darkMode
-                          ? "text-slate-800"
-                          : completionPercent === 100
-                            ? "text-emerald-100"
-                            : "text-slate-100"
+                        darkMode ? "text-[#171717]" : "text-[#ECE4D8]"
                       }
                       strokeWidth="3.2"
                       stroke="currentColor"
@@ -772,8 +861,8 @@ export default function AthleteProfile() {
                     <path
                       className={
                         completionPercent === 100
-                          ? "text-emerald-500 drop-shadow-[0_0_6px_rgba(16,185,129,0.4)]"
-                          : "text-sky-500 drop-shadow-[0_0_4px_rgba(14,165,233,0.3)]"
+                          ? "text-[#C18A49] drop-shadow-[0_0_6px_rgba(193,138,73,0.4)]"
+                          : "text-[#C18A49] drop-shadow-[0_0_4px_rgba(193,138,73,0.25)]"
                       }
                       strokeDasharray={`${completionPercent}, 100`}
                       strokeWidth="3.2"
@@ -786,8 +875,8 @@ export default function AthleteProfile() {
                   <span
                     className={`absolute font-black text-xs tracking-tight z-10 ${
                       completionPercent === 100
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-slate-900 dark:text-white"
+                        ? "text-[#C18A49] dark:text-[#E9C99B]"
+                        : "text-[#171717] dark:text-[#F9F6F0]"
                     }`}
                   >
                     {completionPercent}%
@@ -797,38 +886,37 @@ export default function AthleteProfile() {
                 {/* Status & Copy */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1.5 mb-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#8E8271] truncate">
                       Mandatory Details
                     </span>
                     <span
-                      className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap leading-none ${
+                      className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap leading-none ${
                         completionPercent === 100
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                          : "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]"
+                          : "bg-[#825329]/15 text-[#825329] dark:text-[#D6B477] border border-[#825329]/30"
                       }`}
                     >
                       {completionPercent === 100 ? "Complete" : "In Progress"}
                     </span>
                   </div>
-                  <h4 className="text-xs sm:text-sm font-extrabold tracking-tight truncate leading-snug">
+                  <h4 className="text-xs sm:text-sm font-extrabold tracking-tight truncate leading-snug font-['Outfit']">
                     {completionPercent === 100
                       ? "Ready for Submission"
                       : "Mandatory Setup Pending"}
                   </h4>
-                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
-                    {filledCount} of {totalRequiredFields} Required Fields
-                    Filled
+                  <p className="text-[11px] sm:text-xs text-[#8E8271] font-medium truncate mt-0.5">
+                    {filledCount} of {totalRequiredFields} Required Fields Filled
                   </p>
                 </div>
               </div>
 
               {/* Segmented Micro-Track Progress Bar */}
-              <div className="w-full bg-slate-100 dark:bg-slate-800/80 h-1.5 rounded-full overflow-hidden">
+              <div className="w-full bg-[#ECE4D8] dark:bg-[#171614] h-1.5 rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all duration-300 rounded-full ${
                     completionPercent === 100
-                      ? "bg-linear-to-r from-emerald-500 to-teal-400"
-                      : "bg-linear-to-r from-sky-500 to-blue-600"
+                      ? "bg-linear-to-r from-[#825329] via-[#C99A50] to-[#D6B477]"
+                      : "bg-linear-to-r from-[#825329] to-[#C99A50]"
                   }`}
                   style={{ width: `${completionPercent}%` }}
                 />
@@ -837,35 +925,34 @@ export default function AthleteProfile() {
           </div>
         </div>
       </div>
-
       {/* ================= FORM (REACT HOOK FORM) ================= */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* ================= SECTION 1: PERSONAL INFORMATION ================= */}
         <div
-          className={`rounded-2xl p-5 sm:p-6 transition-none ${
+          className={`rounded-2xl p-5 sm:p-6 transition-none border ${
             isEditing
               ? darkMode
-                ? "bg-[#0b1528] border border-white/10 text-white"
-                : "bg-white border border-slate-200 text-slate-900"
+                ? "bg-[#202020] border-[#C18A49]/20 text-[#F9F6F0]"
+                : "bg-white border-[#ECE4D8] text-[#171717]"
               : darkMode
-                ? "bg-[#0b1528]/60 text-white"
-                : "bg-slate-50/60 text-slate-900"
+                ? "bg-[#202020]/90 border-white/5 text-[#F9F6F0]"
+                : "bg-white/80 border-[#ECE4D8] text-[#171717]"
           }`}
         >
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-white/5 mb-5">
+          <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/5 mb-5">
             <div className="flex items-center gap-3">
               <div
                 className={`p-2 rounded-xl ${
                   darkMode
-                    ? "bg-sky-500/10 text-sky-400"
-                    : "bg-slate-900 text-white shadow-xs"
+                    ? "bg-[#C18A49]/15 text-[#E9C99B]"
+                    : "bg-[#292522] text-[#E9C99B] shadow-xs"
                 }`}
               >
-                <User className="w-5 h-5" />
+                <UserIcon className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold">1. Personal Information</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <h3 className="text-base font-bold font-['Outfit']">1. Personal Information</h3>
+                <p className="text-xs text-[#8E8271]">
                   Basic identity verified with your GNDEC admission registry
                 </p>
               </div>
@@ -1040,18 +1127,18 @@ export default function AthleteProfile() {
                     user?.is_provisional ? (
                       isProvisionalExpired ? (
                         <span className="flex items-center gap-1 text-[11px] font-bold text-rose-500">
-                          <AlertCircle className="w-3.5 h-3.5" />
+                          <AlertCircleIcon className="w-3.5 h-3.5" />
                           Update Required
                         </span>
                       ) : (
                         <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-500">
-                          <Info className="w-3.5 h-3.5" />
+                          <InfoIcon className="w-3.5 h-3.5" />
                           Temporary Active
                         </span>
                       )
                     ) : (
                       <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-500">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <CheckCircleIcon className="w-3.5 h-3.5" />
                         Verified College Email
                       </span>
                     )
@@ -1070,23 +1157,23 @@ export default function AthleteProfile() {
                         isSendingOtp ? "opacity-70 cursor-not-allowed" : ""
                       } ${
                         darkMode
-                          ? "bg-sky-500/15 border border-sky-500/30 text-sky-400 hover:bg-sky-500/25"
-                          : "bg-sky-50 border border-sky-200 text-sky-700 hover:bg-sky-100"
+                          ? "bg-[#C18A49]/15 border border-[#C18A49]/30 text-[#E9C99B] hover:bg-[#C18A49]/25"
+                          : "bg-[#ECE4D8] border border-[#D8CCBD] text-[#292522] hover:bg-[#D8CCBD]"
                       }`}
                     >
                       {isSendingOtp ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                          <SpinnerIcon className="w-4 h-4 shrink-0" />
                           <span>Dispatching Verification OTP...</span>
                         </>
                       ) : (
                         <>
-                          <Mail className="w-4 h-4 shrink-0" />
+                          <ProfileMailIcon className="w-4 h-4 shrink-0" />
                           <span>Send Verification OTP</span>
                         </>
                       )}
                     </button>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+                    <p className="text-[11px] text-[#8E8271] leading-tight">
                       Your temporary college email has expired. Enter your official @gndec.ac.in email and verify via OTP.
                     </p>
                   </div>
@@ -1095,7 +1182,7 @@ export default function AthleteProfile() {
                 {/* Success feedback toast when email is updated */}
                 {emailSuccessToast && (
                   <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <CheckCircleIcon className="w-4 h-4 shrink-0" />
                     <span>{emailSuccessToast}</span>
                   </div>
                 )}
@@ -1111,30 +1198,30 @@ export default function AthleteProfile() {
 
         {/* ================= SECTION 2: ACADEMIC INFORMATION ================= */}
         <div
-          className={`rounded-2xl p-5 sm:p-6 transition-none ${
+          className={`rounded-2xl p-5 sm:p-6 transition-none border ${
             isEditing
               ? darkMode
-                ? "bg-[#0b1528] border border-white/10 text-white"
-                : "bg-white border border-slate-200 text-slate-900"
+                ? "bg-[#202020] border-[#C18A49]/20 text-[#F9F6F0]"
+                : "bg-white border-[#ECE4D8] text-[#171717]"
               : darkMode
-                ? "bg-[#0b1528]/60 text-white"
-                : "bg-slate-50/60 text-slate-900"
+                ? "bg-[#202020]/90 border-white/5 text-[#F9F6F0]"
+                : "bg-white/80 border-[#ECE4D8] text-[#171717]"
           }`}
         >
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-white/5 mb-5">
+          <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/5 mb-5">
             <div className="flex items-center gap-3">
               <div
                 className={`p-2 rounded-xl ${
                   darkMode
-                    ? "bg-sky-500/10 text-sky-400"
-                    : "bg-slate-900 text-white shadow-xs"
+                    ? "bg-[#C18A49]/15 text-[#E9C99B]"
+                    : "bg-[#292522] text-[#E9C99B] shadow-xs"
                 }`}
               >
-                <GraduationCap className="w-5 h-5" />
+                <GraduationCapIcon className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold">2. Academic Information</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <h3 className="text-base font-bold font-['Outfit']">2. Academic Information</h3>
+                <p className="text-xs text-[#8E8271]">
                   Course records for PTU Inter-College sports quota clearance
                 </p>
               </div>
@@ -1245,7 +1332,7 @@ export default function AthleteProfile() {
                   },
                 }}
                 headerRight={
-                  <span className="text-[10px] text-slate-400 font-medium">
+                  <span className="text-[10px] text-[#8E8271] font-medium">
                     {isPermanentStudent
                       ? "Required (IKGPTU)"
                       : "IKGPTU Registered"}
@@ -1282,7 +1369,7 @@ export default function AthleteProfile() {
                   },
                 }}
                 headerRight={
-                  <span className="text-[10px] text-slate-400 font-medium">
+                  <span className="text-[10px] text-[#8E8271] font-medium">
                     {isPermanentStudent ? "Required (GNDEC)" : "GNDEC Campus"}
                   </span>
                 }
@@ -1301,31 +1388,30 @@ export default function AthleteProfile() {
         {/* ================= SUBMIT / ACTION FOOTER (Only shown in Edit Mode) ================= */}
         {isEditing && (
           <div
-            className={`sticky bottom-0 z-20 sm:static rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 border-t sm:border flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-5 shadow-lg sm:shadow-none ${
+            className={`sticky bottom-0 z-30 sm:static rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 border-t sm:border flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-5 shadow-2xl sm:shadow-none pb-[max(1rem,env(safe-area-inset-bottom))] ${
               darkMode
-                ? "bg-[#0b1528]/95 sm:bg-[#0b1528] backdrop-blur-md border-white/10 text-white"
-                : "bg-white/95 sm:bg-white backdrop-blur-md border-slate-200 text-slate-900"
+                ? "bg-[#202020]/95 sm:bg-[#202020] backdrop-blur-md border-[#C18A49]/20 text-[#F9F6F0]"
+                : "bg-white/95 sm:bg-white backdrop-blur-md border-[#ECE4D8] text-[#171717]"
             }`}
           >
-            {/* AIU Clearance Notice */}
-            <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400 w-full sm:w-auto text-center sm:text-left justify-center sm:justify-start">
-              <AlertCircle className="w-4 h-4 text-sky-500 shrink-0 hidden sm:inline" />
-              <span className="leading-relaxed">
-                All fields are required for collegiate tournament clearance and
-                AIU athlete roster stamping.
+            {/* AIU Clearance Notice: Compact helper text */}
+            <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#8E8271] w-full sm:w-auto text-center sm:text-left justify-center sm:justify-start">
+              <AlertCircleIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C18A49] shrink-0" />
+              <span className="leading-tight sm:leading-relaxed">
+                All fields required for collegiate clearance & AIU roster stamping.
               </span>
             </div>
 
-            {/* Action Buttons: Stacked on Mobile (Primary on top), Inline on Desktop */}
+            {/* Action Buttons: Prominent stacked on mobile, inline on desktop */}
             <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
               {user?.is_athlete_profile_details_exists ? (
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className={`w-full sm:w-auto h-11 px-5 rounded-xl text-xs font-bold border transition-none cursor-pointer flex items-center justify-center ${
+                  className={`w-full sm:w-auto h-11 px-5 rounded-xl text-xs sm:text-sm font-bold border transition-none cursor-pointer flex items-center justify-center shrink-0 ${
                     darkMode
-                      ? "bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700/80 active:scale-98"
-                      : "bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200 active:scale-98"
+                      ? "bg-[#292522] border-white/10 text-[#ECE4D8] hover:bg-[#332B25] active:scale-98"
+                      : "bg-[#ECE4D8] border-[#D8CCBD] text-[#292522] hover:bg-[#D8CCBD] active:scale-98"
                   }`}
                 >
                   Cancel
@@ -1334,9 +1420,9 @@ export default function AthleteProfile() {
                 <button
                   type="button"
                   onClick={() => window.history.back()}
-                  className={`w-full sm:w-auto h-11 px-5 rounded-xl text-xs font-bold border transition-none cursor-pointer flex items-center justify-center ${
+                  className={`w-full sm:w-auto h-11 px-5 rounded-xl text-xs sm:text-sm font-bold border transition-none cursor-pointer flex items-center justify-center shrink-0 ${
                     darkMode
-                      ? "bg-rose-500/10 border-rose-500/20 text-rose-400 hover:bg-rose-500/20 active:scale-98"
+                      ? "bg-rose-500/10 border-rose-500/20 text-rose-300 hover:bg-rose-500/20 active:scale-98"
                       : "bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100 active:scale-98"
                   }`}
                 >
@@ -1347,19 +1433,19 @@ export default function AthleteProfile() {
                 type="submit"
                 disabled={isSubmitting}
                 aria-busy={isSubmitting}
-                className={`w-full sm:w-auto sm:min-w-52.5 h-11 px-6 rounded-xl text-xs font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-sm transition-none cursor-pointer select-none active:scale-98 ${
+                className={`w-full sm:w-auto sm:min-w-52.5 h-11.5 px-6 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-sm transition-none cursor-pointer select-none active:scale-98 ${
                   isSubmitting ? "opacity-70 cursor-not-allowed" : ""
                 } ${
                   darkMode
-                    ? "bg-linear-to-r from-sky-500 to-blue-600 text-white hover:from-sky-400 hover:to-blue-500 shadow-sky-500/20"
-                    : "bg-linear-to-b from-slate-900 via-slate-800 to-slate-900 text-white hover:from-slate-800 hover:to-black shadow-slate-900/20"
+                    ? "bg-linear-to-r from-[#C18A49] to-[#E9C99B] text-[#171717] hover:brightness-105 shadow-[#C18A49]/20"
+                    : "bg-linear-to-b from-[#292522] via-[#202020] to-[#171717] text-[#E9C99B] hover:brightness-110 shadow-slate-900/20"
                 }`}
               >
                 <div className="w-4 h-4 shrink-0 flex items-center justify-center">
                   {isSubmitting ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <SpinnerIcon className="w-4 h-4" />
                   ) : (
-                    <Check className="w-4 h-4" />
+                    <CheckIcon className="w-4 h-4" />
                   )}
                 </div>
                 <span className="truncate">

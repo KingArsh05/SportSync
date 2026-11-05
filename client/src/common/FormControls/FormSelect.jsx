@@ -6,7 +6,11 @@
 import { useState, useRef, useEffect } from "react";
 import { useFormContext, Controller } from "react-hook-form";
 import { useTheme } from "../../context/ThemeContext";
-import { ChevronDownIcon, CheckIcon } from "../../icons/common/FormControlIcons";
+import {
+  ChevronDownIcon,
+  CheckIcon,
+} from "../../icons/common/FormControlIcons";
+import { formControlTokens } from "./formControlTokens";
 
 export default function FormSelect({
   name,
@@ -32,7 +36,6 @@ export default function FormSelect({
   const control = explicitControl || formContext?.control;
   const setValue = explicitSetValue || formContext?.setValue;
   const watch = explicitWatch || formContext?.watch;
-  const register = explicitRegister || formContext?.register;
   const errors = explicitErrors || formContext?.formState?.errors;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -55,7 +58,10 @@ export default function FormSelect({
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
         setIsOpen(false);
       }
     };
@@ -63,17 +69,16 @@ export default function FormSelect({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const openUp = dropdownPlacement === "top" || id === "year";
+  const openUp = dropdownPlacement === "top";
 
-  const buttonBase = `w-full h-11 px-3.5 rounded-xl border text-sm flex items-center justify-between gap-2 text-left outline-none transition-none font-medium ${
-    disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
-  } ${
-    error
-      ? "border-rose-500 bg-rose-500/5 text-rose-500 focus:border-rose-500"
-      : darkMode
-      ? "bg-[#0f1d38] border-white/10 text-white focus:border-sky-500"
-      : "bg-slate-50 border-slate-200 text-slate-900 focus:border-sky-500"
-  }`;
+  const buttonBase = formControlTokens.getInputClass({
+    error: Boolean(error),
+    darkMode,
+    disabled,
+    extra: `flex items-center justify-between gap-2 text-left ${
+      disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
+    }`,
+  });
 
   // If control is available, use Controller
   if (control) {
@@ -84,8 +89,9 @@ export default function FormSelect({
       >
         <div className="flex items-center justify-between mb-1.5 h-4.5">
           {label && (
-            <label htmlFor={id} className="text-xs font-semibold">
-              {label}
+            <label htmlFor={id} className={formControlTokens.label}>
+              {Icon && <Icon className={formControlTokens.labelIcon} />}
+              <span>{label}</span>
             </label>
           )}
         </div>
@@ -96,7 +102,7 @@ export default function FormSelect({
           rules={rules}
           render={({ field }) => {
             const selectedOption = normalizedOptions.find(
-              (opt) => opt.value === field.value
+              (opt) => opt.value === field.value,
             );
 
             return (
@@ -110,31 +116,24 @@ export default function FormSelect({
                 >
                   <span
                     className={`truncate min-w-0 ${
-                      selectedOption
-                        ? ""
-                        : darkMode
-                        ? "text-slate-500"
-                        : "text-slate-400"
+                      selectedOption ? "" : "text-[#8E8271]"
                     }`}
                   >
                     {selectedOption ? selectedOption.label : placeholder}
                   </span>
                   <ChevronDownIcon
-                    className={`w-4 h-4 text-slate-400 shrink-0 transition-none ${
-                      isOpen ? "rotate-180 text-sky-500" : ""
+                    className={`w-4 h-4 text-[#8E8271] shrink-0 transition-none ${
+                      isOpen ? "rotate-180 text-[#C18A49]" : ""
                     }`}
                   />
                 </button>
 
                 {isOpen && (
                   <div
-                    className={`absolute left-0 right-0 z-50 rounded-xl border shadow-xl p-1.5 max-h-56 overflow-y-auto ${
-                      openUp ? "bottom-full mb-1" : "top-full mt-1"
-                    } ${
-                      darkMode
-                        ? "bg-[#0b1528] border-white/10 text-white shadow-black/60"
-                        : "bg-white border-slate-200 text-slate-900 shadow-slate-300/40"
-                    }`}
+                    className={formControlTokens.getDropdownMenuClass({
+                      darkMode,
+                      extra: openUp ? "bottom-full mb-1" : "top-full mt-1",
+                    })}
                   >
                     {normalizedOptions.map((opt) => {
                       const isSelected = opt.value === field.value;
@@ -146,18 +145,14 @@ export default function FormSelect({
                             field.onChange(opt.value);
                             setIsOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-none ${
-                            isSelected
-                              ? darkMode
-                                ? "bg-sky-500/15 text-sky-400 font-semibold"
-                                : "bg-sky-50 text-sky-600 font-semibold"
-                              : darkMode
-                              ? "hover:bg-white/5 text-slate-200"
-                              : "hover:bg-slate-100 text-slate-700"
-                          }`}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-none ${formControlTokens.getDropdownItemClass(
+                            { isSelected, darkMode },
+                          )}`}
                         >
                           <span className="truncate">{opt.label}</span>
-                          {isSelected && <CheckIcon className="w-3.5 h-3.5 text-sky-500" />}
+                          {isSelected && (
+                            <CheckIcon className="w-3.5 h-3.5 text-[#C18A49] dark:text-[#E9C99B]" />
+                          )}
                         </button>
                       );
                     })}
@@ -168,11 +163,19 @@ export default function FormSelect({
           }}
         />
 
-        <div className="min-h-[18px] mt-1 flex items-center">
+        <div className="min-h-4.5 mt-1 flex items-center">
           {error && (
-            <p className="text-[11px] text-rose-500 font-medium tracking-tight flex items-center gap-1 leading-none">
-              <svg className="w-3 h-3 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+            <p className={formControlTokens.errorText}>
+              <svg
+                className="w-3 h-3 shrink-0"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                  clipRule="evenodd"
+                />
               </svg>
               <span>{error.message}</span>
             </p>
@@ -184,7 +187,9 @@ export default function FormSelect({
 
   // Fallback: Using setValue/watch
   const currentValue = watch ? watch(fieldName) : undefined;
-  const selectedOption = normalizedOptions.find((opt) => opt.value === currentValue);
+  const selectedOption = normalizedOptions.find(
+    (opt) => opt.value === currentValue,
+  );
 
   return (
     <div
@@ -193,8 +198,9 @@ export default function FormSelect({
     >
       <div className="flex items-center justify-between mb-1.5 h-4.5">
         {label && (
-          <label htmlFor={id} className="text-xs font-semibold">
-            {label}
+          <label htmlFor={id} className={formControlTokens.label}>
+            {Icon && <Icon className={formControlTokens.labelIcon} />}
+            <span>{label}</span>
           </label>
         )}
       </div>
@@ -209,31 +215,24 @@ export default function FormSelect({
         >
           <span
             className={`truncate min-w-0 ${
-              selectedOption
-                ? ""
-                : darkMode
-                ? "text-slate-500"
-                : "text-slate-400"
+              selectedOption ? "" : "text-[#8E8271]"
             }`}
           >
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           <ChevronDownIcon
-            className={`w-4 h-4 text-slate-400 shrink-0 transition-none ${
-              isOpen ? "rotate-180 text-sky-500" : ""
+            className={`w-4 h-4 text-[#8E8271] shrink-0 transition-none ${
+              isOpen ? "rotate-180 text-[#C18A49]" : ""
             }`}
           />
         </button>
 
         {isOpen && (
           <div
-            className={`absolute left-0 right-0 z-50 rounded-xl border shadow-xl p-1.5 max-h-56 overflow-y-auto ${
-              openUp ? "bottom-full mb-1" : "top-full mt-1"
-            } ${
-              darkMode
-                ? "bg-[#0b1528] border-white/10 text-white shadow-black/60"
-                : "bg-white border-slate-200 text-slate-900 shadow-slate-300/40"
-            }`}
+            className={formControlTokens.getDropdownMenuClass({
+              darkMode,
+              extra: openUp ? "bottom-full mb-1" : "top-full mt-1",
+            })}
           >
             {normalizedOptions.map((opt) => {
               const isSelected = opt.value === currentValue;
@@ -243,22 +242,21 @@ export default function FormSelect({
                   type="button"
                   onClick={() => {
                     if (setValue) {
-                      setValue(fieldName, opt.value, { shouldValidate: true, shouldDirty: true });
+                      setValue(fieldName, opt.value, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
                     }
                     setIsOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-none ${
-                    isSelected
-                      ? darkMode
-                        ? "bg-sky-500/15 text-sky-400 font-semibold"
-                        : "bg-sky-50 text-sky-600 font-semibold"
-                      : darkMode
-                      ? "hover:bg-white/5 text-slate-200"
-                      : "hover:bg-slate-100 text-slate-700"
-                  }`}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-none ${formControlTokens.getDropdownItemClass(
+                    { isSelected, darkMode },
+                  )}`}
                 >
                   <span className="truncate">{opt.label}</span>
-                  {isSelected && <CheckIcon className="w-3.5 h-3.5 text-sky-500" />}
+                  {isSelected && (
+                    <CheckIcon className="w-3.5 h-3.5 text-[#C18A49] dark:text-[#E9C99B]" />
+                  )}
                 </button>
               );
             })}
@@ -266,16 +264,38 @@ export default function FormSelect({
         )}
       </div>
 
-      <div className="min-h-[18px] mt-1 flex items-center">
+      <div className="min-h-4.5 mt-1 flex items-center">
         {error && (
-          <p className="text-[11px] text-rose-500 font-medium tracking-tight flex items-center gap-1 leading-none">
-            <svg className="w-3 h-3 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+          <p className={formControlTokens.errorText}>
+            <svg
+              className="w-3 h-3 shrink-0"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clipRule="evenodd"
+              />
             </svg>
             <span>{error.message}</span>
           </p>
         )}
       </div>
+      <p className="text-[11px] text-rose-500 font-medium tracking-tight flex items-center gap-1 leading-none">
+        <svg
+          className="w-3 h-3 shrink-0"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fillRule="evenodd"
+            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+            clipRule="evenodd"
+          />
+        </svg>
+        <span>{error.message}</span>
+      </p>
     </div>
   );
 }

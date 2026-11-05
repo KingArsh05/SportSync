@@ -7,14 +7,65 @@
     --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'Space Grotesk', monospace;
 
-    /* Arenova Brand Palette: Derived from logo.png */
+    /* Arenova Warm Editorial Brand Palette: Graphite, Espresso, Bronze, Champagne */
+    --color-arenova-graphite: #171614;
+    --color-arenova-charcoal: #201F1D;
+    --color-arenova-espresso: #292622;
+    --color-arenova-surface-dark: #1E1B18;
+    --color-arenova-bronze: #825329;
+    --color-arenova-bronze-dark: #50351F;
+    --color-arenova-gold: #C99A50;
+    --color-arenova-champagne: #D6B477;
+    --color-arenova-gold-highlight: #F3DCA5;
+    --color-arenova-ivory: #F7F4EE;
+    --color-arenova-sand: #ECE4D8;
+    --color-arenova-taupe: #8C7C67;
+    --color-arenova-glow: rgba(201, 154, 80, 0.25);
+
+    /* Semantic Theme Tokens */
+    --color-brand-primary: #C99A50;
+    --color-brand-secondary: #D6B477;
+    --color-brand-bronze: #825329;
+    --color-brand-highlight: #F3DCA5;
+    --color-surface-primary: #FFFFFF;
+    --color-surface-secondary: #F7F4EE;
+    --color-surface-elevated: #F2EBDD;
+    --color-border-default: #E5D7C2;
+    --color-text-primary: #26231F;
+    --color-text-secondary: #8C7C67;
+    --color-status-success: #C99A50;
+    --color-status-warning: #D6B477;
+    --color-status-danger: #E11D48;
+    --color-focus-ring: rgba(201, 154, 80, 0.35);
+
+    /* Legacy Brand Token Compatibility */
     --color-brand-cyan: #00D4FF;
-    --color-brand-blue: #0066FF;
-    --color-brand-darkblue: #0B1933;
-    --color-brand-midnight: #040914;
-    --color-brand-glow: rgba(0, 212, 255, 0.4);
+    --color-brand-blue: #C18A49;
+    --color-brand-darkblue: #292522;
+    --color-brand-midnight: #171717;
+    --color-brand-glow: rgba(193, 138, 73, 0.35);
+
+    /* Skeleton System Theme Tokens (Consolidated & Adaptive) */
+    --skeleton-base: #ECE4D8;
+    --skeleton-highlight: #FFFFFF;
+    --skeleton-border: #D8CCBD;
+    --skeleton-surface: #F9F6F0;
 
     color-scheme: light dark;
+  }
+
+  .dark {
+    --color-surface-primary: #201F1D;
+    --color-surface-secondary: #171614;
+    --color-surface-elevated: #292622;
+    --color-border-default: #493A29;
+    --color-text-primary: #F5F1E8;
+    --color-text-secondary: #A99A85;
+
+    --skeleton-base: #201F1D;
+    --skeleton-highlight: rgba(214, 180, 119, 0.12);
+    --skeleton-border: rgba(201, 154, 80, 0.2);
+    --skeleton-surface: #171614;
   }
 
   html {
@@ -69,6 +120,11 @@
   100% {
     background-position: 200% 0;
   }
+}
+
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmerEffect 1.6s ease-in-out infinite;
 }
 
 .animate-pulse-glow {

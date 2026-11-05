@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTheme } from "../../context/ThemeContext";
+import { formControlTokens } from "./formControlTokens";
 import {
   CalendarIcon,
   ChevronLeftIcon,
@@ -272,13 +273,12 @@ export function FormDatePicker({
     }
   };
 
-  const inputBase = `w-full h-11 rounded-xl px-3.5 text-sm outline-none border cursor-text pr-11 transition-none font-medium ${
-    error
-      ? "border-rose-500 bg-rose-500/5 text-rose-500 focus:border-rose-500"
-      : darkMode
-      ? "bg-[#0f1d38] border-white/10 text-white placeholder:text-slate-500 focus:border-sky-500"
-      : "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500"
-  } ${disabled ? "opacity-60 cursor-not-allowed" : ""}`;
+  const inputBase = formControlTokens.getInputClass({
+    error: Boolean(error),
+    darkMode,
+    disabled,
+    extra: "cursor-text pr-11",
+  });
 
   return (
     <div className={`w-full flex flex-col relative ${className}`} ref={popoverRef}>
@@ -314,11 +314,11 @@ export function FormDatePicker({
         {label && (
           <label
             htmlFor={fieldName}
-            className="flex items-center gap-1.5 text-xs font-semibold"
+            className={formControlTokens.label}
           >
             <span>{label}</span>
             {optional && (
-              <span className="text-[10px] font-normal text-slate-400">
+              <span className={formControlTokens.labelOptional}>
                 (optional)
               </span>
             )}
@@ -357,7 +357,7 @@ export function FormDatePicker({
           onClick={() => !disabled && setIsOpen((prev) => !prev)}
           tabIndex={-1}
           aria-label="Open calendar picker"
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-sky-500 dark:hover:text-sky-400 transition-none cursor-pointer"
+          className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#8E8271] hover:text-[#C18A49] dark:hover:text-[#E9C99B] transition-none cursor-pointer"
         >
           <CalendarIcon className="w-4 h-4" />
         </button>
@@ -365,15 +365,15 @@ export function FormDatePicker({
 
       {/* Helper text if no error */}
       {!error && helperText && (
-        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+        <p className={formControlTokens.helperText}>
           {helperText}
         </p>
       )}
 
       {/* Error message slot with stable height */}
-      <div className="min-h-[18px] mt-1 flex items-center">
+      <div className="min-h-4.5 mt-1 flex items-center">
         {error && (
-          <p className="text-[11px] text-rose-500 font-medium tracking-tight flex items-center gap-1 leading-none">
+          <p className={formControlTokens.errorText}>
             <svg className="w-3 h-3 shrink-0" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
@@ -387,8 +387,8 @@ export function FormDatePicker({
         <div
           className={`absolute top-full mt-1.5 right-0 z-50 p-3.5 rounded-2xl border shadow-2xl backdrop-blur-xl w-72 sm:w-80 select-none ${
             darkMode
-              ? "bg-[#0b162c]/95 border-sky-500/20 text-white shadow-black/80"
-              : "bg-white/98 border-slate-200 text-slate-900 shadow-slate-300/50"
+              ? "bg-[#202020]/95 border-[#C18A49]/25 text-[#F9F6F0] shadow-black/80"
+              : "bg-[#F9F6F0]/98 border-[#D8CCBD] text-[#171717] shadow-stone-900/10"
           }`}
         >
           {/* Calendar Header with Month & Year Selectors */}
@@ -398,7 +398,7 @@ export function FormDatePicker({
               onClick={handlePrevMonth}
               aria-label="Previous month"
               className={`p-1.5 rounded-lg cursor-pointer ${
-                darkMode ? "hover:bg-slate-800" : "hover:bg-slate-100"
+                darkMode ? "hover:bg-white/10" : "hover:bg-[#ECE4D8]"
               }`}
             >
               <ChevronLeftIcon className="w-4 h-4" />
@@ -415,14 +415,14 @@ export function FormDatePicker({
                   }
                   className={`h-7.5 px-2.5 rounded-lg border flex items-center gap-1.5 text-xs font-semibold cursor-pointer outline-none shadow-2xs ${
                     darkMode
-                      ? "bg-[#0f1d38] border-white/10 text-white hover:bg-[#16274a] hover:border-sky-500/30"
-                      : "bg-slate-50 border-slate-200 text-slate-900 hover:bg-slate-100 hover:border-slate-300"
+                      ? "bg-[#292522] border-[#C18A49]/30 text-[#E9C99B] hover:bg-[#332B25]"
+                      : "bg-[#ECE4D8] border-[#D8CCBD] text-[#292522] hover:bg-[#E2D7C8]"
                   }`}
                 >
                   <span>{MONTH_NAMES[viewMonth]}</span>
                   <ChevronDownIcon
-                    className={`w-3 h-3 text-slate-400 transition-transform ${
-                      activeDropdown === "month" ? "rotate-180" : ""
+                    className={`w-3 h-3 text-[#8E8271] transition-transform ${
+                      activeDropdown === "month" ? "rotate-180 text-[#C18A49]" : ""
                     }`}
                   />
                 </button>
@@ -431,8 +431,8 @@ export function FormDatePicker({
                   <div
                     className={`absolute top-full left-0 mt-1 z-50 w-32 max-h-48 overflow-y-auto rounded-xl border shadow-xl p-1 backdrop-blur-xl ${
                       darkMode
-                        ? "bg-[#0b162c] border-sky-500/20 text-white shadow-black/80"
-                        : "bg-white border-slate-200 text-slate-900 shadow-slate-300/50"
+                        ? "bg-[#202020] border-[#C18A49]/25 text-[#F9F6F0] shadow-black/80"
+                        : "bg-[#F9F6F0] border-[#D8CCBD] text-[#171717] shadow-stone-900/10"
                     }`}
                   >
                     {MONTH_NAMES.map((name, idx) => (
@@ -445,10 +445,10 @@ export function FormDatePicker({
                         }}
                         className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between cursor-pointer ${
                           viewMonth === idx
-                            ? "bg-cyan-500 text-white font-bold"
+                            ? "bg-[#C18A49] text-white font-bold"
                             : darkMode
-                            ? "hover:bg-slate-800 text-slate-200"
-                            : "hover:bg-slate-100 text-slate-800"
+                            ? "hover:bg-white/10 text-[#ECE4D8]"
+                            : "hover:bg-[#ECE4D8] text-[#292522]"
                         }`}
                       >
                         <span>{name}</span>
@@ -468,14 +468,14 @@ export function FormDatePicker({
                   }
                   className={`h-7.5 px-2.5 rounded-lg border flex items-center gap-1.5 text-xs font-semibold cursor-pointer outline-none shadow-2xs ${
                     darkMode
-                      ? "bg-[#0f1d38] border-white/10 text-white hover:bg-[#16274a] hover:border-sky-500/30"
-                      : "bg-slate-50 border-slate-200 text-slate-900 hover:bg-slate-100 hover:border-slate-300"
+                      ? "bg-[#292522] border-[#C18A49]/30 text-[#E9C99B] hover:bg-[#332B25]"
+                      : "bg-[#ECE4D8] border-[#D8CCBD] text-[#292522] hover:bg-[#E2D7C8]"
                   }`}
                 >
                   <span>{viewYear}</span>
                   <ChevronDownIcon
-                    className={`w-3 h-3 text-slate-400 transition-transform ${
-                      activeDropdown === "year" ? "rotate-180" : ""
+                    className={`w-3 h-3 text-[#8E8271] transition-transform ${
+                      activeDropdown === "year" ? "rotate-180 text-[#C18A49]" : ""
                     }`}
                   />
                 </button>
@@ -484,8 +484,8 @@ export function FormDatePicker({
                   <div
                     className={`absolute top-full left-0 mt-1 z-50 w-24 max-h-48 overflow-y-auto rounded-xl border shadow-xl p-1 backdrop-blur-xl ${
                       darkMode
-                        ? "bg-[#0b162c] border-sky-500/20 text-white shadow-black/80"
-                        : "bg-white border-slate-200 text-slate-900 shadow-slate-300/50"
+                        ? "bg-[#202020] border-[#C18A49]/25 text-[#F9F6F0] shadow-black/80"
+                        : "bg-[#F9F6F0] border-[#D8CCBD] text-[#171717] shadow-stone-900/10"
                     }`}
                   >
                     {yearOptions.map((yr) => (
@@ -498,10 +498,10 @@ export function FormDatePicker({
                         }}
                         className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between cursor-pointer ${
                           viewYear === yr
-                            ? "bg-cyan-500 text-white font-bold"
+                            ? "bg-[#C18A49] text-white font-bold"
                             : darkMode
-                            ? "hover:bg-slate-800 text-slate-200"
-                            : "hover:bg-slate-100 text-slate-800"
+                            ? "hover:bg-white/10 text-[#ECE4D8]"
+                            : "hover:bg-[#ECE4D8] text-[#292522]"
                         }`}
                       >
                         <span>{yr}</span>
@@ -518,7 +518,7 @@ export function FormDatePicker({
               onClick={handleNextMonth}
               aria-label="Next month"
               className={`p-1.5 rounded-lg cursor-pointer ${
-                darkMode ? "hover:bg-slate-800" : "hover:bg-slate-100"
+                darkMode ? "hover:bg-white/10" : "hover:bg-[#ECE4D8]"
               }`}
             >
               <ChevronRightIcon className="w-4 h-4" />
@@ -530,7 +530,7 @@ export function FormDatePicker({
             {DAYS_OF_WEEK.map((day) => (
               <span
                 key={day}
-                className="text-[11px] font-bold text-slate-400 py-1"
+                className="text-[11px] font-bold text-[#8E8271] py-1"
               >
                 {day}
               </span>
@@ -563,14 +563,14 @@ export function FormDatePicker({
                   onClick={() => handleSelectDay(day)}
                   className={`h-8 w-8 mx-auto rounded-lg text-xs font-semibold flex items-center justify-center transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-cyan-500 text-white font-extrabold shadow-sm shadow-cyan-500/50 scale-105"
+                      ? "bg-[#C18A49] text-white font-extrabold shadow-sm shadow-[#C18A49]/50 scale-105"
                       : isToday
                       ? darkMode
-                        ? "border border-cyan-400 text-cyan-400 hover:bg-slate-800"
-                        : "border border-cyan-600 text-cyan-600 hover:bg-slate-100"
+                        ? "border border-[#C18A49] text-[#E9C99B] hover:bg-white/10"
+                        : "border border-[#C18A49] text-[#292522] hover:bg-[#ECE4D8]"
                       : darkMode
-                      ? "hover:bg-slate-800 text-slate-200"
-                      : "hover:bg-slate-100 text-slate-800"
+                      ? "hover:bg-white/10 text-[#ECE4D8]"
+                      : "hover:bg-[#ECE4D8] text-[#292522]"
                   }`}
                 >
                   {day}
@@ -580,7 +580,7 @@ export function FormDatePicker({
           </div>
 
           {/* Popover Footer: Today shortcut & Close */}
-          <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-xs font-semibold">
+          <div className="mt-3 pt-2.5 border-t border-[#D8CCBD]/40 dark:border-white/10 flex items-center justify-between text-xs font-semibold">
             <button
               type="button"
               onClick={() => {
@@ -589,7 +589,7 @@ export function FormDatePicker({
                 setViewMonthState(now.getMonth());
                 handleSelectDay(now.getDate());
               }}
-              className="text-cyan-500 hover:text-cyan-400 cursor-pointer"
+              className="text-[#C18A49] dark:text-[#E9C99B] hover:brightness-110 cursor-pointer"
             >
               Today
             </button>
@@ -599,7 +599,7 @@ export function FormDatePicker({
                 setIsOpen(false);
                 setActiveDropdown(null);
               }}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              className="text-[#8E8271] hover:text-[#171717] dark:hover:text-[#F9F6F0] cursor-pointer"
             >
               Close
             </button>
