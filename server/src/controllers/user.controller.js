@@ -152,8 +152,6 @@ export const getAthleteProfile = asyncHandler(async (req, res) => {
     athlete_photo: athleteProfile?.athlete_photo?.url ?? null,
   };
 
-  console.log(response);
-
   return res
     .status(200)
     .json(new ApiResponse(response, "Athlete profile fetched successfully."));
@@ -193,7 +191,6 @@ export const requestEmailUpdateOtp = asyncHandler(async (req, res) => {
     );
   }
 
-  const otpExpiryMs = 5 * 60 * 1000;
   const now = Date.now();
   const existingOtp = await Otp.findOne({
     email: normalizedEmail,
@@ -202,11 +199,12 @@ export const requestEmailUpdateOtp = asyncHandler(async (req, res) => {
 
   if (existingOtp) {
     const ageMs = now - new Date(existingOtp.createdAt).getTime();
-    if (ageMs < 60 * 1000) {
-      const waitSec = Math.ceil((60 * 1000 - ageMs) / 1000);
+    if (ageMs < 5 * 60 * 1000) {
+      const waitSec = Math.ceil((5 * 60 * 1000 - ageMs) / 1000);
       throw new ApiError(
         429,
-        `Please wait ${waitSec}s before requesting another verification code.`
+        `Please wait ${waitSec}s before requesting another verification code.`,
+        [{ leftSeconds: waitSec }]
       );
     }
     await Otp.deleteMany({ email: normalizedEmail, otp_type: "emailUpdate" });

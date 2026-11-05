@@ -80,7 +80,7 @@ export default function AthleteProfile() {
 
   // Loading, success & error lifecycle states for data fetching
   const [isLoadingProfile, setIsLoadingProfile] = useState(
-    Boolean(user?.is_athlete_profile_details_exists)
+    Boolean(user?.is_athlete_profile_details_exists),
   );
   const [profileError, setProfileError] = useState(null);
   const isLoadedRef = useRef(false);
@@ -95,14 +95,15 @@ export default function AthleteProfile() {
   const [photoError, setPhotoError] = useState(null);
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
   const [pendingOtpEmail, setPendingOtpEmail] = useState("");
+  const [otpRemainingSeconds, setOtpRemainingSeconds] = useState(null);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [emailSuccessToast, setEmailSuccessToast] = useState("");
 
   // Reusable derived expiry status for provisional accounts
   const isProvisionalExpired = Boolean(
     user?.is_provisional &&
-      user?.provisional_expires_at &&
-      new Date().getTime() > new Date(user.provisional_expires_at).getTime()
+    user?.provisional_expires_at &&
+    new Date().getTime() > new Date(user.provisional_expires_at).getTime(),
   );
 
   // Saved snapshots for pristine cancel restoration without redundant API calls
@@ -223,7 +224,7 @@ export default function AthleteProfile() {
       console.error("Failed to load athlete profile:", error);
       setProfileError(
         error.response?.data?.message ||
-          "Unable to load your sports profile records. Please check your connection and retry."
+          "Unable to load your sports profile records. Please check your connection and retry.",
       );
     } finally {
       setIsLoadingProfile(false);
@@ -391,7 +392,8 @@ export default function AthleteProfile() {
     if (enteredEmail === currentEmail) {
       setError("email", {
         type: "manual",
-        message: "Enter a new official email. Current provisional email is expired.",
+        message:
+          "Enter a new official email. Current provisional email is expired.",
       });
       return;
     }
@@ -412,15 +414,26 @@ export default function AthleteProfile() {
       await axios.post(
         `${API_URL}/user/request-email-otp`,
         { newEmail: enteredEmail },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
+      setOtpRemainingSeconds(300);
       setPendingOtpEmail(enteredEmail);
       setIsOtpModalOpen(true);
     } catch (err) {
       const apiMsg =
         err.response?.data?.message ||
         "Failed to send verification code. Please check your network and try again.";
+
+      const leftSeconds = err.response?.data?.errors?.[0]?.leftSeconds;
+      if (leftSeconds && leftSeconds > 0) {
+        setOtpRemainingSeconds(leftSeconds);
+        setPendingOtpEmail(enteredEmail);
+        setIsOtpModalOpen(true);
+        clearErrors("email");
+        return;
+      }
+
       setError("email", {
         type: "manual",
         message: apiMsg,
@@ -486,10 +499,13 @@ export default function AthleteProfile() {
         >
           <InfoIcon className="w-4 h-4 shrink-0 mt-0.5 text-[#C18A49]" />
           <div>
-            <p className="text-xs font-bold mb-0.5 font-['Outfit']">Profile Setup Required</p>
+            <p className="text-xs font-bold mb-0.5 font-['Outfit']">
+              Profile Setup Required
+            </p>
             <p className="text-[11px] leading-relaxed opacity-90">
               Complete your athlete profile to register for GNDEC sports events.
-              All fields marked required are needed for PTU Inter-College clearance.
+              All fields marked required are needed for PTU Inter-College
+              clearance.
             </p>
           </div>
         </div>
@@ -519,7 +535,9 @@ export default function AthleteProfile() {
               previewUrl={athleteProfilePicDoc?.preview}
               photoError={photoError}
               darkMode={darkMode}
-              hasExistingProfile={Boolean(user?.is_athlete_profile_details_exists)}
+              hasExistingProfile={Boolean(
+                user?.is_athlete_profile_details_exists,
+              )}
               onPhotoChange={handlePhotoChange}
               onRemovePhoto={handleRemovePhoto}
               onEnterEdit={() => setIsEditing(true)}
@@ -535,7 +553,7 @@ export default function AthleteProfile() {
                       type="button"
                       onClick={() =>
                         setActiveBadgePopover((prev) =>
-                          prev === "active_status" ? null : "active_status"
+                          prev === "active_status" ? null : "active_status",
                         )
                       }
                       aria-label="Profile status details"
@@ -560,7 +578,9 @@ export default function AthleteProfile() {
                           <span>Collegiate Sports Clearance</span>
                         </p>
                         <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] leading-relaxed">
-                          Your profile is fully active in the GNDEC sports directory and cleared to register for upcoming tournaments.
+                          Your profile is fully active in the GNDEC sports
+                          directory and cleared to register for upcoming
+                          tournaments.
                         </p>
                         <button
                           type="button"
@@ -589,7 +609,10 @@ export default function AthleteProfile() {
               <div>
                 <div className="flex items-center justify-center sm:justify-start gap-3 flex-wrap">
                   <h1 className="text-2xl sm:text-3xl md:text-4xl font-black font-['Outfit'] tracking-tight">
-                    {user?.username ? user.username.charAt(0).toUpperCase() + user.username.slice(1) : "Athlete"}
+                    {user?.username
+                      ? user.username.charAt(0).toUpperCase() +
+                        user.username.slice(1)
+                      : "Athlete"}
                   </h1>
                 </div>
                 <p className="text-xs text-[#8E8271] font-medium mt-0.5">
@@ -609,7 +632,7 @@ export default function AthleteProfile() {
                   <span
                     className={`truncate ${
                       user?.is_provisional
-                        ? "text-rose-600 dark:text-rose-400 font-semibold"
+                        ? "text-rose-500 font-semibold"
                         : "text-[#292522] dark:text-[#E9C99B] font-semibold"
                     }`}
                   >
@@ -622,7 +645,7 @@ export default function AthleteProfile() {
                         onClick={(e) => {
                           e.stopPropagation();
                           setActiveBadgePopover((prev) =>
-                            prev === "email_info" ? null : "email_info"
+                            prev === "email_info" ? null : "email_info",
                           );
                         }}
                         aria-label="Provisional Email Info"
@@ -644,7 +667,9 @@ export default function AthleteProfile() {
                             Temporary Assigned Email
                           </p>
                           <p className="text-[11px] leading-relaxed text-[#8C7C67] dark:text-[#A99A85]">
-                            This email is provisional. You must update it within 3 months when official college credentials are released.
+                            This email is provisional. You must update it within
+                            3 months when official college credentials are
+                            released.
                           </p>
                           <button
                             type="button"
@@ -663,7 +688,7 @@ export default function AthleteProfile() {
                         onClick={(e) => {
                           e.stopPropagation();
                           setActiveBadgePopover((prev) =>
-                            prev === "email_info" ? null : "email_info"
+                            prev === "email_info" ? null : "email_info",
                           );
                         }}
                         aria-label="Verified Institutional Email"
@@ -685,7 +710,8 @@ export default function AthleteProfile() {
                             Verified Institutional Email
                           </p>
                           <p className="text-[11px] leading-relaxed text-[#8C7C67] dark:text-[#A99A85]">
-                            Authenticated directly via GNDEC institutional Google Workspace directory.
+                            Authenticated directly via GNDEC institutional
+                            Google Workspace directory.
                           </p>
                           <button
                             type="button"
@@ -708,7 +734,7 @@ export default function AthleteProfile() {
                       <span>+91 {phoneValue}</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1.5 text-rose-500">
+                    <div className="flex items-center gap-1.5 text-rose-500 font-semibold">
                       <PhoneCallIcon className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                       <span>Phone unlinked</span>
                     </div>
@@ -725,7 +751,7 @@ export default function AthleteProfile() {
                     onClick={(e) => {
                       e.stopPropagation();
                       setActiveBadgePopover((prev) =>
-                        prev === "urn" ? null : "urn"
+                        prev === "urn" ? null : "urn",
                       );
                     }}
                     aria-label="University Roll Number information"
@@ -752,7 +778,9 @@ export default function AthleteProfile() {
                         University Roll Number (URN)
                       </p>
                       <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] leading-relaxed">
-                        Issued by I.K. Gujral Punjab Technical University (IKGPTU). Required for inter-college university athletic eligibility stamping.
+                        Issued by I.K. Gujral Punjab Technical University
+                        (IKGPTU). Required for inter-college university athletic
+                        eligibility stamping.
                       </p>
                       <p className="text-[11px] font-semibold mt-1 text-[#26231F] dark:text-[#F5F1E8]">
                         Current: {urnValue || "Pending university allotment"}
@@ -775,7 +803,7 @@ export default function AthleteProfile() {
                     onClick={(e) => {
                       e.stopPropagation();
                       setActiveBadgePopover((prev) =>
-                        prev === "crn" ? null : "crn"
+                        prev === "crn" ? null : "crn",
                       );
                     }}
                     aria-label="College Roll Number information"
@@ -802,7 +830,9 @@ export default function AthleteProfile() {
                         College Roll Number (CRN)
                       </p>
                       <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] leading-relaxed">
-                        Internal departmental roll number assigned by Guru Nanak Dev Engineering College (GNDEC) for campus athletic records.
+                        Internal departmental roll number assigned by Guru Nanak
+                        Dev Engineering College (GNDEC) for campus athletic
+                        records.
                       </p>
                       <p className="text-[11px] font-semibold mt-1 text-[#26231F] dark:text-[#F5F1E8]">
                         Current: {crnValue || "Pending college allotment"}
@@ -849,9 +879,7 @@ export default function AthleteProfile() {
                   >
                     {/* Background Track */}
                     <path
-                      className={
-                        darkMode ? "text-[#171717]" : "text-[#ECE4D8]"
-                      }
+                      className={darkMode ? "text-[#171717]" : "text-[#ECE4D8]"}
                       strokeWidth="3.2"
                       stroke="currentColor"
                       fill="none"
@@ -905,7 +933,8 @@ export default function AthleteProfile() {
                       : "Mandatory Setup Pending"}
                   </h4>
                   <p className="text-[11px] sm:text-xs text-[#8E8271] font-medium truncate mt-0.5">
-                    {filledCount} of {totalRequiredFields} Required Fields Filled
+                    {filledCount} of {totalRequiredFields} Required Fields
+                    Filled
                   </p>
                 </div>
               </div>
@@ -951,7 +980,9 @@ export default function AthleteProfile() {
                 <UserIcon className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold font-['Outfit']">1. Personal Information</h3>
+                <h3 className="text-base font-bold font-['Outfit']">
+                  1. Personal Information
+                </h3>
                 <p className="text-xs text-[#8E8271]">
                   Basic identity verified with your GNDEC admission registry
                 </p>
@@ -1174,7 +1205,8 @@ export default function AthleteProfile() {
                       )}
                     </button>
                     <p className="text-[11px] text-[#8E8271] leading-tight">
-                      Your temporary college email has expired. Enter your official @gndec.ac.in email and verify via OTP.
+                      Your temporary college email has expired. Enter your
+                      official @gndec.ac.in email and verify via OTP.
                     </p>
                   </div>
                 )}
@@ -1220,7 +1252,9 @@ export default function AthleteProfile() {
                 <GraduationCapIcon className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold font-['Outfit']">2. Academic Information</h3>
+                <h3 className="text-base font-bold font-['Outfit']">
+                  2. Academic Information
+                </h3>
                 <p className="text-xs text-[#8E8271]">
                   Course records for PTU Inter-College sports quota clearance
                 </p>
@@ -1398,7 +1432,8 @@ export default function AthleteProfile() {
             <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#8E8271] w-full sm:w-auto text-center sm:text-left justify-center sm:justify-start">
               <AlertCircleIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C18A49] shrink-0" />
               <span className="leading-tight sm:leading-relaxed">
-                All fields required for collegiate clearance & AIU roster stamping.
+                All fields required for collegiate clearance & AIU roster
+                stamping.
               </span>
             </div>
 
@@ -1464,9 +1499,14 @@ export default function AthleteProfile() {
       {/* OTP Verification Modal for Expired Provisional Email Update */}
       <EmailUpdateOtpModal
         isOpen={isOtpModalOpen}
-        onClose={() => setIsOtpModalOpen(false)}
+        onClose={() => {
+          setIsOtpModalOpen(false);
+          setOtpRemainingSeconds(null);
+        }}
         newEmail={pendingOtpEmail}
+        remainingSeconds={otpRemainingSeconds}
         onOtpVerified={(verifiedEmail, updatedUser) => {
+          setOtpRemainingSeconds(null);
           // 1. Update React Hook Form value
           setValue("email", verifiedEmail);
           clearErrors("email");
@@ -1487,7 +1527,9 @@ export default function AthleteProfile() {
           }
 
           // 4. Trigger visual success feedback in parent component
-          setEmailSuccessToast(`Official email ${verifiedEmail} verified and saved!`);
+          setEmailSuccessToast(
+            `Official email ${verifiedEmail} verified and saved!`,
+          );
         }}
       />
     </div>
