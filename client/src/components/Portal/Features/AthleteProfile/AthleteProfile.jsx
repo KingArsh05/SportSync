@@ -3,7 +3,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { useAuth } from "../../../../context/AuthContext";
 import { useTheme } from "../../../../context/ThemeContext";
 import { ACADEMIC_PROGRAMS } from "../../../../common/academicData";
-import { ProfileSkeleton } from "../../../../common/loading";
+import { LoadingExperience } from "../../../../common/loading";
 import EmailUpdateOtpModal from "./EmailUpdateOtpModal";
 import ProfilePhotoManager from "./ProfilePhotoManager";
 import FormControl from "../../../../common/FormControl";
@@ -83,7 +83,6 @@ export default function AthleteProfile() {
     Boolean(user?.is_athlete_profile_details_exists),
   );
   const [profileError, setProfileError] = useState(null);
-  const isLoadedRef = useRef(false);
 
   // Mode state: false = View Mode (default), true = Edit Mode
   const [isEditing, setIsEditing] = useState(
@@ -167,8 +166,11 @@ export default function AthleteProfile() {
     },
   });
 
+  const hasProfileDetails = Boolean(user?.is_athlete_profile_details_exists);
+  const userEmail = user?.email || "";
+
   const fetchAthleteProfileDetails = useCallback(async () => {
-    if (!user?.is_athlete_profile_details_exists) {
+    if (!hasProfileDetails) {
       return;
     }
 
@@ -192,7 +194,7 @@ export default function AthleteProfile() {
           : "",
         gender: data?.gender || "",
         phone: data?.phone || "",
-        email: user?.email || "",
+        email: userEmail,
         course: data?.course || "",
         branch: data?.branch || "",
         year: data?.year || "",
@@ -218,8 +220,6 @@ export default function AthleteProfile() {
           preview: photoUrl,
         });
       }
-
-      isLoadedRef.current = true;
     } catch (error) {
       console.error("Failed to load athlete profile:", error);
       setProfileError(
@@ -229,26 +229,86 @@ export default function AthleteProfile() {
     } finally {
       setIsLoadingProfile(false);
     }
-  }, [user, reset]);
+  }, [hasProfileDetails, userEmail, reset]);
 
   useEffect(() => {
-    // Only fetch on initial mount or when existence flag changes
-    if (user?.is_athlete_profile_details_exists && !isLoadedRef.current) {
-      fetchAthleteProfileDetails();
-    }
-  }, [user?.is_athlete_profile_details_exists, fetchAthleteProfileDetails]);
+    if (!hasProfileDetails) return;
 
-  // Use useWatch hook for safe, compiler-compatible reactivity
+    let ignore = false;
+
+    const loadProfile = async () => {
+      try {
+        const { data: response } = await axios.get(
+          `${API_URL}/user/athlete-profile`,
+          { withCredentials: true },
+        );
+
+        if (ignore) return;
+
+        const data = response?.data;
+        const formData = {
+          full_name: data?.full_name || "",
+          father_name: data?.father_name || "",
+          date_of_birth: data?.date_of_birth
+            ? data.date_of_birth.split("T")[0]
+            : "",
+          gender: data?.gender || "",
+          phone: data?.phone || "",
+          email: userEmail,
+          course: data?.course || "",
+          branch: data?.branch || "",
+          year: data?.year || "",
+          urn: data?.urn || "",
+          crn: data?.crn || "",
+        };
+
+        reset(formData);
+        setSavedProfile(formData);
+
+        const photoUrl =
+          typeof data?.athlete_photo === "string"
+            ? data.athlete_photo
+            : data?.athlete_photo?.url ||
+              (typeof data?.athlete_photo_url === "string"
+                ? data.athlete_photo_url
+                : null);
+        setSavedPhotoUrl(photoUrl);
+
+        if (photoUrl) {
+          setAthleteProfilePicDoc({
+            file: null,
+            preview: photoUrl,
+          });
+        }
+      } catch (error) {
+        if (ignore) return;
+        console.error("Failed to load athlete profile:", error);
+        setProfileError(
+          error.response?.data?.message ||
+            "Unable to load your sports profile records. Please check your connection and retry.",
+        );
+      } finally {
+        if (!ignore) {
+          setIsLoadingProfile(false);
+        }
+      }
+    };
+
+    loadProfile();
+
+    return () => {
+      ignore = true;
+    };
+  }, [hasProfileDetails, userEmail, reset]);
+
   const formValues = useWatch({ control });
 
-  // Base fields required for every athlete
   const selectedCourse = formValues?.course;
   const availableCourses = Object.keys(ACADEMIC_PROGRAMS);
   const availableBranches = ACADEMIC_PROGRAMS[selectedCourse]?.branches || [];
   const hasBranches = availableBranches.length > 0;
   const isPermanentStudent = !user?.is_provisional;
 
-  // Dynamically assemble required fields based on user account type & selected program
   const activeMandatoryKeys = [
     "photo",
     "full_name",
@@ -289,7 +349,6 @@ export default function AthleteProfile() {
 
   const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
-
     if (!file) return;
     if (!["image/png", "image/jpeg"].includes(file.type)) {
       setPhotoError("Only JPG and PNG images are allowed.");
@@ -297,7 +356,6 @@ export default function AthleteProfile() {
       return;
     }
     if (file.size > 1 * 1024 * 1024) {
-      // file size must be less than 1MB
       setPhotoError("Maximum image size is 1 MB.");
       e.target.value = "";
       return;
@@ -319,10 +377,7 @@ export default function AthleteProfile() {
   };
 
   const handleCancel = () => {
-    // 1. Reset form back to last-saved server data
     reset(savedProfile);
-
-    // 2. Restore initial saved photo
     if (savedPhotoUrl) {
       setAthleteProfilePicDoc({
         file: null,
@@ -331,13 +386,9 @@ export default function AthleteProfile() {
     } else {
       setAthleteProfilePicDoc(null);
     }
-
-    // 3. Reset file input & error
     const input = document.getElementById("athlete_photo_input");
     if (input) input.value = "";
     setPhotoError(null);
-
-    // 4. Return to View Mode
     setIsEditing(false);
   };
 
@@ -443,9 +494,18 @@ export default function AthleteProfile() {
     }
   };
 
-  // 1. Initial Loading State: Render centralized ProfileSkeleton matching exact layout
+  // 1. Initial Loading State: Render unified LoadingExperience
   if (isLoadingProfile) {
-    return <ProfileSkeleton />;
+    return (
+      <LoadingExperience
+        phase="loading"
+        title="Fetching profile details"
+        description="Retrieving personal and academic information for your sports clearance..."
+        identity={user?.username}
+        identityType="user"
+        variant="fullscreen"
+      />
+    );
   }
 
   // 2. Error State: Clear error message and retry action

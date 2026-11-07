@@ -1,383 +1,303 @@
 import { useState, useEffect } from "react";
-import { useTheme } from "../../../../../context/ThemeContext";
 import {
   Check,
-  CheckCircle2,
   Copy,
+  Eye,
+  EyeOff,
   KeyRound,
   Mail,
-  ShieldCheck,
   UserRound,
-  CalendarDays,
-  Clock3,
+  ShieldAlert,
+  Calendar,
+  Clock,
+  CheckCircle2,
   X,
-  AlertCircle,
+  AlertTriangle,
 } from "lucide-react";
 
-function formatCredentialDate(dateValue) {
-  if (!dateValue) return "Not available";
-  const date = new Date(dateValue);
-  if (isNaN(date.getTime())) {
-    return String(dateValue);
-  }
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  }).format(date);
-}
+export default function SuccessfulPopup({ credentials, onClose }) {
+  const [showPassword, setShowPassword] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null); // 'username' | 'email' | 'password' | 'all'
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [hasCopiedAny, setHasCopiedAny] = useState(false);
 
-export default function SuccessfulPopup({
-  newStudentCredentials,
-  setShowCredentialsPopup,
-}) {
-  const { darkMode } = useTheme();
-  const [copiedCredential, setCopiedCredential] = useState("");
-
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setShowCredentialsPopup(false);
-        setCopiedCredential("");
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [setShowCredentialsPopup]);
-
-  const credentialItems = [
-    {
-      label: "Username",
-      value: newStudentCredentials?.username,
-      icon: UserRound,
-      fullWidth: true,
-    },
-    {
-      label: "Temporary email",
-      value: newStudentCredentials?.email,
-      icon: Mail,
-      fullWidth: true,
-    },
-    {
-      label: "Temporary password",
-      value: newStudentCredentials?.password,
-      icon: KeyRound,
-      fullWidth: true,
-      highlight: true,
-    },
-    {
-      label: "Created at",
-      value: formatCredentialDate(newStudentCredentials?.created_at),
-      icon: CalendarDays,
-      fullWidth: false,
-    },
-    {
-      label: "Expires at",
-      value: formatCredentialDate(newStudentCredentials?.provisional_expires_at),
-      icon: Clock3,
-      fullWidth: false,
-    },
-  ];
-
-  const handleCopyField = async (label, value) => {
+  const handleCopy = async (text, key) => {
     try {
-      if (!value) {
-        setCopiedCredential("error");
-        return;
-      }
-      await navigator.clipboard.writeText(String(value));
-      setCopiedCredential(label);
-    } catch (error) {
-      console.error("Failed to copy credential:", error);
-      setCopiedCredential("error");
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setHasCopiedAny(true);
+      setTimeout(() => setCopiedKey(null), 2000);
+    } catch (err) {
+      console.error("Clipboard copy failed", err);
     }
   };
 
   const handleCopyAll = async () => {
-    try {
-      const summaryText = [
-        `Username: ${newStudentCredentials?.username ?? ""}`,
-        `Temporary Email: ${newStudentCredentials?.email ?? ""}`,
-        `Temporary Password: ${newStudentCredentials?.password ?? ""}`,
-        `Created At: ${formatCredentialDate(newStudentCredentials?.created_at)}`,
-        `Expires At: ${formatCredentialDate(newStudentCredentials?.provisional_expires_at)}`,
-      ].join("\n");
+    const textBlock = [
+      `ARENOVA — PROVISIONAL STUDENT CREDENTIALS`,
+      `Username: ${credentials?.username || ""}`,
+      `Temporary Email: ${credentials?.email || ""}`,
+      `Temporary Password: ${credentials?.password || ""}`,
+    ].join("\n");
 
-      await navigator.clipboard.writeText(summaryText);
-      setCopiedCredential("all");
-    } catch (error) {
-      console.error("Failed to copy all student credentials:", error);
-      setCopiedCredential("error");
-    }
+    handleCopy(textBlock, "all");
   };
+
+  const handleAttemptClose = () => {
+    if (!hasCopiedAny && !showExitConfirm) {
+      setShowExitConfirm(true);
+      return;
+    }
+    onClose();
+  };
+
+  // Close with Esc key safely
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        handleAttemptClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
+
+  if (!credentials) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-sm"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          setShowCredentialsPopup(false);
-          setCopiedCredential("");
-        }
-      }}
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
     >
+      {/* Backdrop */}
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="credentials-title"
-        className={`my-auto w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl ${
-          darkMode
-            ? "border-slate-800 bg-[#0b1224] text-slate-100"
-            : "border-slate-200 bg-white text-slate-900"
-        }`}
-      >
-        {/* Header */}
-        <div
-          className={`relative border-b px-6 py-5 ${
-            darkMode
-              ? "border-slate-800 bg-linear-to-r from-emerald-500/10 via-transparent to-transparent"
-              : "border-emerald-100 bg-linear-to-r from-emerald-50/80 via-white to-white"
-          }`}
+        aria-hidden="true"
+        className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
+      />
+
+      {/* Main Dialog Card */}
+      <div className="w-full max-w-[500px] rounded-3xl p-6 sm:p-7 flex flex-col gap-5 border relative shadow-2xl z-10 bg-white dark:bg-[#201F1D] border-[#E5D7C2] dark:border-[#493A29] text-[#26231F] dark:text-[#F5F1E8]">
+        {/* Close Button */}
+        <button
+          type="button"
+          onClick={handleAttemptClose}
+          aria-label="Close modal"
+          className="absolute top-4 right-4 p-2 rounded-xl text-[#8C7C67] dark:text-[#A99A85] hover:bg-[#F2EBDD] dark:hover:bg-[#292622] hover:text-[#26231F] dark:hover:text-[#F5F1E8] transition-colors cursor-pointer"
         >
-          <button
-            type="button"
-            onClick={() => {
-              setShowCredentialsPopup(false);
-              setCopiedCredential("");
-            }}
-            aria-label="Close credentials dialog"
-            className={`absolute right-4 top-4 rounded-lg p-2 focus:outline-none focus:ring-2 ${
-              darkMode
-                ? "text-slate-400 hover:bg-slate-800 hover:text-white focus:ring-slate-700"
-                : "text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus:ring-slate-300"
-            }`}
-          >
-            <X size={18} />
-          </button>
+          <X className="w-5 h-5" />
+        </button>
 
-          <div className="flex items-start gap-3.5 pr-8">
-            <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
-                darkMode
-                  ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-400"
-                  : "border-emerald-200 bg-emerald-50 text-emerald-600"
-              }`}
-            >
-              <CheckCircle2 size={22} strokeWidth={2} />
-            </div>
-
-            <div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                    darkMode
-                      ? "bg-emerald-400/15 text-emerald-300"
-                      : "bg-emerald-100 text-emerald-700"
-                  }`}
-                >
-                  <Check size={11} strokeWidth={2.5} />
-                  Created
-                </span>
-                <span
-                  className={`text-xs ${
-                    darkMode ? "text-slate-400" : "text-slate-500"
-                  }`}
-                >
-                  Provisional Account
-                </span>
-              </div>
-
-              <h2
-                id="credentials-title"
-                className={`mt-1 text-lg font-bold tracking-tight font-['Outfit'] ${
-                  darkMode ? "text-white" : "text-slate-900"
-                }`}
-              >
-                Provisional Student Created
-              </h2>
-            </div>
+        {/* Modal Header */}
+        <div className="text-center pt-1">
+          <div className="w-13 h-13 mx-auto rounded-2xl flex items-center justify-center mb-3 bg-[#F2EBDD] dark:bg-[#493A29]/40 text-[#825329] dark:text-[#D6B477] border border-[#E5D7C2] dark:border-[#493A29]">
+            <CheckCircle2 className="w-7 h-7" />
           </div>
-        </div>
-
-        {/* Security Warning Notice */}
-        <div className="px-6 pt-4">
-          <div
-            className={`flex items-start gap-2.5 rounded-xl border p-3 ${
-              darkMode
-                ? "border-amber-400/20 bg-amber-400/5 text-amber-200"
-                : "border-amber-200 bg-amber-50/70 text-amber-900"
-            }`}
-          >
-            <ShieldCheck
-              size={17}
-              className={`mt-0.5 shrink-0 ${
-                darkMode ? "text-amber-400" : "text-amber-600"
-              }`}
-            />
-            <div className="min-w-0 text-xs leading-5">
-              <span className="font-semibold">Save password now: </span>
-              <span className={darkMode ? "text-slate-300" : "text-slate-700"}>
-                The temporary password will not be displayed again. Share it
-                securely with the athlete.
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Credential Items */}
-        <div className="grid grid-cols-1 gap-2.5 px-6 py-4 sm:grid-cols-2">
-          {credentialItems.map((item) => {
-            const copied = copiedCredential === item.label;
-            const Icon = item.icon;
-
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => handleCopyField(item.label, item.value)}
-                className={`group min-w-0 cursor-pointer rounded-xl border p-3 text-left focus:outline-none focus:ring-2 ${
-                  item.fullWidth ? "sm:col-span-2" : ""
-                } ${
-                  copied
-                    ? darkMode
-                      ? "border-emerald-500/50 bg-emerald-500/10 focus:ring-emerald-500/30"
-                      : "border-emerald-300 bg-emerald-50 focus:ring-emerald-200"
-                    : item.highlight
-                      ? darkMode
-                        ? "border-cyan-500/40 bg-cyan-500/5 hover:border-cyan-400/60 focus:ring-cyan-500/30"
-                        : "border-cyan-200 bg-cyan-50/40 hover:border-cyan-300 focus:ring-cyan-200"
-                      : darkMode
-                        ? "border-slate-800 bg-[#080f20] hover:border-slate-700 focus:ring-slate-700"
-                        : "border-slate-200 bg-slate-50/70 hover:border-slate-300 focus:ring-blue-100"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`flex items-center gap-1.5 text-xs font-medium ${
-                      darkMode ? "text-slate-400" : "text-slate-500"
-                    }`}
-                  >
-                    {Icon && <Icon size={14} className="shrink-0" />}
-                    {item.label}
-                  </span>
-
-                  <span
-                    className={`flex items-center gap-1 text-[11px] font-semibold ${
-                      copied
-                        ? darkMode
-                          ? "text-emerald-400"
-                          : "text-emerald-600"
-                        : darkMode
-                          ? "text-slate-400 group-hover:text-cyan-300"
-                          : "text-slate-500 group-hover:text-blue-600"
-                    }`}
-                  >
-                    {copied ? (
-                      <>
-                        <Check size={13} strokeWidth={2.5} />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={13} />
-                        Copy
-                      </>
-                    )}
-                  </span>
-                </div>
-
-                <div
-                  className={`mt-1 font-mono text-xs font-semibold break-all ${
-                    item.highlight
-                      ? darkMode
-                        ? "text-cyan-300"
-                        : "text-blue-700"
-                      : darkMode
-                        ? "text-slate-200"
-                        : "text-slate-800"
-                  }`}
-                >
-                  {item.value || "Not provided"}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Copy Feedback Status */}
-        <div className="px-6">
-          <p
-            role="status"
-            aria-live="polite"
-            className={`min-h-5 text-xs font-medium ${
-              copiedCredential === "error"
-                ? "text-rose-500"
-                : copiedCredential === "all"
-                  ? darkMode
-                    ? "text-emerald-400"
-                    : "text-emerald-600"
-                  : copiedCredential
-                    ? darkMode
-                      ? "text-emerald-400"
-                      : "text-emerald-600"
-                    : "text-transparent"
-            }`}
-          >
-            {copiedCredential === "error" && (
-              <span className="flex items-center gap-1">
-                <AlertCircle size={13} />
-                Failed to copy to clipboard.
-              </span>
-            )}
-            {copiedCredential === "all" && "All credentials copied to clipboard."}
-            {copiedCredential &&
-              copiedCredential !== "all" &&
-              copiedCredential !== "error" &&
-              `${copiedCredential} copied to clipboard.`}
-            {!copiedCredential && " "}
+          <h2 className="text-xl sm:text-2xl font-black font-['Outfit'] tracking-tight">
+            Student Created Successfully
+          </h2>
+          <p className="text-xs text-[#8C7C67] dark:text-[#A99A85] mt-1 max-w-sm mx-auto leading-relaxed">
+            One-time login credentials have been generated. Copy and deliver
+            these securely to the student.
           </p>
         </div>
 
-        {/* Footer Actions */}
-        <div
-          className={`flex flex-col-reverse gap-2.5 border-t px-6 py-4 sm:flex-row ${
-            darkMode ? "border-slate-800" : "border-slate-100"
-          }`}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setShowCredentialsPopup(false);
-              setCopiedCredential("");
-            }}
-            className={`min-h-10 flex-1 rounded-xl border px-4 py-2.5 text-xs font-semibold cursor-pointer focus:outline-none focus:ring-2 ${
-              darkMode
-                ? "border-slate-700 text-slate-300 hover:bg-slate-800 focus:ring-slate-700"
-                : "border-slate-200 text-slate-700 hover:bg-slate-50 focus:ring-slate-200"
-            }`}
-          >
-            Close
-          </button>
+        {/* Security Warning Notice */}
+        <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs">
+          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+          <p className="leading-relaxed">
+            <strong className="font-semibold">Security Note:</strong> These
+            credentials will not be displayed again once this window is closed.
+            The temporary password cannot be retrieved from the directory.
+          </p>
+        </div>
 
+        {/* Exit Confirmation Warning Banner */}
+        {showExitConfirm && (
+          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs flex flex-col gap-2 animate-fade-in">
+            <div className="flex items-center gap-1.5 font-bold">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>Have you copied these credentials?</span>
+            </div>
+            <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] leading-relaxed">
+              If you close now without copying, the student will not be able to
+              log in with this password.
+            </p>
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowExitConfirm(false)}
+                className="h-8 px-3 rounded-lg text-xs font-bold bg-[#F2EBDD] dark:bg-[#292622] text-[#26231F] dark:text-[#F5F1E8] border border-[#E5D7C2] dark:border-[#493A29] cursor-pointer"
+              >
+                Go Back & Copy
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-8 px-3 rounded-lg text-xs font-bold bg-rose-500 text-white cursor-pointer hover:bg-rose-600"
+              >
+                Close Anyway
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Credentials Box */}
+        <div className="flex flex-col gap-3">
+          {/* Username */}
+          <div className="flex items-center justify-between p-3 rounded-xl border bg-[#F7F5F0] dark:bg-[#292622] border-[#E5D7C2] dark:border-[#493A29]">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <div className="p-2 rounded-lg bg-white dark:bg-[#201F1D] text-[#825329] dark:text-[#D6B477]">
+                <UserRound className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C7C67] dark:text-[#A99A85] block">
+                  Username
+                </span>
+                <span className="text-xs sm:text-sm font-semibold truncate block">
+                  {credentials.username}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleCopy(credentials.username, "username")}
+              className="h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 bg-white dark:bg-[#201F1D] border-[#E5D7C2] dark:border-[#493A29] text-[#26231F] dark:text-[#F5F1E8] hover:bg-[#F2EBDD] dark:hover:bg-[#332B25] cursor-pointer shrink-0"
+            >
+              {copiedKey === "username" ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  <span className="text-emerald-500 text-[11px]">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5 text-[#8C7C67] dark:text-[#A99A85]" />
+                  <span className="text-[11px]">Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Email */}
+          <div className="flex items-center justify-between p-3 rounded-xl border bg-[#F7F5F0] dark:bg-[#292622] border-[#E5D7C2] dark:border-[#493A29]">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <div className="p-2 rounded-lg bg-white dark:bg-[#201F1D] text-[#825329] dark:text-[#D6B477]">
+                <Mail className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C7C67] dark:text-[#A99A85] block">
+                  Temporary College Email
+                </span>
+                <span className="text-xs sm:text-sm font-semibold truncate block">
+                  {credentials.email}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleCopy(credentials.email, "email")}
+              className="h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 bg-white dark:bg-[#201F1D] border-[#E5D7C2] dark:border-[#493A29] text-[#26231F] dark:text-[#F5F1E8] hover:bg-[#F2EBDD] dark:hover:bg-[#332B25] cursor-pointer shrink-0"
+            >
+              {copiedKey === "email" ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  <span className="text-emerald-500 text-[11px]">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5 text-[#8C7C67] dark:text-[#A99A85]" />
+                  <span className="text-[11px]">Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Password */}
+          <div className="flex items-center justify-between p-3 rounded-xl border bg-[#F7F5F0] dark:bg-[#292622] border-[#C99A50]/40 dark:border-[#D6B477]/30 shadow-xs">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <div className="p-2 rounded-lg bg-white dark:bg-[#201F1D] text-[#825329] dark:text-[#D6B477]">
+                <KeyRound className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#825329] dark:text-[#D6B477] block">
+                  Temporary Password
+                </span>
+                <span className="text-xs sm:text-sm font-mono font-bold tracking-wider truncate block">
+                  {showPassword ? credentials.password : "••••••••••••"}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="p-1.5 rounded-lg border bg-white dark:bg-[#201F1D] border-[#E5D7C2] dark:border-[#493A29] text-[#8C7C67] dark:text-[#A99A85] hover:text-[#26231F] dark:hover:text-[#F5F1E8] cursor-pointer"
+                title={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? (
+                  <EyeOff className="w-3.5 h-3.5" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCopy(credentials.password, "password")}
+                className="h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 bg-white dark:bg-[#201F1D] border-[#E5D7C2] dark:border-[#493A29] text-[#26231F] dark:text-[#F5F1E8] hover:bg-[#F2EBDD] dark:hover:bg-[#332B25] cursor-pointer"
+              >
+                {copiedKey === "password" ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <span className="text-emerald-500 text-[11px]">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-[#8C7C67] dark:text-[#A99A85]" />
+                    <span className="text-[11px]">Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Dates metadata */}
+          <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-[#8C7C67] dark:text-[#A99A85]">
+            <div className="flex items-center gap-1.5 truncate">
+              <Calendar className="w-3.5 h-3.5 shrink-0" />
+              <span>Created: {credentials.created_at || "Just now"}</span>
+            </div>
+            <div className="flex items-center gap-1.5 truncate justify-end">
+              <Clock className="w-3.5 h-3.5 shrink-0" />
+              <span>Expires: {credentials.provisional_expires_at || "3 Months"}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Modal Actions */}
+        <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
           <button
             type="button"
             onClick={handleCopyAll}
-            className="min-h-10 flex-1 flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-cyan-600 px-4 py-2.5 text-xs font-semibold text-white cursor-pointer hover:from-blue-500 hover:to-cyan-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 active:scale-[0.99]"
+            className="flex-1 h-11 px-4 rounded-xl font-bold text-xs sm:text-sm tracking-wide bg-linear-to-r from-[#C99A50] to-[#D6B477] text-[#201F1D] hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
           >
-            {copiedCredential === "all" ? (
+            {copiedKey === "all" ? (
               <>
-                <Check size={14} strokeWidth={2.5} />
-                All Details Copied
+                <Check className="w-4 h-4 text-emerald-900" />
+                <span>All Credentials Copied!</span>
               </>
             ) : (
               <>
-                <Copy size={14} />
-                Copy All Credentials
+                <Copy className="w-4 h-4" />
+                <span>Copy All Credentials</span>
               </>
             )}
+          </button>
+          <button
+            type="button"
+            onClick={handleAttemptClose}
+            className="h-11 px-5 rounded-xl font-bold text-xs border border-[#E5D7C2] dark:border-[#493A29] bg-[#F7F5F0] dark:bg-[#292622] text-[#26231F] dark:text-[#F5F1E8] hover:bg-[#F2EBDD] dark:hover:bg-[#332B25] cursor-pointer"
+          >
+            Done
           </button>
         </div>
       </div>

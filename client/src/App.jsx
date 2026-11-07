@@ -7,13 +7,15 @@ import ScrollToTop from "./components/LandingPage/ScrollToTop";
 // Portal Components
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import { AppToastContainer } from "./common/AppToast";
 
 import ProtectedRoute from "./context/ProtectedRoute";
 import PortalLayout from "./components/Portal/PortalLayout";
 import PortalHome from "./components/Portal/PortalHome";
 
 import AthleteProfile from "./components/Portal/Features/AthleteProfile/AthleteProfile";
-import { AppToastContainer } from "./common/AppToast";
+import CreateNewStudent from "./components/Portal/Features/UserManagement/CreatingProvisionalUser/CreateNewStudent";
+import AllUsers from "./components/Portal/Features/UserManagement/AllUsers/AllUsers";
 
 function App() {
   return (
@@ -41,10 +43,28 @@ function App() {
               <Route path="*" element={<PortalHome />} />
 
               <Route
-                path="athlete-onboarding"
+                path="user/athlete-onboarding"
                 element={
-                  <ProtectedRoute allowedRoles={["manager", "admin", "student"]}>
+                  <ProtectedRoute
+                    allowedRoles={["manager", "admin", "student"]}
+                  >
                     <AthleteProfile />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="teacher/create-new-provisional-user"
+                element={
+                  <ProtectedRoute allowedRoles={["manager", "teacher"]}>
+                    <CreateNewStudent />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="admin/users"
+                element={
+                  <ProtectedRoute allowedRoles={["manager", "teacher", "admin"]}>
+                    <AllUsers />
                   </ProtectedRoute>
                 }
               />

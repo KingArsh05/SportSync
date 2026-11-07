@@ -10,14 +10,6 @@ import { Otp } from "../models/Otp.model.js";
 import { otpGenerator, verifyOtp } from "../utils/generator.js";
 import { mailSender } from "../utils/mailSender.js";
 
-const roleAccessPoints = (role) => {
-  if (role === "manager") return 4;
-  if (role === "teacher") return 3;
-  if (role === "admin") return 2;
-  if (role === "student") return 1;
-  return 0;
-};
-
 export const getCurrentUser = asyncHandler(async (req, res) => {
   if (!req.user) {
     throw new ApiError(401, "Not authenticated");
@@ -157,6 +149,7 @@ export const getAthleteProfile = asyncHandler(async (req, res) => {
     .json(new ApiResponse(response, "Athlete profile fetched successfully."));
 });
 
+// provisional users when try to add legistimate college email
 export const requestEmailUpdateOtp = asyncHandler(async (req, res) => {
   if (!req.user) {
     throw new ApiError(401, "Not authenticated");
@@ -239,6 +232,7 @@ export const requestEmailUpdateOtp = asyncHandler(async (req, res) => {
     );
 });
 
+// provisional users when try to verify added legistimate college email
 export const verifyAndUpdateEmail = asyncHandler(async (req, res) => {
   if (!req.user) {
     throw new ApiError(401, "Not authenticated");
@@ -341,3 +335,5 @@ export const verifyAndUpdateEmail = asyncHandler(async (req, res) => {
     )
   );
 });
+
+

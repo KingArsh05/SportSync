@@ -36,7 +36,7 @@ const userSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["active", "inactive"],
+      enum: ["active", "pending", "inactive"],
       default: "active",
     },
     is_email_verified: {
@@ -67,7 +67,7 @@ const userSchema = new mongoose.Schema(
   {
     timestamps: true,
     strict: "throw",
-    retainKeyOrder: true
+    retainKeyOrder: true,
   }
 );
 

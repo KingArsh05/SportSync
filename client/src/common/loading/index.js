@@ -1,1 +1,4 @@
-export { ProfileSkeleton, OtherSkeleton } from "./Skeleton";
+export {
+  LoadingExperience,
+  default as LoadingExperienceDefault,
+} from "./LoadingExperience";

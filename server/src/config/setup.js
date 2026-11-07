@@ -76,7 +76,7 @@ try {
 
         status: {
           bsonType: "string",
-          enum: ["active", "inactive"],
+          enum: ["active", "pending", "inactive"],
           description: "Account status (active or inactive)",
         },
 

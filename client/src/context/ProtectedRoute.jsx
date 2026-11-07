@@ -2,7 +2,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { useEffect } from "react";
 import AccessDenied from "../common/AccessDenied";
-import { OtherSkeleton } from "../common/loading";
+import { LoadingExperience } from "../common/loading";
 
 export default function ProtectedRoute({ children, allowedRoles = [] }) {
   const { user, loading, isAuthenticated, authChecked, checkAuth } = useAuth();
@@ -15,12 +15,17 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
     }
   }, [authChecked, checkAuth]);
 
-  // Show authenticating loading skeleton when checking auth
+  // Show authenticating loading experience when checking auth
   if (loading || !authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F9F6F0] dark:bg-[#171717] px-4">
-        <OtherSkeleton layout="auth" />
-      </div>
+      <LoadingExperience
+        phase="authenticating"
+        title="Authenticating your session"
+        description="Verifying your credentials and preparing your workspace..."
+        identity={user?.username || "Arenova"}
+        identityType={user?.username ? "user" : "module"}
+        variant="fullscreen"
+      />
     );
   }
 

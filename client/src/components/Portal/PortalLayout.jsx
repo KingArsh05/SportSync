@@ -167,11 +167,12 @@ export default function PortalLayout() {
 
               {/* Athlete / Staff Profile Pill - Navigates to athlete profile on click */}
               <div
-                onClick={() => navigate("/portal/athlete-onboarding")}
+                onClick={() => navigate("/portal/user/athlete-onboarding")}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
-                  e.key === "Enter" && navigate("/portal/athlete-onboarding");
+                  e.key === "Enter" &&
+                    navigate("/portal/user/athlete-onboarding");
                 }}
                 aria-label="View athlete profile"
                 className={`flex items-center gap-1.5 sm:gap-2 p-0.5 sm:pl-1.5 sm:pr-3 sm:py-1 rounded-xl select-none cursor-pointer border shadow-2xs hover:shadow-xs active:scale-98 focus-visible:outline-hidden focus-visible:ring-2 hover:transition-[background-color,border-color,box-shadow] hover:duration-200 shrink-0 ${

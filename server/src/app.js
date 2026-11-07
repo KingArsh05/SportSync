@@ -30,6 +30,7 @@ app.use(express.static("public"));
 import { errorHandler } from "./middlewares/error.middleware.js";
 import {
   checkAuth,
+  requireAdminAccess,
   requireManagerAccess,
   requireTeacherAccess,
 } from "./middlewares/auth.middleware.js";
@@ -39,10 +40,12 @@ import authLoginRouter from "./routes/authLogin.routes.js";
 import userRouter from "./routes/user.routes.js";
 import teacherRoutes from "./routes/teacher.routes.js";
 import managerRoutes from "./routes/manager.route.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 app.use("/api/v1/auth", authLoginRouter);
 app.use("/api/v1/otp", emailOtpRouter);
 app.use("/api/v1/user", checkAuth, userRouter);
+app.use("/api/v1/admin", checkAuth, requireAdminAccess, adminRoutes);
 app.use("/api/v1/teacher", checkAuth, requireTeacherAccess, teacherRoutes);
 app.use("/api/v1/manager", checkAuth, requireManagerAccess, managerRoutes);
 

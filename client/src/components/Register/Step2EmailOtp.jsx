@@ -112,7 +112,6 @@ export default function Step2EmailOtp({ nextStep, prevStep }) {
       ) {
         setMessage("✅ OTP verified! Signing you in...");
 
-        // Auto-login using the credentials from registration
         const password = getValues("password");
         if (password) {
           try {
@@ -140,6 +139,11 @@ export default function Step2EmailOtp({ nextStep, prevStep }) {
         "Too many invalid attempts. OTP expired. Please request a new one."
       ) {
         setMessage("❌ Too many invalid attempts. Please request a new one.");
+        setTimeout(() => {
+          prevStep();
+        }, 2000);
+      } else if (errMsg === "No OTP found. Please request a new one.") {
+        setMessage("❌ No OTP found. Please request a new one.");
         setTimeout(() => {
           prevStep();
         }, 2000);

@@ -112,7 +112,7 @@ export const registerOtpSender = asyncHandler(async (req, res) => {
       email: normalizedEmail,
       password: password,
       role: "student",
-      status: "active",
+      status: "pending",
       is_email_verified: false,
     });
   } catch (err) {
@@ -229,7 +229,7 @@ export const registerOtpVerifier = asyncHandler(async (req, res) => {
 
   await User.updateOne(
     { email: normalizedEmail },
-    { $set: { is_email_verified: true } }
+    { $set: { status: "active", is_email_verified: true } }
   );
 
   return res

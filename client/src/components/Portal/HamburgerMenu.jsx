@@ -37,7 +37,7 @@ const menuSections = [
       },
       {
         label: "Create User (Student)",
-        path: "/portal/teacher/create-student",
+        path: "/portal/teacher/create-new-provisional-user",
         roles: ["Teacher", "Manager"],
         icon: AddUserIcon,
       },
