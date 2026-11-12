@@ -15,6 +15,7 @@ import FormNumberStepper from "./FormControls/FormNumberStepper";
 import FormTextarea from "./FormControls/FormTextarea";
 import FormDatePicker from "./FormControls/FormDatePicker";
 import FormPhoneInput from "./FormControls/FormPhoneInput";
+import FormTimePicker from "./FormControls/FormTimePicker";
 
 export {
   FormInput,
@@ -24,13 +25,14 @@ export {
   FormTextarea,
   FormDatePicker,
   FormPhoneInput,
+  FormTimePicker,
 };
 
 /**
  * Polymorphic Form Control Wrapper
  *
  * @param {Object} props
- * @param {"input"|"password"|"select"|"textarea"|"stepper"|"date"|"datepicker"|"phone"} [props.as="input"] - Component variant
+ * @param {"input"|"password"|"select"|"textarea"|"stepper"|"date"|"datepicker"|"phone"|"time"|"timepicker"} [props.as="input"] - Component variant
  */
 export default function FormControl({ as = "input", ...props }) {
   if (as === "password") {
@@ -48,6 +50,9 @@ export default function FormControl({ as = "input", ...props }) {
   if (as === "date" || as === "datepicker") {
     return <FormDatePicker {...props} />;
   }
+  if (as === "time" || as === "timepicker") {
+    return <FormTimePicker {...props} />;
+  }
   if (as === "phone" || as === "tel") {
     return <FormPhoneInput {...props} />;
   }
@@ -61,4 +66,6 @@ FormControl.Select = FormSelect;
 FormControl.NumberStepper = FormNumberStepper;
 FormControl.Textarea = FormTextarea;
 FormControl.DatePicker = FormDatePicker;
+FormControl.TimePicker = FormTimePicker;
+FormControl.Time = FormTimePicker;
 FormControl.Phone = FormPhoneInput;

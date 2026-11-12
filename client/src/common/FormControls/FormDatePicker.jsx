@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { useTheme } from "../../context/ThemeContext";
 import { formControlTokens } from "./formControlTokens";
 import {
@@ -25,12 +25,27 @@ const MONTH_NAMES = [
   "December",
 ];
 
+const MONTH_ABBRS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
 const DAYS_OF_WEEK = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 function formatHumanReadableDate(year, month, day) {
   if (!year || month === undefined || !day) return "";
-  const monthName = MONTH_NAMES[month];
-  return `${day} ${monthName} ${year}`;
+  const monthAbbr = MONTH_ABBRS[month] || MONTH_NAMES[month];
+  return `${day} ${monthAbbr} ${year}`;
 }
 
 function toIsoDate(year, month, day) {
@@ -120,14 +135,13 @@ export function FormDatePicker({
   optional = false,
   className = "",
   disabled = false,
-  minAge = 16,
-  maxAge = 25,
   minYear,
   maxYear,
   errors: explicitErrors,
   register: explicitRegister,
   setValue: explicitSetValue,
   watch: explicitWatch,
+  control: explicitControl,
   helperText,
 }) {
   const { darkMode } = useTheme();
@@ -136,8 +150,12 @@ export function FormDatePicker({
   const fieldName = name || id;
   const register = explicitRegister || formContext?.register;
   const setValue = explicitSetValue || formContext?.setValue;
-  const watch = explicitWatch || formContext?.watch;
+  const control = explicitControl || formContext?.control;
   const errors = explicitErrors || formContext?.formState?.errors;
+
+  // Use hook-safe fallback if control is supplied, else fall back to watch
+  const watchedValue = useWatch({ control, name: fieldName, disabled: !control });
+  const rawValue = explicitWatch ? explicitWatch(fieldName) : watchedValue || "";
 
   const getNestedError = (obj, path) => {
     if (!obj || !path) return null;
@@ -145,12 +163,11 @@ export function FormDatePicker({
   };
 
   const error = getNestedError(errors, fieldName);
-  const rawValue = watch ? watch(fieldName) : "";
 
-  // Year bounds
+  // Year bounds: fully generic with clean defaults
   const currentYear = new Date().getFullYear();
-  const computedMaxYear = maxYear || currentYear - minAge;
-  const computedMinYear = minYear || currentYear - maxAge;
+  const computedMinYear = minYear !== undefined ? minYear : currentYear - 80;
+  const computedMaxYear = maxYear !== undefined ? maxYear : currentYear + 10;
 
   // Calendar popover & display state
   const [isOpen, setIsOpen] = useState(false);
@@ -162,9 +179,9 @@ export function FormDatePicker({
   const [viewMonthState, setViewMonthState] = useState(null);
 
   const viewYear =
-    viewYearState ?? (parsedCurrent ? parsedCurrent.year : computedMaxYear);
+    viewYearState ?? (parsedCurrent ? parsedCurrent.year : currentYear >= (computedMinYear ?? currentYear) && currentYear <= (computedMaxYear ?? currentYear) ? currentYear : computedMinYear ?? currentYear);
   const viewMonth =
-    viewMonthState ?? (parsedCurrent ? parsedCurrent.month : 0);
+    viewMonthState ?? (parsedCurrent ? parsedCurrent.month : new Date().getMonth());
 
   const [activeDropdown, setActiveDropdown] = useState(null); // 'month' | 'year' | null
   const popoverRef = useRef(null);
@@ -206,8 +223,8 @@ export function FormDatePicker({
 
   // Year list for dropdown selection
   const yearOptions = [];
-  const startYr = Math.min(computedMinYear, 1970);
-  const endYr = Math.max(computedMaxYear, currentYear);
+  const startYr = computedMinYear;
+  const endYr = computedMaxYear;
   for (let yr = endYr; yr >= startYr; yr--) {
     yearOptions.push(yr);
   }
@@ -285,24 +302,36 @@ export function FormDatePicker({
       {/* Hidden input registered into react-hook-form */}
       {register && (
         <input
+          id={`hidden_${fieldName}`}
+          name={fieldName}
           type="hidden"
           {...register(fieldName, {
             ...rules,
             validate: (val) => {
+              // Custom validate from parent rules takes precedence
+              if (rules?.validate) {
+                if (typeof rules.validate === "function") {
+                  const res = rules.validate(val);
+                  if (res !== true) return res;
+                } else if (typeof rules.validate === "object") {
+                  for (const key of Object.keys(rules.validate)) {
+                    const res = rules.validate[key](val);
+                    if (res !== true) return res;
+                  }
+                }
+              }
+
               if (rules?.required && !val) {
                 return typeof rules.required === "string"
                   ? rules.required
                   : "Date is required";
               }
+
               if (val) {
                 const parsed = parseDateInput(val);
                 if (!parsed) return "Invalid date format";
-                const birthYear = parsed.year;
-                const athleteAge = currentYear - birthYear;
-                if (athleteAge < minAge || athleteAge > maxAge) {
-                  return `Collegiate athlete must be between ${minAge} and ${maxAge} years old`;
-                }
               }
+
               return true;
             },
           })}
@@ -330,6 +359,7 @@ export function FormDatePicker({
       <div className="relative">
         <input
           id={fieldName}
+          name={`${fieldName}_display`}
           type="text"
           value={displayInputValue}
           placeholder="DD / MM / YYYY"
@@ -385,7 +415,7 @@ export function FormDatePicker({
       {/* ================= CALENDAR POPOVER ================= */}
       {isOpen && (
         <div
-          className={`absolute top-full mt-1.5 right-0 z-50 p-3.5 rounded-2xl border shadow-2xl backdrop-blur-xl w-72 sm:w-80 select-none ${
+          className={`absolute top-full mt-1.5 left-0 sm:left-auto sm:right-0 z-50 p-3.5 rounded-2xl border shadow-2xl backdrop-blur-xl w-72 sm:w-80 max-w-[calc(100vw-2rem)] select-none ${
             darkMode
               ? "bg-[#202020]/95 border-[#C18A49]/25 text-[#F9F6F0] shadow-black/80"
               : "bg-[#F9F6F0]/98 border-[#D8CCBD] text-[#171717] shadow-stone-900/10"
@@ -419,7 +449,7 @@ export function FormDatePicker({
                       : "bg-[#ECE4D8] border-[#D8CCBD] text-[#292522] hover:bg-[#E2D7C8]"
                   }`}
                 >
-                  <span>{MONTH_NAMES[viewMonth]}</span>
+                  <span>{MONTH_ABBRS[viewMonth]}</span>
                   <ChevronDownIcon
                     className={`w-3 h-3 text-[#8E8271] transition-transform ${
                       activeDropdown === "month" ? "rotate-180 text-[#C18A49]" : ""

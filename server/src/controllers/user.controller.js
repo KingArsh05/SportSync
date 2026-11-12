@@ -9,6 +9,15 @@ import { uploadToCloudinary } from "../utils/cloudinary/cloudinary.js";
 import { Otp } from "../models/Otp.model.js";
 import { otpGenerator, verifyOtp } from "../utils/generator.js";
 import { mailSender } from "../utils/mailSender.js";
+import { Event } from "../models/Events.js";
+
+const roleAccessPoints = (role) => {
+  if (role === "manager") return 4;
+  if (role === "teacher") return 3;
+  if (role === "admin") return 2;
+  if (role === "student") return 1;
+  return 0;
+};
 
 export const getCurrentUser = asyncHandler(async (req, res) => {
   if (!req.user) {
@@ -336,4 +345,29 @@ export const verifyAndUpdateEmail = asyncHandler(async (req, res) => {
   );
 });
 
-
+export const getEvents = asyncHandler(async (req, res) => {
+  if (!req.user) {
+    throw new ApiError(401, "Not authenticated");
+  }
+  const { user } = req;
+  if (roleAccessPoints(user.role) >= 3) {
+    const allEvents = (await Event.find({}).select("-__v").lean()).map(
+      ({ _id, ...event }) => ({
+        ...event,
+        event_id: _id,
+      })
+    );
+    return res
+      .status(200)
+      .json(new ApiResponse(allEvents, "Events fetched successfully!"));
+  } else {
+    const activeEvents = await Event.find({ status: "active" }).select(
+      "-_id -__v"
+    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(activeEvents, "Active events fetched successfully!")
+      );
+  }
+});

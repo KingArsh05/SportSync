@@ -1,3 +1,4 @@
+import { Otp } from "../models/Otp.model.js";
 import { User } from "../models/User.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -36,3 +37,16 @@ export const deleteProvisonlUsers = asyncHandler(async (req, res) => {
     .json(new ApiResponse(user._id, "Users deleted successfully!"));
 });
 
+export const viewAllOtps = asyncHandler(async (req, res) => {
+  if (!req.user) {
+    throw new ApiError(401, "Not authenticated");
+  }
+
+  const allOTPs = await Otp.find({}).select(
+    "-_id email otp otp_type attempts createdAt"
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(allOTPs, "All OTPs fetched successfully!"));
+});

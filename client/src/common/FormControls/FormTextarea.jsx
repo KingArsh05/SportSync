@@ -40,6 +40,7 @@ export function FormTextarea({
   placeholder,
   rules,
   rows = 3,
+  textareaClassName = "",
   optional = false,
   className = "",
   errors: explicitErrors,
@@ -89,7 +90,7 @@ export function FormTextarea({
         rows={rows}
         placeholder={placeholder}
         {...register(fieldName, rules)}
-        className={textareaBase}
+        className={`${textareaBase} ${textareaClassName}`}
       />
 
       {error && (

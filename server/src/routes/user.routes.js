@@ -6,6 +6,7 @@ import {
   upsertAthleteProfile,
   requestEmailUpdateOtp,
   verifyAndUpdateEmail,
+  getEvents
 } from "../controllers/user.controller.js";
 import { requireAdminAccess } from "../middlewares/auth.middleware.js";
 import multer from "multer";
@@ -28,5 +29,7 @@ router
 
 router.route("/request-email-otp").post(requestEmailUpdateOtp);
 router.route("/verify-email-otp").post(verifyAndUpdateEmail);
+
+router.route("/get-events").get(getEvents);
 
 export default router;

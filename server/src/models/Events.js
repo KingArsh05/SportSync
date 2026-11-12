@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 
-// Official GNDEC Sports Merit Marks Matrix based on participation and positions
 export const EVENT_LEVEL_MARKS = {
   "International Level": {
     "1st": 60,
@@ -30,6 +29,61 @@ export const EVENT_LEVEL_MARKS = {
 
 export const EVENT_LEVELS = Object.keys(EVENT_LEVEL_MARKS);
 
+const eventTypeSchema = new mongoose.Schema(
+  {
+    type: {
+      type: String,
+      required: [true, "Event classification type is required"],
+      enum: {
+        values: ["individual", "team"],
+        message: "{VALUE} is not a valid event classification type",
+      },
+      default: "individual",
+    },
+    max_teams: {
+      type: Number,
+      min: [2, "Team event must have at least 2 teams"],
+      validate: {
+        validator: function (val) {
+          if (this.type === "team") {
+            return typeof val === "number" && val >= 2;
+          }
+          return true;
+        },
+        message: "max_teams is required and must be at least 2 for team events",
+      },
+    },
+    max_members: {
+      type: Number,
+      min: [2, "Team must have at least 2 members"],
+      validate: {
+        validator: function (val) {
+          if (this.type === "team") {
+            return typeof val === "number" && val >= 2;
+          }
+          return true;
+        },
+        message:
+          "max_members is required and must be at least 2 for team events",
+      },
+    },
+    max_participants: {
+      type: Number,
+      min: [1, "Max participants must be at least 1"],
+    },
+  },
+  { _id: false }
+);
+
+eventTypeSchema.pre("validate", function () {
+  if (this.type === "individual") {
+    this.max_teams = undefined;
+    this.max_members = undefined;
+  } else if (this.type === "team") {
+    this.max_participants = undefined;
+  }
+});
+
 const eventSchema = new mongoose.Schema(
   {
     event_name: {
@@ -44,6 +98,10 @@ const eventSchema = new mongoose.Schema(
       trim: true,
       maxlength: [500, "Description cannot exceed 500 characters"],
     },
+    event_type: {
+      type: eventTypeSchema,
+      required: [true, "Event type details are required"],
+    },
     event_level: {
       type: String,
       required: [true, "Event level is required"],
@@ -52,12 +110,10 @@ const eventSchema = new mongoose.Schema(
         message: "{VALUE} is not a valid event level",
       },
       default: "Institute Level",
-      index: true,
     },
     event_date: {
       type: Date,
       required: [true, "Event date is required"],
-      index: true,
     },
     event_time: {
       type: String,
@@ -85,14 +141,20 @@ const eventSchema = new mongoose.Schema(
       type: String,
       enum: ["active", "inactive"],
       default: "active",
-      index: true,
+    },
+    announcement: {
+      type: String,
+      default: null,
+    },
+
+    announcement_generated_at: {
+      type: Date,
+      default: null,
     },
   },
   {
     timestamps: true,
     strict: "throw",
-    retainKeyOrder: true
-
   }
 );
 

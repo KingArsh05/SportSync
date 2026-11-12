@@ -347,6 +347,7 @@ try {
       required: [
         "_id",
         "event_name",
+        "event_type",
         "event_level",
         "event_date",
         "event_time",
@@ -368,6 +369,35 @@ try {
           bsonType: ["string", "null"],
           maxLength: 500,
           description: "Event description up to 500 characters",
+        },
+
+        event_type: {
+          bsonType: "object",
+          required: ["type"],
+          properties: {
+            type: {
+              bsonType: "string",
+              enum: ["individual", "team"],
+              description: "Classification ('individual' or 'team')",
+            },
+            max_teams: {
+              bsonType: "int",
+              minimum: 2,
+              description: "Maximum teams allowed for team events",
+            },
+            max_members: {
+              bsonType: "int",
+              minimum: 2,
+              description: "Maximum members per team for team events",
+            },
+            max_participants: {
+              bsonType: ["int", "null"],
+              minimum: 1,
+              description: "Optional participant cap for individual events",
+            },
+          },
+          additionalProperties: false,
+          description: "Event classification and capacity configuration",
         },
 
         event_level: {
@@ -398,6 +428,16 @@ try {
           bsonType: "string",
           enum: ["Male", "Female", "Both"],
           description: "Eligible category for the event",
+        },
+
+        announcement: {
+          bsonType: ["string", "null"],
+          description: "AI-generated event announcement",
+        },
+
+        announcement_generated_at: {
+          bsonType: ["date", "null"],
+          description: "Timestamp when the announcement was generated",
         },
 
         status: {

@@ -16,6 +16,10 @@ import PortalHome from "./components/Portal/PortalHome";
 import AthleteProfile from "./components/Portal/Features/AthleteProfile/AthleteProfile";
 import CreateNewStudent from "./components/Portal/Features/UserManagement/CreatingProvisionalUser/CreateNewStudent";
 import AllUsers from "./components/Portal/Features/UserManagement/AllUsers/AllUsers";
+import CreateEvent from "./components/Portal/Features/EventManagement/CreateEvent";
+import OTPManagement from "./components/Portal/Features/OTPManagement/OTPManagement";
+import DisplayingEvents from "./components/Portal/Features/EventManagement/DisplayingEvents";
+import QRScannerPage from "./components/Portal/Features/EventManagement/QRScannerPage";
 
 function App() {
   return (
@@ -53,7 +57,7 @@ function App() {
                 }
               />
               <Route
-                path="teacher/create-new-provisional-user"
+                path="create-new-provisional-user"
                 element={
                   <ProtectedRoute allowedRoles={["manager", "teacher"]}>
                     <CreateNewStudent />
@@ -61,10 +65,48 @@ function App() {
                 }
               />
               <Route
-                path="admin/users"
+                path="users"
                 element={
-                  <ProtectedRoute allowedRoles={["manager", "teacher", "admin"]}>
+                  <ProtectedRoute
+                    allowedRoles={["manager", "teacher", "admin"]}
+                  >
                     <AllUsers />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="event/create"
+                element={
+                  <ProtectedRoute allowedRoles={["manager", "teacher"]}>
+                    <CreateEvent />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="otp-monitor"
+                element={
+                  <ProtectedRoute allowedRoles={["manager"]}>
+                    <OTPManagement />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="events"
+                element={
+                  <ProtectedRoute
+                    allowedRoles={["manager", "teacher", "admin", "student"]}
+                  >
+                    <DisplayingEvents />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="scanner"
+                element={
+                  <ProtectedRoute
+                    allowedRoles={["manager", "teacher", "admin", "student"]}
+                  >
+                    <QRScannerPage />
                   </ProtectedRoute>
                 }
               />

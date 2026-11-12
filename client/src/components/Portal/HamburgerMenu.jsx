@@ -31,19 +31,19 @@ const menuSections = [
       },
       {
         label: "Users",
-        path: "/portal/admin/users",
+        path: "/portal/users",
         roles: ["Admin", "Teacher", "Manager"],
         icon: UsersIcon,
       },
       {
         label: "Create User (Student)",
-        path: "/portal/teacher/create-new-provisional-user",
+        path: "/portal/create-new-provisional-user",
         roles: ["Teacher", "Manager"],
         icon: AddUserIcon,
       },
       {
         label: "OTP Monitor",
-        path: "/portal/manager/otp-monitor",
+        path: "/portal/otp-monitor",
         roles: ["Manager"],
         icon: OtpIcon,
       },
@@ -60,14 +60,14 @@ const menuSections = [
       },
       {
         label: "Create New Event",
-        path: "/portal/events/create",
+        path: "/portal/event/create",
         roles: ["Teacher", "Manager"],
         icon: AddEventIcon,
       },
       {
         label: "QR Scanner",
-        path: "/portal/admin/scanner",
-        roles: ["Admin", "Teacher", "Manager"],
+        path: "/portal/scanner",
+        roles: ["Student", "Admin", "Teacher", "Manager"],
         icon: QrIcon,
       },
     ],
@@ -83,7 +83,7 @@ const menuSections = [
       },
       {
         label: "Certificate Controls",
-        path: "/portal/manager/certificate-controls",
+        path: "/portal/certificate-controls",
         roles: ["Manager"],
         icon: CertificateControlIcon,
       },
@@ -94,13 +94,13 @@ const menuSections = [
     items: [
       {
         label: "Analytics",
-        path: "/portal/manager/analytics",
+        path: "/portal/analytics",
         roles: ["Teacher", "Manager"],
         icon: AnalyticsIcon,
       },
       {
         label: "Export Data",
-        path: "/portal/manager/export",
+        path: "/portal/data-export",
         roles: ["Teacher", "Manager"],
         icon: ExportIcon,
       },

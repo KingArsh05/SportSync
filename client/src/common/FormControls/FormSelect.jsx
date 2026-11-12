@@ -25,7 +25,6 @@ export default function FormSelect({
   control: explicitControl,
   setValue: explicitSetValue,
   watch: explicitWatch,
-  register: explicitRegister,
   errors: explicitErrors,
   dropdownPlacement = "bottom",
 }) {
@@ -89,7 +88,7 @@ export default function FormSelect({
       >
         <div className="flex items-center justify-between mb-1.5 h-4.5">
           {label && (
-            <label htmlFor={id} className={formControlTokens.label}>
+            <label htmlFor={fieldName} className={formControlTokens.label}>
               {Icon && <Icon className={formControlTokens.labelIcon} />}
               <span>{label}</span>
             </label>
@@ -109,7 +108,8 @@ export default function FormSelect({
               <div className="relative">
                 <button
                   type="button"
-                  id={id}
+                  id={fieldName}
+                  name={fieldName}
                   disabled={disabled}
                   onClick={() => !disabled && setIsOpen((prev) => !prev)}
                   className={buttonBase}
@@ -198,7 +198,7 @@ export default function FormSelect({
     >
       <div className="flex items-center justify-between mb-1.5 h-4.5">
         {label && (
-          <label htmlFor={id} className={formControlTokens.label}>
+          <label htmlFor={fieldName} className={formControlTokens.label}>
             {Icon && <Icon className={formControlTokens.labelIcon} />}
             <span>{label}</span>
           </label>
@@ -208,7 +208,8 @@ export default function FormSelect({
       <div className="relative">
         <button
           type="button"
-          id={id}
+          id={fieldName}
+          name={fieldName}
           disabled={disabled}
           onClick={() => !disabled && setIsOpen((prev) => !prev)}
           className={buttonBase}

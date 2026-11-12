@@ -35,13 +35,19 @@ export function FormNumberStepper({
   max,
   step = 1,
   className = "",
+  placeholder = "0",
+  allowZeroAsUnspecified = false,
+  unspecifiedLabel = "Unspecified (No Limit)",
+  helperText,
+  control: explicitControl,
+  errors: explicitErrors,
 }) {
   const { darkMode } = useTheme();
   const formContext = useFormContext();
 
   const fieldName = name || id;
-  const control = formContext?.control;
-  const errors = formContext?.formState?.errors;
+  const control = explicitControl || formContext?.control;
+  const errors = explicitErrors || formContext?.formState?.errors;
 
   const getNestedError = (obj, path) => {
     if (!obj || !path) return null;
@@ -59,7 +65,7 @@ export function FormNumberStepper({
   return (
     <div className={`w-full relative pb-5 ${className}`}>
       {label && (
-        <label className={`flex items-center gap-1.5 ${labelClass} mb-1.5`}>
+        <label htmlFor={fieldName} className={`flex items-center gap-1.5 ${labelClass} mb-1.5`}>
           {Icon && <Icon className="w-4 h-4 text-[#C18A49] dark:text-[#E9C99B]" />}
           {label}
         </label>
@@ -70,8 +76,12 @@ export function FormNumberStepper({
         control={control}
         rules={rules}
         render={({ field }) => {
+          const val = field.value;
+          const isUnspecified =
+            allowZeroAsUnspecified && (val === 0 || val === "0" || val === "" || val === null || val === undefined);
+
           const currentVal =
-            field.value !== undefined && field.value !== "" ? field.value : "0";
+            val !== undefined && val !== "" && val !== null ? val : 0;
           const num = parseInt(currentVal, 10) || 0;
 
           const increment = () => {
@@ -110,18 +120,25 @@ export function FormNumberStepper({
               </button>
 
               <input
+                id={fieldName}
+                name={fieldName}
                 type="text"
                 inputMode="numeric"
-                value={currentVal}
-                placeholder="0"
+                value={isUnspecified ? unspecifiedLabel : currentVal}
+                placeholder={placeholder}
+                onFocus={(e) => {
+                  if (isUnspecified) {
+                    field.onChange(0);
+                  }
+                  e.target.select();
+                }}
                 onChange={(e) => {
                   const raw = e.target.value.replace(/[^0-9]/g, "");
-                  const stripped = raw.replace(/^0+/, "");
-                  if (stripped === "") {
-                    field.onChange(0);
+                  if (raw === "") {
+                    field.onChange(allowZeroAsUnspecified ? 0 : 0);
                     return;
                   }
-                  const parsed = parseInt(stripped, 10) || 0;
+                  const parsed = parseInt(raw, 10) || 0;
                   if (max !== undefined && parsed > max) {
                     field.onChange(max);
                     return;
@@ -129,7 +146,7 @@ export function FormNumberStepper({
                   field.onChange(parsed);
                 }}
                 className={`flex-1 min-w-0 text-center text-sm font-medium bg-transparent outline-none placeholder:text-[#8E8271] ${
-                  darkMode ? "text-[#F9F6F0]" : "text-[#171717]"
+                  isUnspecified ? "text-[#8E8271] italic text-xs font-semibold" : darkMode ? "text-[#F9F6F0]" : "text-[#171717]"
                 }`}
               />
 
@@ -149,6 +166,10 @@ export function FormNumberStepper({
           );
         }}
       />
+
+      {!error && helperText && (
+        <p className="text-[10px] text-[#8E8271] mt-1 block">{helperText}</p>
+      )}
 
       {error && (
         <p className="absolute bottom-0.5 left-0.5 text-[11px] text-rose-500 font-medium tracking-tight flex items-center gap-1 leading-none">

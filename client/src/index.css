@@ -20,7 +20,7 @@
     --color-arenova-ivory: #F7F4EE;
     --color-arenova-sand: #ECE4D8;
     --color-arenova-taupe: #8C7C67;
-    --color-arenova-glow: rgba(201, 154, 80, 0.25);
+    --color-arenova-glow: #c99a5040;
 
     /* Semantic Theme Tokens */
     --color-brand-primary: #C99A50;
@@ -81,6 +81,28 @@
     font-family: var(--font-heading);
     letter-spacing: -0.025em;
   }
+}
+
+:root {
+  --toastify-toast-width: 340px;
+  --toastify-toast-min-height: 58px;
+  --toastify-toast-padding: 0;
+  --toastify-toast-bd-radius: 12px;
+}
+
+.Toastify__toast {
+  min-height: 58px !important;
+  height: auto !important;
+}
+
+.Toastify__toast-body {
+  align-items: center;
+  flex: 1;
+}
+
+.Toastify__close-button {
+  align-self: center;
+  opacity: 0.65;
 }
 
 /* Custom Animation Keyframes */
@@ -196,6 +218,66 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+/* Toastify Theme Overrides - Arenova Design System */
+.Toastify__toast-container {
+  width: auto !important;
+  max-width: 90vw !important;
+}
+
+@media (min-width: 640px) {
+  .Toastify__toast-container {
+    max-width: 440px !important;
+  }
+}
+
+.Toastify__toast {
+  box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.15) !important;
+}
+
+.Toastify__progress-bar {
+  height: 3px !important;
+}
+
+.Toastify__progress-bar--error {
+  background: #E11D48 !important;
+}
+
+.Toastify__progress-bar--success {
+  background: #C99A50 !important;
+}
+
+.Toastify__progress-bar--info {
+  background: #D6B477 !important;
+}
+
+.Toastify__progress-bar--warning {
+  background: #EAB308 !important;
+}
+
+.Toastify__toast-icon {
+  margin-right: 8px !important;
+  width: 20px !important;
+  flex-shrink: 0 !important;
+}
+
+.Toastify__toast-body {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.Toastify__close-button {
+  top: 50% !important;
+  right: 12px !important;
+  transform: translateY(-50%) !important;
+  opacity: 0.6 !important;
+  transition: opacity 0.15s ease !important;
+  color: inherit !important;
+}
+
+.Toastify__close-button:hover {
+  opacity: 1 !important;
 }
 
 /* Prefers Reduced Motion Safety */

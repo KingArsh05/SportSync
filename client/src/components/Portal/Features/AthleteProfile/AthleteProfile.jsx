@@ -1120,14 +1120,23 @@ export default function AthleteProfile() {
                 register={register}
                 setValue={setValue}
                 watch={watch}
+                minYear={new Date().getFullYear() - 25}
+                maxYear={new Date().getFullYear() - 16}
                 rules={{
                   required: {
                     type: true,
                     message: "Date of birth is required",
                   },
+                  validate: (val) => {
+                    if (!val) return "Date of birth is required";
+                    const birthYear = new Date(val).getFullYear();
+                    const age = new Date().getFullYear() - birthYear;
+                    if (age < 16 || age > 25) {
+                      return "Collegiate athlete must be between 16 and 25 years old";
+                    }
+                    return true;
+                  },
                 }}
-                minAge={16}
-                maxAge={25}
                 errors={errors}
               />
             ) : (
