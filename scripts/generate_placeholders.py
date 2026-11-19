@@ -156,7 +156,7 @@ def generate_desktop_placeholder(filename, title, subsystem, fields, dimensions=
     meta_val_font = get_font(13)
 
     draw.text((cx0 + 60, meta_box_y + 16), "GNDEC COMPLIANCE:", fill=TEXT_WHITE, font=meta_title_font)
-    draw.text((cx0 + 200, meta_box_y + 16), "Physical Education & Sports Dept Policy | B.Tech Minor Project 2026", fill=TEXT_MUTED, font=meta_val_font)
+    draw.text((cx0 + 200, meta_box_y + 16), "Physical Education & Sports Dept Policy | B.Tech Major Project 2026", fill=TEXT_MUTED, font=meta_val_font)
 
     draw.text((cx0 + 60, meta_box_y + 44), "VERIFICATION STATE:", fill=TEXT_WHITE, font=meta_title_font)
     draw.text((cx0 + 200, meta_box_y + 44), "Layout & Viewport Dimensions Pre-allocated. Swap ready for Production UI Build.", fill=ACCENT_CYAN, font=meta_val_font)

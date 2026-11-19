@@ -12,7 +12,7 @@
 
 ## 1. Executive Summary & Objective
 
-The primary objective of this effort is to scaffold and draft a **Preliminary Final Evaluation Report** for the SportSync minor project at Guru Nanak Dev Engineering College (GNDEC), while the development partner prepares the final codebase push. 
+The primary objective of this effort is to scaffold and draft a **Preliminary Final Evaluation Report** for the SportSync major project at Guru Nanak Dev Engineering College (GNDEC), while the development partner prepares the final codebase push. 
 
 Following a strict adversarial audit against the live codebase and GNDEC examination standards:
 1. **Exhaustive Gap Analysis & Ground-Truth Documentation:** A definitive demarcation of what is **Live Implemented Code**, what constitutes **Operational Assumptions / Design Invariants**, and what remains **Mocked / Stubbed / Awaiting Integration**. Identifies exact code deviations (e.g. commented college email regex in `User.model.js`, cookie clearance mismatch in `auth.middleware.js`, unmounted routes).

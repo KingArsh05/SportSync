@@ -1,7 +1,7 @@
 # SportSync: Master Technical Baseline, Assumptions and Gap Audit
 
 > **Document Status:** Authoritative and Verified against Live Codebase  
-> **Evaluation Milestone:** Final Minor Project Evaluation (Academic Year 2026)  
+> **Evaluation Milestone:** Final Major Project Evaluation (Academic Year 2026)  
 > **Target Audience:** Project Examiners, Faculty Mentors (Dr. Kapil Sharma), Client (Ms. Gunjan), and Student Authors.  
 > **Repository Location:** `/Users/balkrishan/Development/SportSync`
 
@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary and Context
 
-This document establishes the technical baseline for the minor project **"College Sports Participation & Performance Record System" (SportSync)** developed for **Guru Nanak Dev Engineering College (GNDEC), Ludhiana**. 
+This document establishes the technical baseline for the major project **"College Sports Participation & Performance Record System" (SportSync)** developed for **Guru Nanak Dev Engineering College (GNDEC), Ludhiana**. 
 
 As the project transitions into the final evaluation phase while final feature branches are finalized, this audit categorizes deliverables into:
 1. **Live Production-Ready Code:** Fully tested, running in Express/MongoDB/React with active controllers, models, and middleware.
@@ -126,4 +126,4 @@ Chapters 5 and 6 distinguish verified test suites from simulation models:
 
 ---
 
-*Technical Baseline and Audit, maintained for GNDEC Minor Project Final Evaluation.*
+*Technical Baseline and Audit, maintained for GNDEC Major Project Final Evaluation.*
