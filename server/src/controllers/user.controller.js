@@ -371,3 +371,8 @@ export const getEvents = asyncHandler(async (req, res) => {
       );
   }
 });
+
+export const registerStudentInEvent = asyncHandler(async (req, res) => {
+  const { event_id, event_name, generated_at } = req.body;
+  console.log({ body: req.body });
+});

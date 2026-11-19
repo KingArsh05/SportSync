@@ -10,6 +10,7 @@ import {
   QrScanCodeIcon,
   AlertCircleIcon,
 } from "../../../../icons/Portal/EventsIcons";
+import axios from "axios";
 
 const roleAccessPoints = (role) => {
   if (role === "manager") return 4;
@@ -19,7 +20,8 @@ const roleAccessPoints = (role) => {
   return 0;
 };
 
-const SCANNER_CONTAINER_ID = "arenova-qr-reader";
+const SCANNER_CONTAINER_ID = "sportsync-qr-reader";
+const API_URL = import.meta.env.VITE_API_URL;
 
 export default function QRScannerPage() {
   const { user } = useAuth();
@@ -46,7 +48,7 @@ export default function QRScannerPage() {
   const isMountedRef = useRef(true);
 
   // Stable scan handler (uses modeRef so callback identity remains invariant across renders)
-  const handleScanSuccess = useCallback((decodedText) => {
+  const handleScanSuccess = useCallback(async (decodedText) => {
     try {
       let parsedPayload = null;
       try {
@@ -55,12 +57,15 @@ export default function QRScannerPage() {
         parsedPayload = { raw: decodedText };
       }
 
-      console.log("[QR Scanner] Decoded QR Code:", {
-        mode: modeRef.current,
-        payload: parsedPayload,
-      });
+      const response = await axios.post(
+        `${API_URL}/user/scan/event-registration`,
+        parsedPayload,
+        {
+          withCredintial: true,
+        },
+      );
 
-      // API call integration point for student registration or staff attendance marking
+      console.log({ response });
     } catch (err) {
       console.error("[QR Scanner] Scan payload processing error:", err);
     }
@@ -87,7 +92,9 @@ export default function QRScannerPage() {
     } catch (err) {
       console.error("[QR Scanner] Error stopping camera:", err);
       if (isMountedRef.current) {
-        setCameraError("Camera failed to stop cleanly. Please refresh the page if issues persist.");
+        setCameraError(
+          "Camera failed to stop cleanly. Please refresh the page if issues persist.",
+        );
         setStatus("error");
       }
     } finally {
@@ -114,7 +121,7 @@ export default function QRScannerPage() {
         { facingMode: "environment" },
         { fps: 15, aspectRatio: 1.0 },
         handleScanSuccess,
-        () => {} // ignore non-decode frames
+        () => {}, // ignore non-decode frames
       );
 
       if (!isMountedRef.current) {
@@ -161,19 +168,34 @@ export default function QRScannerPage() {
         try {
           await html5QrCodeRef.current.clear();
         } catch (cleanupErr) {
-          console.warn("[QR Scanner] Error clearing failed startup instance:", cleanupErr);
+          console.warn(
+            "[QR Scanner] Error clearing failed startup instance:",
+            cleanupErr,
+          );
         }
         html5QrCodeRef.current = null;
       }
 
       if (isMountedRef.current) {
         const msg = err?.message || String(err);
-        if (msg.includes("Permission denied") || err?.name === "NotAllowedError") {
-          setCameraError("Camera permission denied. Please allow camera access in your browser settings.");
-        } else if (msg.includes("No cameras detected") || msg.includes("NotFoundError")) {
-          setCameraError("No camera detected on this device. Please connect a camera or verify device permissions.");
+        if (
+          msg.includes("Permission denied") ||
+          err?.name === "NotAllowedError"
+        ) {
+          setCameraError(
+            "Camera permission denied. Please allow camera access in your browser settings.",
+          );
+        } else if (
+          msg.includes("No cameras detected") ||
+          msg.includes("NotFoundError")
+        ) {
+          setCameraError(
+            "No camera detected on this device. Please connect a camera or verify device permissions.",
+          );
         } else {
-          setCameraError(msg || "Failed to start camera. Please check camera permissions.");
+          setCameraError(
+            msg || "Failed to start camera. Please check camera permissions.",
+          );
         }
         setIsFeedReady(false);
         setStatus("error");
@@ -193,9 +215,12 @@ export default function QRScannerPage() {
         const scanner = html5QrCodeRef.current;
         html5QrCodeRef.current = null;
         if (scanner.isScanning) {
-          scanner.stop().catch(() => {}).finally(() => {
-            scanner.clear().catch(() => {});
-          });
+          scanner
+            .stop()
+            .catch(() => {})
+            .finally(() => {
+              scanner.clear().catch(() => {});
+            });
         } else {
           scanner.clear().catch(() => {});
         }
@@ -230,13 +255,15 @@ export default function QRScannerPage() {
               {isStudent
                 ? "Student Registration"
                 : mode === "register"
-                ? "Event Registration Mode"
-                : "Attendance Check-In Mode"}
+                  ? "Event Registration Mode"
+                  : "Attendance Check-In Mode"}
             </span>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
               <span
                 className={`size-1.5 rounded-full ${
-                  isScanningOrStopping ? "bg-emerald-500 animate-pulse" : "bg-stone-400"
+                  isScanningOrStopping
+                    ? "bg-emerald-500 animate-pulse"
+                    : "bg-stone-400"
                 }`}
               />
               {isScanningOrStopping ? "Live Camera" : "Camera Idle"}
@@ -246,8 +273,8 @@ export default function QRScannerPage() {
             {isStudent
               ? "Scan the official event QR pass projected at the venue to register for solo sports or as team captain."
               : mode === "register"
-              ? "Scan published tournament QR passes to test registration capture."
-              : "Verify athlete physical presence and check-in rosters on the field."}
+                ? "Scan published tournament QR passes to test registration capture."
+                : "Verify athlete physical presence and check-in rosters on the field."}
           </p>
         </div>
 
@@ -305,15 +332,15 @@ export default function QRScannerPage() {
                   {isScanningOrStopping
                     ? "Camera Active"
                     : status === "error"
-                    ? "Camera Offline"
-                    : "Camera Idle"}
+                      ? "Camera Offline"
+                      : "Camera Idle"}
                 </span>
                 <span className="text-[10px] text-[#8E8271] block">
                   {isScanningOrStopping
                     ? "Align QR inside the box"
                     : status === "error"
-                    ? "Action required to activate"
-                    : "Ready to activate feed"}
+                      ? "Action required to activate"
+                      : "Ready to activate feed"}
                 </span>
               </div>
             </div>
@@ -327,8 +354,8 @@ export default function QRScannerPage() {
                 isScanningOrStopping
                   ? "border border-rose-500/30 bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
                   : status === "error"
-                  ? "bg-amber-600 text-white shadow-sm hover:bg-amber-700"
-                  : "bg-[#825329] text-white shadow-sm hover:bg-[#6c4320] dark:bg-[#C18A49] dark:text-[#171717] dark:hover:bg-[#d69c57]"
+                    ? "bg-amber-600 text-white shadow-sm hover:bg-amber-700"
+                    : "bg-[#825329] text-white shadow-sm hover:bg-[#6c4320] dark:bg-[#C18A49] dark:text-[#171717] dark:hover:bg-[#d69c57]"
               }`}
             >
               {isScanningOrStopping ? (
@@ -373,7 +400,9 @@ export default function QRScannerPage() {
               <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#F9F6F0]/90 dark:bg-[#171513]/90 backdrop-blur-xs">
                 <div className="size-10 rounded-full border-3 border-[#825329] dark:border-[#C18A49] border-t-transparent animate-spin" />
                 <span className="mt-3 text-xs font-bold text-[#171717] dark:text-[#F9F6F0] tracking-wide">
-                  {status === "starting" ? "Initializing Camera Feed..." : "Releasing Camera Hardware..."}
+                  {status === "starting"
+                    ? "Initializing Camera Feed..."
+                    : "Releasing Camera Hardware..."}
                 </span>
               </div>
             )}
@@ -385,7 +414,9 @@ export default function QRScannerPage() {
                   <QrScanCodeIcon className="size-8 text-[#825329] dark:text-[#E9C99B]" />
                 </div>
                 <h3 className="mt-4 font-['Outfit'] font-black text-lg text-[#171717] dark:text-[#F9F6F0]">
-                  {status === "error" ? "Camera Setup Required" : "Camera Ready"}
+                  {status === "error"
+                    ? "Camera Setup Required"
+                    : "Camera Ready"}
                 </h3>
                 <p className="mt-1.5 max-w-sm text-xs font-medium text-[#8E8271] leading-relaxed">
                   {status === "error"

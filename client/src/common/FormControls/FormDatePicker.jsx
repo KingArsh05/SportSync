@@ -127,7 +127,17 @@ function parseDateInput(str) {
  * - Custom month & year jump dropdowns.
  * - Stores clean ISO `YYYY-MM-DD` string in React Hook Form.
  */
-export function FormDatePicker({
+// Helper subcomponent to safely isolate useWatch only when a valid control object exists
+function WatchedDatePickerValue({ control, name, defaultValue, children }) {
+  const watchedValue = useWatch({
+    control,
+    name,
+    defaultValue: defaultValue || "",
+  });
+  return children(watchedValue);
+}
+
+function FormDatePickerInner({
   name,
   id,
   label,
@@ -137,25 +147,14 @@ export function FormDatePicker({
   disabled = false,
   minYear,
   maxYear,
-  errors: explicitErrors,
-  register: explicitRegister,
-  setValue: explicitSetValue,
-  watch: explicitWatch,
-  control: explicitControl,
+  rawValue = "",
+  errors,
+  register,
+  setValue,
   helperText,
 }) {
   const { darkMode } = useTheme();
-  const formContext = useFormContext();
-
   const fieldName = name || id;
-  const register = explicitRegister || formContext?.register;
-  const setValue = explicitSetValue || formContext?.setValue;
-  const control = explicitControl || formContext?.control;
-  const errors = explicitErrors || formContext?.formState?.errors;
-
-  // Use hook-safe fallback if control is supplied, else fall back to watch
-  const watchedValue = useWatch({ control, name: fieldName, disabled: !control });
-  const rawValue = explicitWatch ? explicitWatch(fieldName) : watchedValue || "";
 
   const getNestedError = (obj, path) => {
     if (!obj || !path) return null;
@@ -638,6 +637,52 @@ export function FormDatePicker({
       )}
     </div>
   );
+}
+
+export function FormDatePicker({
+  watch: explicitWatch,
+  control: explicitControl,
+  register: explicitRegister,
+  setValue: explicitSetValue,
+  errors: explicitErrors,
+  defaultValue = "",
+  ...rest
+}) {
+  const formContext = useFormContext();
+  const fieldName = rest.name || rest.id;
+  const control = explicitControl || formContext?.control;
+  const register = explicitRegister || formContext?.register;
+  const setValue = explicitSetValue || formContext?.setValue;
+  const errors = explicitErrors || formContext?.formState?.errors;
+
+  const baseProps = {
+    ...rest,
+    register,
+    setValue,
+    errors,
+  };
+
+  // If control is available from props or FormProvider, safely watch using subcomponent
+  if (control) {
+    return (
+      <WatchedDatePickerValue
+        control={control}
+        name={fieldName}
+        defaultValue={defaultValue}
+      >
+        {(watchedValue) => {
+          const rawValue = explicitWatch
+            ? explicitWatch(fieldName)
+            : watchedValue || defaultValue;
+          return <FormDatePickerInner {...baseProps} rawValue={rawValue} />;
+        }}
+      </WatchedDatePickerValue>
+    );
+  }
+
+  // Fallback when control is not provided: read from watch or defaultValue without calling useWatch
+  const rawValue = explicitWatch ? explicitWatch(fieldName) : defaultValue;
+  return <FormDatePickerInner {...baseProps} rawValue={rawValue} />;
 }
 
 export default FormDatePicker;

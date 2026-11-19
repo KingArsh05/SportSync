@@ -1119,6 +1119,7 @@ export default function AthleteProfile() {
                 id="date_of_birth"
                 register={register}
                 setValue={setValue}
+                control={control}
                 watch={watch}
                 minYear={new Date().getFullYear() - 25}
                 maxYear={new Date().getFullYear() - 16}
