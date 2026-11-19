@@ -7,8 +7,6 @@ import {
   StopCameraIcon,
   UserRegisterIcon,
   CheckCircleVerifyIcon,
-  CheckmarkSuccessIcon,
-  CloseIcon,
   QrScanCodeIcon,
   AlertCircleIcon,
 } from "../../../../icons/Portal/EventsIcons";
@@ -39,8 +37,8 @@ export default function QRScannerPage() {
 
   // Scanner status: "idle" | "starting" | "scanning" | "stopping" | "error"
   const [status, setStatus] = useState("idle");
+  const [isFeedReady, setIsFeedReady] = useState(false);
   const [cameraError, setCameraError] = useState(null);
-  const [lastScannedResult, setLastScannedResult] = useState(null);
 
   // Synchronous lifecycle refs
   const html5QrCodeRef = useRef(null);
@@ -57,18 +55,12 @@ export default function QRScannerPage() {
         parsedPayload = { raw: decodedText };
       }
 
-      if (isMountedRef.current) {
-        setLastScannedResult({
-          id: Date.now(),
-          timestamp: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-          }),
-          mode: modeRef.current,
-          payload: parsedPayload,
-        });
-      }
+      console.log("[QR Scanner] Decoded QR Code:", {
+        mode: modeRef.current,
+        payload: parsedPayload,
+      });
+
+      // API call integration point for student registration or staff attendance marking
     } catch (err) {
       console.error("[QR Scanner] Scan payload processing error:", err);
     }
@@ -78,7 +70,10 @@ export default function QRScannerPage() {
   const stopScanner = useCallback(async () => {
     if (isTransitioningRef.current || !html5QrCodeRef.current) return;
     isTransitioningRef.current = true;
-    if (isMountedRef.current) setStatus("stopping");
+    if (isMountedRef.current) {
+      setStatus("stopping");
+      setIsFeedReady(false);
+    }
 
     const scanner = html5QrCodeRef.current;
     html5QrCodeRef.current = null;
@@ -107,8 +102,8 @@ export default function QRScannerPage() {
 
     if (isMountedRef.current) {
       setStatus("starting");
+      setIsFeedReady(false);
       setCameraError(null);
-      setLastScannedResult(null);
     }
 
     try {
@@ -129,7 +124,35 @@ export default function QRScannerPage() {
         return;
       }
 
-      setStatus("scanning");
+      // Detect when video surface has actually received its initial hardware frame
+      const containerEl = document.getElementById(SCANNER_CONTAINER_ID);
+      const videoEl = containerEl?.querySelector("video");
+
+      if (videoEl && videoEl.readyState < 2) {
+        // Wait for first rendered frame before revealing video to avoid blank/white frame flash
+        await new Promise((resolve) => {
+          let resolved = false;
+          const onFrameReady = () => {
+            if (!resolved) {
+              resolved = true;
+              videoEl.removeEventListener("loadeddata", onFrameReady);
+              videoEl.removeEventListener("canplay", onFrameReady);
+              videoEl.removeEventListener("playing", onFrameReady);
+              resolve();
+            }
+          };
+          videoEl.addEventListener("loadeddata", onFrameReady, { once: true });
+          videoEl.addEventListener("canplay", onFrameReady, { once: true });
+          videoEl.addEventListener("playing", onFrameReady, { once: true });
+          // Fallback safety timeout so camera never hangs
+          setTimeout(onFrameReady, 400);
+        });
+      }
+
+      if (isMountedRef.current) {
+        setStatus("scanning");
+        setIsFeedReady(true);
+      }
     } catch (err) {
       console.error("[QR Scanner] Failed to start camera:", err);
 
@@ -152,6 +175,7 @@ export default function QRScannerPage() {
         } else {
           setCameraError(msg || "Failed to start camera. Please check camera permissions.");
         }
+        setIsFeedReady(false);
         setStatus("error");
       }
     } finally {
@@ -180,7 +204,6 @@ export default function QRScannerPage() {
   }, []);
 
   // Derived button helper states
-  const isScanning = status === "scanning";
   const isBusy = status === "starting" || status === "stopping";
   const isScanningOrStopping = status === "scanning" || status === "stopping";
 
@@ -235,9 +258,8 @@ export default function QRScannerPage() {
               type="button"
               onClick={() => {
                 setMode("register");
-                setLastScannedResult(null);
               }}
-              className={`relative z-10 flex items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-bold transition-all duration-200 cursor-pointer ${
+              className={`relative z-10 flex items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-bold cursor-pointer ${
                 mode === "register"
                   ? "bg-[#825329] text-white shadow-md dark:bg-[#C18A49] dark:text-[#171717]"
                   : "text-[#7B6E5F] hover:text-[#171717] dark:text-[#A69888] dark:hover:text-[#F9F6F0]"
@@ -251,9 +273,8 @@ export default function QRScannerPage() {
               type="button"
               onClick={() => {
                 setMode("attendance");
-                setLastScannedResult(null);
               }}
-              className={`relative z-10 flex items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-bold transition-all duration-200 cursor-pointer ${
+              className={`relative z-10 flex items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-bold cursor-pointer ${
                 mode === "attendance"
                   ? "bg-[#825329] text-white shadow-md dark:bg-[#C18A49] dark:text-[#171717]"
                   : "text-[#7B6E5F] hover:text-[#171717] dark:text-[#A69888] dark:hover:text-[#F9F6F0]"
@@ -268,7 +289,7 @@ export default function QRScannerPage() {
 
       {/* ── Main Viewport Layout (Centered, Balanced & Premium) ── */}
       <div className="w-full max-w-2xl mx-auto flex flex-col gap-6">
-        <div className="relative rounded-3xl border border-[#D8CCBD]/80 bg-white p-5 sm:p-7 shadow-[0_4px_24px_rgba(41,37,34,0.04)] transition-all dark:border-[#C18A49]/20 dark:bg-[#202020]">
+        <div className="relative rounded-3xl border border-[#D8CCBD]/80 bg-white p-5 sm:p-7 shadow-[0_4px_24px_rgba(41,37,34,0.04)] dark:border-[#C18A49]/20 dark:bg-[#202020]">
           {/* Top Bar: Feed Status & Single Unified Status-Driven Action Button */}
           <div className="flex items-center justify-between pb-4 border-b border-[#D8CCBD]/40 dark:border-white/5">
             <div className="flex items-center gap-2.5">
@@ -302,7 +323,7 @@ export default function QRScannerPage() {
               type="button"
               onClick={isScanningOrStopping ? stopScanner : startScanner}
               disabled={isBusy}
-              className={`w-38 h-10 inline-flex items-center justify-center gap-2 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`w-38 h-10 inline-flex items-center justify-center gap-2 rounded-xl text-xs font-bold cursor-pointer active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed ${
                 isScanningOrStopping
                   ? "border border-rose-500/30 bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
                   : status === "error"
@@ -331,11 +352,13 @@ export default function QRScannerPage() {
             {/* HTML5 QR Container: Full square coverage */}
             <div
               id={SCANNER_CONTAINER_ID}
-              className="size-full overflow-hidden [&_video]:size-full [&_video]:object-cover [&_canvas]:hidden"
+              className={`size-full overflow-hidden [&_video]:size-full [&_video]:object-cover [&_canvas]:hidden ${
+                isFeedReady ? "opacity-100" : "opacity-0"
+              }`}
             />
 
             {/* Custom Viewfinder Corner Brackets Overlay */}
-            {isScanning && (
+            {isFeedReady && (
               <div className="pointer-events-none absolute inset-6 sm:inset-8">
                 <div className="absolute top-0 left-0 size-8 border-t-3 border-l-3 border-[#C18A49] dark:border-[#E9C99B] rounded-tl-lg" />
                 <div className="absolute top-0 right-0 size-8 border-t-3 border-r-3 border-[#C18A49] dark:border-[#E9C99B] rounded-tr-lg" />
@@ -347,17 +370,17 @@ export default function QRScannerPage() {
 
             {/* Busy State Overlay */}
             {isBusy && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-black/25 backdrop-blur-xs">
-                <div className="size-10 rounded-full border-3 border-[#C18A49] border-t-transparent animate-spin" />
-                <span className="mt-3 text-xs font-bold text-white tracking-wide">
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#F9F6F0]/90 dark:bg-[#171513]/90 backdrop-blur-xs">
+                <div className="size-10 rounded-full border-3 border-[#825329] dark:border-[#C18A49] border-t-transparent animate-spin" />
+                <span className="mt-3 text-xs font-bold text-[#171717] dark:text-[#F9F6F0] tracking-wide">
                   {status === "starting" ? "Initializing Camera Feed..." : "Releasing Camera Hardware..."}
                 </span>
               </div>
             )}
 
             {/* Idle State Experience */}
-            {!isScanning && !isBusy && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+            {!isFeedReady && !isBusy && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#F9F6F0] dark:bg-[#171513]">
                 <div className="flex size-16 items-center justify-center rounded-2xl border border-[#D8CCBD] bg-white shadow-xs dark:border-[#C18A49]/30 dark:bg-[#202020]">
                   <QrScanCodeIcon className="size-8 text-[#825329] dark:text-[#E9C99B]" />
                 </div>
@@ -382,59 +405,6 @@ export default function QRScannerPage() {
               </div>
             )}
           </div>
-
-          {/* Instant Scan Feedback Toast */}
-          {lastScannedResult && (
-            <div className="mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-50/80 p-4 shadow-sm dark:border-emerald-500/20 dark:bg-emerald-950/30 transition-all">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-xs">
-                    <CheckmarkSuccessIcon className="size-4" />
-                  </div>
-                  <div>
-                    <h4 className="font-['Outfit'] font-bold text-sm text-emerald-900 dark:text-emerald-300">
-                      QR Code Captured Successfully
-                    </h4>
-                    <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                      {lastScannedResult.payload?.event_name ||
-                        lastScannedResult.payload?.action ||
-                        "Event Pass"}{" "}
-                      · {lastScannedResult.timestamp}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setLastScannedResult(null)}
-                  className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300 transition-colors cursor-pointer"
-                  title="Dismiss"
-                >
-                  <CloseIcon className="size-4" />
-                </button>
-              </div>
-
-              {/* Payload Details for Staff Only */}
-              {!isStudent && (
-                <div className="mt-3 pt-3 border-t border-emerald-500/20 space-y-1 font-mono text-[11px]">
-                  {Object.entries(lastScannedResult.payload || {}).map(
-                    ([key, value]) => (
-                      <div key={key} className="flex justify-between gap-2">
-                        <span className="text-[#8E8271] uppercase text-[10px]">
-                          {key}:
-                        </span>
-                        <span className="font-semibold text-emerald-900 dark:text-emerald-200 truncate max-w-[70%]">
-                          {typeof value === "object"
-                            ? JSON.stringify(value)
-                            : String(value)}
-                        </span>
-                      </div>
-                    ),
-                  )}
-                </div>
-              )}
-            </div>
-          )}
 
           {/* Quick Guidance Instructions */}
           <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#D8CCBD]/60 bg-[#F9F6F0] p-3.5 text-xs text-[#8E8271] dark:border-[#C18A49]/20 dark:bg-[#1A1815]">

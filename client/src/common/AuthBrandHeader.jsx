@@ -17,11 +17,11 @@ export default function AuthBrandHeader({
 
   return (
     <div className={`flex flex-col items-center text-center ${className}`}>
-      {/* 1. Centered 3D Flippable Crest: ARENOVA (Front) <-> GNDEC Seal (Back) with Instagram Aura */}
+      {/* 1. Centered 3D Flippable Crest: SportSync (Front) <-> GNDEC Seal (Back) with Instagram Aura */}
       <Link
         to="/"
         className="mb-3.5 group relative inline-flex items-center justify-center cursor-pointer [perspective:1000px] focus:outline-none select-none"
-        aria-label="ARENOVA Sports Portal Homepage"
+        aria-label="SportSync Portal Homepage"
       >
         {/* Cinematic Athletic Neon Glow Aura (Brand Cyan -> Electric Blue -> Violet -> Neon Magenta) */}
         <div
@@ -39,7 +39,7 @@ export default function AuthBrandHeader({
         <div
           className="relative w-15 h-15 rounded-full transition-transform duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]"
         >
-          {/* FRONT FACE: ARENOVA Logo */}
+          {/* FRONT FACE: SportSync Logo */}
           <div
             className={`absolute inset-0 w-full h-full rounded-full border flex items-center justify-center p-2 [backface-visibility:hidden] transition-colors duration-300 ${
               darkMode
@@ -48,8 +48,8 @@ export default function AuthBrandHeader({
             }`}
           >
             <img
-              src="/logo.png"
-              alt="ARENOVA Logo"
+              src="/SportSyncLogo.png"
+              alt="SportSync Logo"
               className="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
             />
           </div>
@@ -71,15 +71,15 @@ export default function AuthBrandHeader({
         </div>
       </Link>
 
-      {/* 2. Main Brand Title: ARENOVA */}
+      {/* 2. Main Brand Title: SportSync */}
       <h2
         className={`font-black text-2xl sm:text-[28px] tracking-tight font-['Outfit'] bg-linear-to-r ${
           darkMode
             ? "from-cyan-400 via-blue-400 to-purple-400 drop-shadow-[0_2px_12px_rgba(6,182,212,0.25)]"
             : "from-[#00b4d8] via-[#0077b6] to-[#7209b7]"
-        } bg-clip-text text-transparent leading-tight uppercase`}
+        } bg-clip-text text-transparent leading-tight`}
       >
-        ARENOVA
+        SportSync
       </h2>
 
       {/* 3. Institution & Ecosystem Role: Year-Round GNDEC Sports Portal */}

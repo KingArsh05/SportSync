@@ -122,8 +122,8 @@ export default function PortalLayout() {
                 aria-label="Go to portal home"
               >
                 <img
-                  src="/logo.png"
-                  alt="ARENOVA Logo"
+                  src="/SportSyncLogo.png"
+                  alt="SportSync Logo"
                   onError={(e) => {
                     e.currentTarget.src = "/favicon.svg";
                   }}
@@ -137,7 +137,7 @@ export default function PortalLayout() {
                         darkMode ? "text-[#E9C99B]" : "text-[#171717]"
                       }`}
                     >
-                      ARENOVA
+                      SportSync
                     </span>
                     <span
                       className={`hidden xs:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wider uppercase ${

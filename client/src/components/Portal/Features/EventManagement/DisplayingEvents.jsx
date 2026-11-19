@@ -511,7 +511,7 @@ export default function DisplayingEvents() {
                   </div>
 
                   {/* ── Participation Quotas (Standardized Height Box) ── */}
-                  <div className="relative mt-3.5 rounded-xl border border-[#D8CCBD]/60 pl-3 pr-11 py-2.5 bg-white/60 dark:bg-[#1E1B18]/60 dark:border-[#C18A49]/20 min-h-[54px] flex flex-col justify-center">
+                  <div className="relative mt-3.5 rounded-xl border border-[#D8CCBD]/60 pl-3 pr-11 py-2.5 bg-white/60 dark:bg-[#1E1B18]/60 dark:border-[#C18A49]/20 min-h-13.5 flex flex-col justify-center">
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-[#8E8271]">
                       Participation Limits
                     </span>

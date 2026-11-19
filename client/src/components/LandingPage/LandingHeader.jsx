@@ -86,16 +86,16 @@ export default function LandingHeader() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
-          {/* 1. Official Arenova Brand Logo with subtle gradient */}
+          {/* 1. Official SportSync Brand Logo with subtle gradient */}
           <Link
             to="/"
-            aria-label="Arenova Sports Home"
+            aria-label="SportSync Home"
             className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-lg"
           >
             <div className="relative w-10 h-10 shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <img
-                src="logo.png"
-                alt="Arenova Sports Logo"
+                src="/SportSyncLogo.png"
+                alt="SportSync Logo"
                 width={40}
                 height={40}
                 loading="eager"
@@ -110,7 +110,7 @@ export default function LandingHeader() {
                   : "from-slate-950 via-slate-800 to-cyan-600"
               } bg-clip-text text-transparent`}
             >
-              ARENOVA
+              SportSync
             </span>
           </Link>
 

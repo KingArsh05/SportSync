@@ -252,8 +252,8 @@ export default function HamburgerMenu({
             {/* Brand Logo without frame */}
             <div className="relative mb-2.5 flex items-center justify-center">
               <img
-                src="/logo.png"
-                alt="ARENOVA Logo"
+                src="/SportSyncLogo.png"
+                alt="SportSync Logo"
                 className="h-16 sm:h-18 w-auto object-contain select-none drop-shadow-sm"
                 onError={(e) => {
                   e.currentTarget.src = "/favicon.svg";
@@ -267,7 +267,7 @@ export default function HamburgerMenu({
                 darkMode ? "text-[#E9C99B]" : "text-[#26231F]"
               }`}
             >
-              ARENOVA
+              SportSync
             </h2>
 
             {/* Subtitle */}

@@ -74,11 +74,11 @@ export default function Step3Success() {
       <div className="relative z-10 flex flex-col items-center text-center">
         {/* Dual Brand & Victory Header: 3D Flippable Crest + Celebration Ring */}
         <div className="flex items-center justify-center gap-4 sm:gap-5 mb-4">
-          {/* 1. 3D Flippable Crest (ARENOVA <-> GNDEC Seal) with Instagram Aura */}
+          {/* 1. 3D Flippable Crest (SportSync <-> GNDEC Seal) with Instagram Aura */}
           <Link
             to="/"
             className="group relative inline-flex items-center justify-center cursor-pointer perspective-[1000px] focus:outline-none select-none"
-            aria-label="ARENOVA Sports Portal Homepage"
+            aria-label="SportSync Portal Homepage"
             title="Hover to flip logo"
           >
             {/* Cinematic Neon Glow Aura */}
@@ -93,7 +93,7 @@ export default function Step3Success() {
             />
             {/* Coin Flipper Container */}
             <div className="relative w-14 h-14 rounded-full transition-transform duration-700 transform-3d group-hover:transform-[rotateY(180deg)] shadow-lg">
-              {/* Front: ARENOVA Logo */}
+              {/* Front: SportSync Logo */}
               <div
                 className={`absolute inset-0 w-full h-full rounded-full border flex items-center justify-center p-2 backface-hidden transition-colors duration-300 ${
                   darkMode
@@ -102,8 +102,8 @@ export default function Step3Success() {
                 }`}
               >
                 <img
-                  src="/logo.png"
-                  alt="ARENOVA Logo"
+                  src="/SportSyncLogo.png"
+                  alt="SportSync Logo"
                   className="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
@@ -189,15 +189,15 @@ export default function Step3Success() {
           </div>
         </div>
 
-        {/* Brand Title: ARENOVA */}
+        {/* Brand Title: SportSync */}
         <h2
           className={`font-black text-2xl sm:text-[26px] tracking-tight font-['Outfit'] bg-linear-to-r ${
             darkMode
               ? "from-cyan-400 via-blue-400 to-purple-400 drop-shadow-[0_2px_12px_rgba(6,182,212,0.25)]"
               : "from-[#00b4d8] via-[#0077b6] to-[#7209b7]"
-          } bg-clip-text text-transparent leading-tight uppercase`}
+          } bg-clip-text text-transparent leading-tight`}
         >
-          ARENOVA
+          SportSync
         </h2>
 
         {/* Institution & Ecosystem Role */}
@@ -310,7 +310,7 @@ export default function Step3Success() {
           onClick={safeRedirect}
           className="w-full py-3.5 sm:py-4 px-6 rounded-xl font-bold text-sm sm:text-base tracking-wide text-white bg-linear-to-r from-[#00b4d8] via-[#0077b6] to-[#7209b7] hover:shadow-[0_10px_25px_rgba(0,180,216,0.35)] hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
         >
-          <span>Go to ARENOVA Portal</span>
+          <span>Go to SportSync Portal</span>
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
           </svg>

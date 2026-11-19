@@ -54,8 +54,8 @@ export default function PortalHeader({ onToggleSidebar }) {
           <div className="flex items-center gap-2 sm:gap-3 select-none min-w-0">
             {/* Logo Emblem Icon */}
             <img
-              src="/logo.png"
-              alt="ARENOVA Logo"
+              src="/SportSyncLogo.png"
+              alt="SportSync Logo"
               className="h-8 sm:h-11 w-auto object-contain select-none shrink-0"
               onError={(e) => {
                 e.currentTarget.src = "/favicon.svg";
@@ -69,7 +69,7 @@ export default function PortalHeader({ onToggleSidebar }) {
                   darkMode ? "text-white" : "text-slate-900"
                 }`}
               >
-                ARENOVA
+                SportSync
               </span>
               <span
                 className={`text-[10px] sm:text-xs font-semibold tracking-tight mt-0.5 truncate hidden xs:inline sm:inline ${

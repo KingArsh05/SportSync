@@ -137,7 +137,7 @@ export default function ORPopup({ isOpen, onClose, data }) {
         </div>
 
         {/* Instructional Box (Locked identical height for both solo and team events) */}
-        <div className="mt-4 rounded-xl border border-[#D8CCBD]/60 bg-[#F9F6F0] p-3 text-left dark:border-[#C18A49]/20 dark:bg-[#202020] min-h-[70px] sm:min-h-[66px] flex items-center">
+        <div className="mt-4 rounded-xl border border-[#D8CCBD]/60 bg-[#F9F6F0] p-3 text-left dark:border-[#C18A49]/20 dark:bg-[#202020] min-h-17.5 sm:min-h-16.5 flex items-center">
           <div className="flex items-start gap-2 w-full">
             <svg
               className="size-4 shrink-0 mt-0.5 text-[#825329] dark:text-[#E9C99B]"

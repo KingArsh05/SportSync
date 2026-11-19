@@ -22,7 +22,7 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
         phase="authenticating"
         title="Authenticating your session"
         description="Verifying your credentials and preparing your workspace..."
-        identity={user?.username || "Arenova"}
+        identity={user?.username || "SportSync"}
         identityType={user?.username ? "user" : "module"}
         variant="fullscreen"
       />

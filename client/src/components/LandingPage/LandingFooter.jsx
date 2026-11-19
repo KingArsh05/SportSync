@@ -19,8 +19,8 @@ export default function LandingFooter() {
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-3">
               <img
-                src="logo.png"
-                alt="Guru Nanak Dev Engineering College Official Sports Logo"
+                src="/SportSyncLogo.png"
+                alt="SportSync Official Sports Logo"
                 width={36}
                 height={36}
                 loading="lazy"
@@ -33,7 +33,7 @@ export default function LandingFooter() {
                     darkMode ? "text-white" : "text-slate-900"
                   }`}
                 >
-                  ARENOVA
+                  SportSync
                 </span>
                 <span className="text-[10px] uppercase tracking-wider font-semibold text-cyan-500">
                   College Sports • GNDEC

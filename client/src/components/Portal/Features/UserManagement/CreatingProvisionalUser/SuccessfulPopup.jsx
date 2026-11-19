@@ -34,7 +34,7 @@ export default function SuccessfulPopup({ credentials, onClose }) {
 
   const handleCopyAll = async () => {
     const textBlock = [
-      `ARENOVA — PROVISIONAL STUDENT CREDENTIALS`,
+      `SPORTSYNC — PROVISIONAL STUDENT CREDENTIALS`,
       `Username: ${credentials?.username || ""}`,
       `Temporary Email: ${credentials?.email || ""}`,
       `Temporary Password: ${credentials?.password || ""}`,

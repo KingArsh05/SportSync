@@ -21,7 +21,7 @@ export default function LoadingExperience({
   phase = "loading",
   title = "Loading...",
   description = "Please wait while we retrieve your information...",
-  identity = "ARENOVA",
+  identity = "SportSync",
   identityType = "module",
   icon: IconComponent,
   variant = "fullscreen",
