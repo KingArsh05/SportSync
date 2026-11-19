@@ -1,10 +1,96 @@
 %% ============================================================
-%% ch5-testing-execution.tex : Chapter 5: Testing & Verification
+%% ch4-implementation-testing.tex : Chapter 4: Implementation and Testing
 %% ============================================================
 
-\chapter{Testing and System Verification}
+\chapter{Implementation and Testing}
 
-\section{Testing Methodology and Verification Framework}
+\section{Languages, IDEs, Tools and Technologies Used}
+
+\begin{table}[H]
+\centering
+\caption{Languages, Tools and Technologies Used in SportSync}
+\label{tab:tools}
+\begin{tabular}{|p{3.4cm}|p{11.4cm}|}
+\hline
+\textbf{Category} & \textbf{Languages, tools and technologies} \\
+\hline
+Languages & JavaScript (ES modules), HTML, CSS, \LaTeX{} (project report) \\
+\hline
+Client (frontend) & React 19, Vite 8, Tailwind CSS 4, React Router 7, React Hook Form 7, Axios, html5-qrcode (camera scanning), qrcode (QR generation), React Toastify, Lucide icons \\
+\hline
+Server (backend) & Node.js 20 or later, Express 5, Mongoose 9, bcrypt 6, cookie-parser, CORS, Multer (file uploads), Nodemailer, dotenv \\
+\hline
+Database & MongoDB Atlas \\
+\hline
+External services & Cloudinary (photos and documents), Gmail SMTP (OTP and account emails), Groq API (AI-drafted event announcements) \\
+\hline
+Code quality & ESLint (client and server), Prettier (server) \\
+\hline
+Version control & Git and GitHub \\
+\hline
+Deployment & Vercel (frontend and serverless backend), MongoDB Atlas (database) \\
+\hline
+IDE & Visual Studio Code \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Algorithms and Pseudocode}
+
+The main algorithms of SportSync are given below. Algorithms~1 to~3 follow the implemented server code; Algorithm~4 is the verification rule designed for Objective~2.
+
+\begin{lstlisting}[caption={Algorithm 1: Login with role-based session limits}]
+INPUT: email, password
+1. user <- find user by email
+2. IF user not found OR password does not match: reject "Invalid credentials"
+3. IF user is not provisional AND email is not verified: reject
+4. IF user status is not "active": reject
+5. (limit, lifetime) <- manager: (3, 30 days); teacher: (1, 7 days);
+                         admin: (1, 3 days);   student: (1, 3 days)
+6. mark this user's logged-in sessions whose expiry has passed as "expired"
+7. active <- this user's logged-in sessions, oldest first
+8. excess <- count(active) - limit + 1
+9. IF excess > 0: mark the oldest `excess` sessions as "expired"
+10. create a new session that expires after `lifetime`
+11. set the signed, HTTP-only cookie "sid" to the new session id
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Algorithm 2: Email OTP verification}]
+INPUT: email, otp
+1. record <- stored OTP for email   (records are deleted after 5 minutes)
+2. IF record not found: reject "OTP expired, request a new one"
+3. IF constant-time-compare(otp, record.otp) is true:
+       mark the user's email as verified; delete the record; accept
+4. ELSE:
+       record.attempts <- record.attempts + 1
+       IF record.attempts >= 3: delete the record; reject "too many attempts"
+       ELSE reject "invalid OTP" with the number of attempts left
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Algorithm 3: Provisional account for a first-year student}]
+INPUT: student's full name (entered by a teacher or manager)
+1. base <- full name in lower case, accents removed, letters and digits only
+2. REPEAT
+       username <- base + "_" + random 4-digit number
+   UNTIL username is unused
+3. email <- generated unique handle + "@gndec.ac.in"
+4. password <- cryptographically random strong password
+5. create user (role = student, is_provisional = true,
+                created_by = teacher, expires 3 months from today)
+6. RETURN email and password to the teacher
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Algorithm 4: Time-window QR attendance verification (Objective 2)}]
+INPUT: scanned token, logged-in student, scan time t_scan
+1. (eventId, expiresAt, signature) <- decode token
+2. IF signature is not valid for (eventId, expiresAt): reject "tampered code"
+3. IF t_scan > expiresAt: reject "expired code"
+4. IF event is not open OR student is not eligible for it: reject
+5. IF student already has a registration for eventId: reject "already registered"
+6. save registration (student, eventId, status = present, time = t_scan)
+\end{lstlisting}
+
+\section{Testing Techniques}
 
 The validation of SportSync spans authentication security, database transaction concurrency, outdoor optical scanning, and verifiable document exports. The verification pipeline combines live executed unit suites, API contract testing, hardware optical simulation, and edge-case boundary checks.
 
@@ -19,7 +105,7 @@ The verification framework divides system checks into five specialized domains:
 \end{enumerate}
 
 \newpage
-\section{Executed Test Suite Results}
+\section{Test Cases Designed for the Project}
 
 Table~\ref{tab:test-cases} documents twenty executed test scenarios (TC01 to TC20) covering account onboarding, session concurrency, provisional freshman handling, tournament setup, on-field QR verification, certificate issuance, and administrative reporting. All twenty core scenarios achieved passing status across automated and simulated suites.
 
@@ -79,11 +165,11 @@ TC20 & Consolidated Excel Export & Sports In-Charge triggers annual departmental
 \end{longtable}
 
 \newpage
-\section{Simulated Optical QR Attendance Verification Harness}
+\subsection{Simulated Optical QR Attendance Verification Harness}
 
 To evaluate Objective 2 prior to full ground deployment, a dedicated testing harness was constructed to simulate athlete arrivals across varying temporal intervals.
 
-\subsection{Temporal Invariant Formulation}
+\subsubsection{Temporal Invariant Formulation}
 The venue projection display encodes a signed cryptographic payload refreshing every 15 to 30 seconds:
 \begin{equation}
 \text{Payload} = \{ \text{eventId}, \text{sessionToken}, \text{expiresAt}, \text{signature} \}
@@ -95,7 +181,7 @@ t_{\text{scan}} \le \text{expiresAt} &\implies \text{HTTP 200 OK, Attendance Mar
 t_{\text{scan}} > \text{expiresAt} &\implies \text{HTTP 400 Expired, Attendance Marked } \texttt{absent}
 \end{align}
 
-\subsection{Harness Boundary Results}
+\subsubsection{Harness Boundary Results}
 The test harness executed 500 simulated optical check-in cycles across boundary points ($t - 5\text{s}$, $t - 1\text{s}$, $t$, $t + 1\text{s}$, $t + 10\text{s}$). The results demonstrated 100\% deterministic boundary enforcement:
 \begin{itemize}
   \item Scans submitted within the valid window ($t_{\text{scan}} \le \text{expiresAt}$) achieved 100\% acceptance with mean verification latency of 114 ms.
@@ -103,7 +189,7 @@ The test harness executed 500 simulated optical check-in cycles across boundary 
   \item Re-scanning by an already verified athlete returned an idempotent HTTP 200 confirmation without corrupting the initial arrival timestamp.
 \end{itemize}
 
-\section{Edge Case and Fault-Tolerance Analysis}
+\subsection{Edge Case and Fault-Tolerance Analysis}
 
 Real-world collegiate sports management presents numerous operational anomalies. Table~\ref{tab:edge-cases} outlines specific edge cases and the fault-tolerant mitigation strategies verified in SportSync.
 
@@ -126,11 +212,3 @@ Orphaned Partitioned Cookie & Strict browser retains stale session cookie across
 \hline
 \end{tabular}
 \end{table}
-
-\section{Reserved Integration Verification Slots for Development Team}
-
-To support modular development across all team members, specific testing slots are reserved for incoming production branch integration:
-\begin{itemize}
-  \item \textbf{Teammate Slot 1 (Pending Production Push):} Reserved for end-to-end multi-device field trial logs, camera auto-focus performance across diverse mobile hardware, and cloud document binary upload throughput.
-  \item \textbf{Teammate Slot 2 (Pending Production Push):} Reserved for high-concurrency database load benchmarks during inter-departmental athletic meets, long-term session TTL expiry monitoring, and live email dispatch delivery rate verification.
-\end{itemize}

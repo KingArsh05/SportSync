@@ -2,12 +2,17 @@
 %% main.tex : SportSync Final Evaluation Report
 %% Guru Nanak Dev Engineering College (GNDEC), Ludhiana
 %% Compile with: pdflatex main.tex (run twice for TOC/figures/refs)
+%%           or: tectonic -X compile main.tex
 %% ============================================================
 
 \documentclass[12pt,a4paper]{report}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage[a4paper, top=1in, bottom=1in, left=1.25in, right=1in]{geometry}
+%% GNDEC format: Times Roman, 12 pt, A4
+\usepackage{newtxtext,newtxmath}
+%% GNDEC format: margins 3.5 cm left, 2.5 cm top, 1.25 cm right and bottom
+\usepackage[a4paper, left=3.5cm, top=2.5cm, right=1.25cm, bottom=1.25cm, footskip=0.6cm]{geometry}
+\usepackage{etoolbox}
+\usepackage[htt]{hyphenat}  % long code identifiers may break inside narrow table cells
 \usepackage{graphicx}
 \usepackage{setspace}
 \usepackage{amsmath}
@@ -40,8 +45,14 @@
 \definecolor{warningamber}{HTML}{F59E0B}
 \definecolor{errorred}{HTML}{EF4444}
 
-%% ── Spacing & Typography (GNDEC 1.5 line stretch) ──────────
-\setstretch{1.5}
+%% ── Spacing & Typography (GNDEC format: double spacing) ─────
+\setstretch{2.0}
+\setlength{\emergencystretch}{3em}
+%% Tables, diagrams and code stay compact so they keep their layout
+\AtBeginEnvironment{tabular}{\setstretch{1.15}}
+\AtBeginEnvironment{longtable}{\setstretch{1.15}}
+\AtBeginEnvironment{tikzpicture}{\setstretch{1.0}}
+\lstset{basicstyle=\ttfamily\footnotesize\setstretch{1.0}, frame=single, breaklines=true, columns=fullflexible, captionpos=t, aboveskip=10pt, belowskip=10pt}
 \setlength{\parskip}{6pt}
 \setlength{\parindent}{0pt}
 \setlist[enumerate]{itemsep=4pt, parsep=0pt, topsep=6pt, partopsep=0pt, leftmargin=1cm}
@@ -78,14 +89,13 @@
 \newpage
 %% ── Main Body Chapters (Arabic Numerals) ────────────────────
 \pagenumbering{arabic}
+%% Chapters follow the GNDEC "Format for Major Project Report"
 \input{chapters/ch1-introduction}
 \input{chapters/ch2-requirements}
-\input{chapters/ch3-sra}
-\input{chapters/ch4-design}
-\input{chapters/ch5-testing-execution}
-\input{chapters/ch6-results-evaluation}
-\input{chapters/ch7-system-screens}
-\input{chapters/ch8-conclusion}
-\input{chapters/ch9-references}
+\input{chapters/ch3-design}
+\input{chapters/ch4-implementation-testing}
+\input{chapters/ch5-results-discussion}
+\input{chapters/ch6-conclusion}
+\input{chapters/references}
 
 \end{document}

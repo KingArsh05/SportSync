@@ -1,69 +1,57 @@
 %% ============================================================
 %% frontmatter.tex : Front Matter for Final Evaluation Report
-%% Institutional Front Matter: Title Page, Certificate of Approval,
-%% Candidate Declaration, Acknowledgements, Abstract, TOC, LOF, LOT
+%% Order follows the GNDEC "Format for Major Project Report":
+%% Title Page, Certificate, Candidate Declaration, Abstract,
+%% Acknowledgement, List of Figures, List of Tables, Contents
 %% ============================================================
 
-%% ── Title Page ─────────────────────────────────────────────
+%% ── Title Page (GNDEC sample sheet, inner title page) ──────
 \begin{titlepage}
+\begingroup
+\setstretch{1.15}
 \centering
-\vspace*{0.2cm}
+\vspace*{0.4cm}
 
-{\Large \textbf{A Major Project Report}}\\[0.25cm]
-{\Large \textbf{on}}\\[0.25cm]
+{\fontsize{24}{30}\selectfont \textbf{SPORTSYNC: COLLEGE SPORTS PARTICIPATION AND PERFORMANCE RECORD SYSTEM}\par}
+\vspace{1.0cm}
 
-{\fontsize{24}{28}\selectfont \textbf{SportSync}}\\[0.2cm]
-{\fontsize{13}{16}\selectfont \textbf{(College Sports Participation \& Performance Record System)}}\\[0.45cm]
+{\fontsize{14}{17}\selectfont \textbf{MAJOR PROJECT REPORT}\par}
+\vspace{0.7cm}
 
-{\fontsize{12}{15}\selectfont \textbf{Submitted in partial fulfillment of the requirements for the award of the degree of}}\\[0.45cm]
+{\fontsize{12}{15}\selectfont SUBMITTED IN PARTIAL FULFILMENT OF THE REQUIREMENTS FOR THE AWARD OF THE DEGREE OF\par}
+\vspace{0.5cm}
 
-{\fontsize{14}{17}\selectfont \textbf{BACHELOR OF TECHNOLOGY}}\\[0.15cm]
-{\fontsize{14}{17}\selectfont Computer Science \& Engineering}\\[0.45cm]
+{\fontsize{14}{17}\selectfont \textbf{BACHELOR OF TECHNOLOGY}\par}
+{\fontsize{14}{17}\selectfont (Computer Science and Engineering)\par}
+\vspace{1.4cm}
 
-SUBMITTED BY\\[0.35cm]
-
-\begin{center}
-\begin{minipage}[t]{0.3\textwidth}
-  \centering
-  {\fontsize{13}{15}\selectfont \textbf{ARSHDEEP ANAND}}\\[0.1cm]
-  {\fontsize{11}{13}\selectfont URN: 2302481}\\[0.1cm]
-  {\fontsize{11}{13}\selectfont CRN: 2315025}
-\end{minipage}
+{\fontsize{14}{18}\selectfont
+\begin{minipage}[t]{0.52\textwidth}
+\raggedright
+\textbf{Submitted By:}\\[0.15cm]
+Arshdeep Anand (2302481)\\
+Nishtha Jain (2302627)\\
+Balkrishan Singh (2302492)
+\end{minipage}%
 \hfill
-\begin{minipage}[t]{0.3\textwidth}
-  \centering
-  {\fontsize{13}{15}\selectfont \textbf{NISHTHA JAIN}}\\[0.1cm]
-  {\fontsize{11}{13}\selectfont URN: 2302627}\\[0.1cm]
-  {\fontsize{11}{13}\selectfont CRN: 2315172}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.3\textwidth}
-  \centering
-  {\fontsize{13}{15}\selectfont \textbf{BALKRISHAN SINGH}}\\[0.1cm]
-  {\fontsize{11}{13}\selectfont URN: 2302492}\\[0.1cm]
-  {\fontsize{11}{13}\selectfont CRN: 2315036}
-\end{minipage}
-\end{center}
-
-\vspace{0.35cm}
-
-{\fontsize{13}{15}\selectfont UNDER THE GUIDANCE OF}\\[0.15cm]
-{\fontsize{14}{16}\selectfont \textbf{Dr. Kapil Sharma}}\\[0.1cm]
-{\fontsize{11}{13}\selectfont Associate Professor, Dept. of Computer Science \& Engineering}\\[0.3cm]
-
-{\fontsize{12}{14}\selectfont (NOVEMBER 2026)}\\[0.35cm]
-
-\begin{center}
-  \includegraphics[height=3.2cm]{assets/image.png}
-\end{center}
-
-\vspace{0.25cm}
-
-{\bfseries \Large Department of Computer Science and Engineering}\\[0.15cm]
-{\fontsize{15}{18}\selectfont \textbf{GURU NANAK DEV ENGINEERING COLLEGE}}\\[0.15cm]
-{\fontsize{13}{15}\selectfont \textbf{LUDHIANA – 141006, PUNJAB, INDIA}}\\
+\begin{minipage}[t]{0.42\textwidth}
+\raggedleft
+\textbf{Submitted To:}\\[0.15cm]
+Dr. Kapil Sharma\\
+Associate Professor, CSE
+\end{minipage}\par}
 
 \vfill
+\includegraphics[height=3.2cm]{assets/image.png}
+\vfill
+
+{\fontsize{14}{18}\selectfont \textbf{DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}\par}
+{\fontsize{14}{18}\selectfont \textbf{GURU NANAK DEV ENGINEERING COLLEGE}\par}
+{\fontsize{14}{18}\selectfont \textbf{LUDHIANA, 141006}\par}
+\vspace{0.5cm}
+{\fontsize{14}{17}\selectfont November, 2026\par}
+\vspace*{0.3cm}
+\endgroup
 \end{titlepage}
 
 %% ── Certificate of Approval ────────────────────────────────
@@ -78,10 +66,11 @@ SUBMITTED BY\\[0.35cm]
 \vspace{0.5cm}
 \noindent To the best of our knowledge, the matter embodied in this report has not been submitted to any other University or Institute for the award of any degree or diploma.
 
-\vspace{2.5cm}
+\vspace{2.0cm}
 
 \noindent
 \begin{minipage}[t]{0.45\textwidth}
+  \setstretch{1.15}
   \textbf{Dr. Kapil Sharma}\\
   Project Guide\\
   Associate Professor\\
@@ -90,18 +79,19 @@ SUBMITTED BY\\[0.35cm]
 \end{minipage}
 \hfill
 \begin{minipage}[t]{0.45\textwidth}
+  \setstretch{1.15}
   \raggedleft
-  \textbf{Dr. Parminder Singh}\\
+  \textbf{Dr. Kiran Jyoti}\\
   Head of Department\\
-  Professor \& Head\\
   Dept. of Computer Science \& Engg.\\
   GNDEC, Ludhiana
 \end{minipage}
 
-\vspace{2.5cm}
+\vspace{2.0cm}
 
 \begin{center}
   \begin{minipage}[t]{0.6\textwidth}
+    \setstretch{1.15}
     \centering
     \textbf{External Examiner}\\
     (Signature \& Date)\\
@@ -122,10 +112,11 @@ SUBMITTED BY\\[0.35cm]
 \vspace{0.5cm}
 \noindent We have not submitted the contents of this report, in part or in full, to any other university or educational institution for the award of any academic degree, diploma, or fellowship. All secondary sources, libraries, frameworks, institutional policies, and citations utilized during this investigation have been duly referenced and acknowledged.
 
-\vspace{2.8cm}
+\vspace{2.0cm}
 
 \noindent
 \begin{minipage}[t]{0.3\textwidth}
+  \setstretch{1.15}
   \centering
   \textbf{Arshdeep Anand}\\
   URN: 2302481\\
@@ -134,6 +125,7 @@ SUBMITTED BY\\[0.35cm]
 \end{minipage}
 \hfill
 \begin{minipage}[t]{0.3\textwidth}
+  \setstretch{1.15}
   \centering
   \textbf{Nishtha Jain}\\
   URN: 2302627\\
@@ -142,6 +134,7 @@ SUBMITTED BY\\[0.35cm]
 \end{minipage}
 \hfill
 \begin{minipage}[t]{0.3\textwidth}
+  \setstretch{1.15}
   \centering
   \textbf{Balkrishan Singh}\\
   URN: 2302492\\
@@ -153,32 +146,11 @@ SUBMITTED BY\\[0.35cm]
 \noindent \textbf{Place:} GNDEC, Ludhiana\\
 \textbf{Date:} November 2026
 
-%% ── Acknowledgements ───────────────────────────────────────
-\newpage
-\thispagestyle{plain}
-\begin{center}
-  {\fontsize{18}{22}\selectfont \textbf{ACKNOWLEDGEMENTS}}\\[0.8cm]
-\end{center}
-
-\noindent We express our deep gratitude to our project mentor, \textbf{Dr. Kapil Sharma}, Associate Professor, Department of Computer Science \& Engineering, for his continuous guidance and technical critiques throughout the planning, system design, and implementation stages of this project.
-
-\vspace{0.4cm}
-\noindent We extend our sincere appreciation to \textbf{Dr. Parminder Singh}, Professor and Head, Department of Computer Science \& Engineering, for providing the necessary infrastructural resources, computing labs, and academic atmosphere to execute this work.
-
-\vspace{0.4cm}
-\noindent We are grateful to \textbf{Ms. Gunjan}, Sports In-Charge, Department of Physical Education \& Sports, Guru Nanak Dev Engineering College. Her operational domain knowledge, administrative problem specifications, and validation of the college sports merit marks matrix informed the system requirements and scoring logic.
-
-\vspace{0.4cm}
-\noindent We also thank the faculty members and technical staff of the Department of Computer Science \& Engineering for their constructive feedback during project reviews, and our parents and peers for their constant encouragement.
-
-\vspace{1.5cm}
-\noindent \textbf{Arshdeep Anand} (2302481)\\
-\textbf{Nishtha Jain} (2302627)\\
-\textbf{Balkrishan Singh} (2302492)
-
 %% ── Abstract ───────────────────────────────────────────────
 \newpage
 \thispagestyle{plain}
+\phantomsection
+\addcontentsline{toc}{chapter}{Abstract}
 \begin{center}
   {\fontsize{18}{22}\selectfont \textbf{ABSTRACT}}\\[0.8cm]
 \end{center}
@@ -194,15 +166,35 @@ SUBMITTED BY\\[0.35cm]
 \vspace{0.8cm}
 \noindent \textbf{Keywords:} Sports Management Information Systems, QR Code Verification, Anti-Proxy Attendance, Digital Certificate Issuance, Merit Marks Computation, Higher Education Administration.
 
-%% ── Table of Contents ──────────────────────────────────────
+%% ── Acknowledgement ────────────────────────────────────────
 \newpage
-\begingroup
-\setstretch{1.15}
-\tableofcontents
-\endgroup
+\thispagestyle{plain}
+\phantomsection
+\addcontentsline{toc}{chapter}{Acknowledgement}
+\begin{center}
+  {\fontsize{18}{22}\selectfont \textbf{ACKNOWLEDGEMENT}}\\[0.8cm]
+\end{center}
+
+\noindent We express our deep gratitude to our project mentor, \textbf{Dr. Kapil Sharma}, Associate Professor, Department of Computer Science \& Engineering, for his continuous guidance and technical critiques throughout the planning, system design, and implementation stages of this project.
+
+\vspace{0.4cm}
+\noindent We extend our sincere appreciation to \textbf{Dr. Kiran Jyoti}, Head, Department of Computer Science \& Engineering, for providing the necessary infrastructural resources, computing labs, and academic atmosphere to execute this work.
+
+\vspace{0.4cm}
+\noindent We are grateful to \textbf{Ms. Gunjan}, Sports In-Charge, Department of Physical Education \& Sports, Guru Nanak Dev Engineering College. Her operational domain knowledge, administrative problem specifications, and validation of the college sports merit marks matrix informed the system requirements and scoring logic.
+
+\vspace{0.4cm}
+\noindent We also thank the faculty members and technical staff of the Department of Computer Science \& Engineering for their constructive feedback during project reviews, and our parents and peers for their constant encouragement.
+
+\vspace{1.5cm}
+\noindent \textbf{Arshdeep Anand} (2302481)\\
+\textbf{Nishtha Jain} (2302627)\\
+\textbf{Balkrishan Singh} (2302492)
 
 %% ── List of Figures ────────────────────────────────────────
 \newpage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Figures}
 \begingroup
 \setstretch{1.15}
 \listoffigures
@@ -210,7 +202,16 @@ SUBMITTED BY\\[0.35cm]
 
 %% ── List of Tables ─────────────────────────────────────────
 \newpage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Tables}
 \begingroup
 \setstretch{1.15}
 \listoftables
+\endgroup
+
+%% ── Table of Contents ──────────────────────────────────────
+\newpage
+\begingroup
+\setstretch{1.15}
+\tableofcontents
 \endgroup

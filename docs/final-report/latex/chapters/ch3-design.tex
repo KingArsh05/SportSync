@@ -1,10 +1,23 @@
 %% ============================================================
-%% ch4-design.tex : Chapter 4: Software Design
+%% ch3-design.tex : Chapter 3: System Design
 %% ============================================================
 
-\chapter{Software Design}
+\chapter{System Design}
 
-\section{System Architecture}
+\section{Design Approach}
+
+SportSync uses an \textbf{object-oriented, layered design}. The client and the server are separate applications that communicate through a REST API using JSON.
+\begin{itemize}
+  \item \textbf{Server:} each request passes through Express routes, then middlewares that check the session and the user's role, then controllers that hold the business logic, and finally Mongoose models. Each model is an object with its own schema, validation and methods; for example, the user model hashes the password before saving and provides a method to compare passwords.
+  \item \textbf{Client:} the React interface is built from reusable components, with context providers for the logged-in user and the theme, and protected routes that admit only the allowed roles.
+\end{itemize}
+
+\section{Detailed Design}
+
+The detailed design below covers all three objectives of the synopsis. It presents the system architecture, data flow diagrams, use cases, sequence, activity and state diagrams, the database design with its E-R diagram, and the deployment architecture.
+
+
+\subsection{System Architecture}
 
 SportSync is architected as a modular, three-tier web application adhering to the Model-View-Controller (MVC) architectural pattern within a decoupled RESTful paradigm. The presentation tier consists of a single-page application built using React 19, Vite, and Tailwind CSS. The application server tier is powered by Node.js and Express.js, exposing stateless RESTful endpoints consumed by the client. The persistence tier utilizes MongoDB Atlas, a document-oriented database with flexible JSON-like document models and distributed multi-region replication.
 
@@ -48,11 +61,11 @@ SportSync is architected as a modular, three-tier web application adhering to th
 
 The architecture enforces decoupled client-server HTTPS communication for lean mobile responses, encapsulates temporal verification logic on the server to prevent attendance tampering, and isolates binary document attachments from transactional records to maintain sub-second database response times.
 
-\section{Data Flow Diagrams}
+\subsection{Data Flow Diagrams}
 
 Data Flow Diagrams (DFDs) model the flow of information through the system, identifying external actors, transformation processes, and underlying data stores.
 
-\subsection{Level 0: System Context Diagram}
+\subsubsection{Level 0: System Context Diagram}
 
 The Level 0 Context Diagram (Figure~\ref{fig:dfd-level-0}) defines the external boundaries of SportSync. Four external entities interact with the system boundary: Students, Sports In-Charge Ms. Gunjan, Faculty Mentors/Administrators, and the central MongoDB persistence service.
 
@@ -88,7 +101,7 @@ The Level 0 Context Diagram (Figure~\ref{fig:dfd-level-0}) defines the external 
 
 The student actor supplies demographic credentials, identity proofs, event registrations, and physical scan tokens. In return, the system provides verified participation records and digital certificates. The Sports In-Charge inputs final tournament rankings and triggers automated merit mark compilations, receiving structured Excel workbooks and audit reports. Administrators configure tournament rules and create provisional freshman accounts.
 
-\subsection{Level 1: Functional Decomposition DFD}
+\subsubsection{Level 1: Functional Decomposition DFD}
 
 The Level 1 DFD (Figure~\ref{fig:dfd-level-1}) decomposes Process 0.0 into four constituent operational processes, mapping data flows between processes and specific database stores.
 
@@ -142,11 +155,11 @@ The Level 1 DFD (Figure~\ref{fig:dfd-level-1}) decomposes Process 0.0 into four 
 
 Process 1.0 validates user credentials, handles OTP mail delivery, and records authenticated sessions into data store D1. Process 2.0 maintains tournament schedules in D2 and logs verified attendance check-ins into D3. Process 3.0 queries D3 and D4 to synthesize per-student sports participation records. Process 4.0 executes when tournaments conclude, querying attendance records to issue unalterable certificate records in D5 and formatting consolidated merit mark spreadsheets for administrative export.
 
-\section{Use Case Analysis}
+\subsection{Use Case Analysis}
 
 Use case diagrams define functional interactions between external actors and system features across primary operational contexts.
 
-\subsection{Student Actor Use Cases}
+\subsubsection{Student Actor Use Cases}
 
 Figure~\ref{fig:use-case-student} illustrates the functional capabilities available to student athletes.
 
@@ -186,7 +199,7 @@ Figure~\ref{fig:use-case-student} illustrates the functional capabilities availa
 
 Students complete identity registration through multi-step email verification, upload educational marksheets and Aadhaar cards for inter-college verification, browse active competitions, execute on-field check-in by scanning projected QR codes, and retrieve digital certificates from their authenticated portal.
 
-\subsection{Administrative and Sports In-Charge Use Cases}
+\subsubsection{Administrative and Sports In-Charge Use Cases}
 
 Figure~\ref{fig:use-case-admin} details the administrative actions reserved for faculty coordinators, department managers, and Sports In-Charge Ms. Gunjan.
 
@@ -231,11 +244,11 @@ Figure~\ref{fig:use-case-admin} details the administrative actions reserved for 
 
 Administrators configure competition parameters, launch full-screen venue QR display modes, and verify student documents. The Sports In-Charge records event outcomes, finalizes competitions to trigger automatic certificate batch issuance, and exports comprehensive merit mark workbooks for academic grading.
 
-\section{Sequence Diagrams}
+\subsection{Sequence Diagrams}
 
 Sequence diagrams delineate the chronological exchange of messages between system actors, client applications, server controllers, and database stores.
 
-\subsection{Sequence: QR-Code Time-Window Attendance Verification}
+\subsubsection{Sequence: QR-Code Time-Window Attendance Verification}
 
 Figure~\ref{fig:seq-qr} illustrates the sequence of operations executed when a student scans a venue QR code during a live tournament.
 
@@ -279,7 +292,7 @@ Figure~\ref{fig:seq-qr} illustrates the sequence of operations executed when a s
 
 The verification sequence guarantees that check-in requests are authenticated, bounded strictly by the embedded expiration timestamp in the QR payload, and executed idempotently. If the server evaluation determines that $t_{\text{scan}} > \text{payload.expiresAt}$, registration is immediately rejected with HTTP 400 (\texttt{TOKEN\_EXPIRED}), preventing proxy check-ins and delayed submissions. Otherwise, the registration record transitions to \texttt{present}.
 
-\subsection{Sequence: Automated Batch Certificate Issuance}
+\subsubsection{Sequence: Automated Batch Certificate Issuance}
 
 Figure~\ref{fig:seq-cert} illustrates the automated batch issuance sequence triggered when the Sports In-Charge closes an event.
 
@@ -322,7 +335,7 @@ Figure~\ref{fig:seq-cert} illustrates the automated batch issuance sequence trig
 
 The batch issuance sequence prevents manual certification delays by generating individual unalterable certificate records in a single transactional operation, calculating the appropriate GNDEC sports merit marks based on tournament standing.
 
-\subsection{Sequence: Team Captain Roster Selection}
+\subsubsection{Sequence: Team Captain Roster Selection}
 
 Figure~\ref{fig:seq-team} demonstrates the team formation sequence for multi-player sporting tournaments such as football and basketball.
 
@@ -365,12 +378,12 @@ Figure~\ref{fig:seq-team} demonstrates the team formation sequence for multi-pla
 
 The parent-child relational design anchors individual member registrations to the captain's master registration entry, ensuring atomic roster submission and capacity enforcement.
 
-\section{Activity Diagrams}
+\subsection{Activity Diagrams}
 
 Activity diagrams model the step-by-step workflow and decision logic governing student and administrative lifecycles.
 
 \newpage
-\subsection{Student Participation Lifecycle Activity}
+\subsubsection{Student Participation Lifecycle Activity}
 
 Figure~\ref{fig:act-student} illustrates the sequential actions and decisions executed by a student athlete from account creation to certificate acquisition.
 
@@ -421,7 +434,7 @@ Figure~\ref{fig:act-student} illustrates the sequential actions and decisions ex
 The decision node strictly evaluates whether the physical scan occurs before the expiration timestamp embedded in the QR payload ($t_{\text{scan}} \le \text{payload.expiresAt}$). Scans exceeding this embedded threshold terminate in attendance rejection, while valid scans trigger the successful certification path.
 
 \newpage
-\subsection{Administrative Tournament Lifecycle Activity}
+\subsubsection{Administrative Tournament Lifecycle Activity}
 
 Figure~\ref{fig:act-admin} documents the administrative workflow executed by faculty coordinators and the Sports In-Charge during tournament execution.
 
@@ -467,11 +480,11 @@ Figure~\ref{fig:act-admin} documents the administrative workflow executed by fac
 
 The administrative activity workflow guides coordinators through tournament parameter configuration, on-ground attendance projection, competition result recording, and final departmental report export.
 
-\section{State Transition Diagrams}
+\subsection{State Transition Diagrams}
 
 State diagrams capture dynamic state lifecycles and conditional transitions for persistent operational entities.
 
-\subsection{Tournament Status Lifecycle}
+\subsubsection{Tournament Status Lifecycle}
 
 Figure~\ref{fig:state-event} models the operational state transitions of an athletic event from initial creation to archival completion.
 
@@ -508,7 +521,7 @@ Figure~\ref{fig:state-event} models the operational state transitions of an athl
 
 An event originates in the \texttt{upcoming} state. When administrative coordinators activate check-in, it enters \texttt{active}, enabling the venue QR token. Once rankings are finalized, it transitions to \texttt{completed}, locking attendance and issuing certificates.
 
-\subsection{Registration Attendance State Lifecycle}
+\subsubsection{Registration Attendance State Lifecycle}
 
 Figure~\ref{fig:state-reg} illustrates attendance state transitions for registered athletes.
 
@@ -544,11 +557,11 @@ Figure~\ref{fig:state-reg} illustrates attendance state transitions for register
 
 Registrations default to \texttt{pending}. Valid physical QR scans presented before the embedded payload expiration timestamp elevate the record to \texttt{present}, enabling automatic transition to \texttt{certified} upon event finalization. Scans evaluated with $t_{\text{scan}} > \text{payload.expiresAt}$ or unsubmitted registrations transition to \texttt{absent} when the registration window closes.
 
-\section{Database Design}
+\subsection{Database Design}
 
 The database layer utilizes MongoDB Atlas document collections governed by strict Mongoose schemas and database-level JSON schema validators.
 
-\subsection{Entity-Relationship (ER) Diagram}
+\subsubsection{Entity-Relationship (ER) Diagram}
 
 Figure~\ref{fig:er-diagram} details the logical entity-relationship model connecting user accounts, student athletic profiles, uploaded identification documents, tournament configurations, registrations, and generated certificates.
 
@@ -595,7 +608,7 @@ The model enforces essential relationships:
   \item Verified registrations maintain a 1:1 relationship with issued \texttt{CERTIFICATE} records.
 \end{itemize}
 
-\subsection{Database Schema Details}
+\subsubsection{Database Schema Details}
 
 The database schemas implemented in the live backend are organized in Table~\ref{tab:database-schemas}. The document definitions reflect the exact collection structures initialized via \texttt{setup.js}.
 
@@ -778,7 +791,7 @@ The database schemas implemented in the live backend are organized in Table~\ref
 \end{longtable}
 
 \newpage
-\section{Deployment Architecture}
+\subsection{Deployment Architecture}
 
 The operational deployment architecture is illustrated in Figure~\ref{fig:deployment-diagram}. The infrastructure is designed for high availability, low mobile latency, and secure cloud storage.
 
@@ -828,3 +841,28 @@ The deployment architecture separates concerns across managed tiers:
   \item \textbf{Database Replication Tier:} Persistent records reside on MongoDB Atlas in a distributed replica set, providing automatic failover, scheduled continuous backups, and strict index performance.
   \item \textbf{External Notification Services:} Outbound email delivery is routed via a pooled Gmail SMTP transport connection over SSL port 465, dispatching authentication codes to students.
 \end{enumerate}
+
+\section{User Interface Design}
+
+SportSync is built using React 19 and Tailwind CSS v4, utilizing a modern, accessible interface that adapts between dark and light themes:
+\begin{itemize}
+  \item \textbf{Synchronous Zero-Delay Theme Switching:} Theme switching between dark slate (\texttt{\#0B0D17}) and clean institutional light mode is applied instantaneously without transition latency on root layout components, ensuring responsive performance during outdoor daylight usage.
+  \item \textbf{High-Contrast Outdoor Legibility:} On-field check-in views utilize high-contrast visual status pills, large numeric reticles, and bold typography readable under bright Punjab sunlight at the GNDEC athletics track.
+  \item \textbf{Fluid Responsive Breakpoints:} Viewports adapt between mobile portrait viewports ($390 \times 844$ px) for athletes and high-resolution desktop displays ($1440 \times 900$ px and $1920 \times 1080$ px) for administrative master tables.
+\end{itemize}
+
+\section{Methodology}
+
+To satisfy these objectives, the development process followed a modular software engineering lifecycle structured into distinct analytical and technical phases. These three core objectives directly dictate the architectural divisions of the SportSync platform: Objective~1 governs profile aggregation and historical ledgers, Objective~2 establishes venue QR token generation and attendance validation, and Objective~3 drives the digital certificate vault and administrative Excel reporting engine.
+
+\subsection{Institutional Requirements Gathering}
+The team conducted iterative interviews with Sports In-Charge Ms. Gunjan and faculty mentors in the Department of Computer Science and Engineering. These sessions documented the exact scoring matrices, registration timelines, team composition rules, and document verification standards utilized at Guru Nanak Dev Engineering College.
+
+\subsection{Database Architecture and Relational Modeling}
+Because student athletic data encompasses identity attributes, document proofs, event configurations, attendance timestamps, and merit grades, the data layer was organized using MongoDB Atlas with strict schema validators. Schema models isolate account credentials, athlete profiles, uploaded identity documents, tournament parameters, attendance logs, and generated certificates.
+
+\subsection{Security and Concurrency Management}
+SportSync uses stateful, role-based sessions stored in MongoDB. Session limits prevent credential sharing by restricting concurrent logins according to user hierarchy. Managers maintain up to three concurrent sessions (with 30-day lifetime), while teachers (7-day lifetime), administrators (3-day lifetime), and students (3-day lifetime) are restricted to a single active session. All session tokens are delivered via signed, HTTP-only cookies (\texttt{sid}) protected by Partitioned Attributes (CHIPS) for secure cross-origin communication. For first-year students lacking institutional credentials, faculty can provision temporary accounts via \texttt{POST} \url{/api/v1/teacher/create-new-provisional-student} with a 3-month validity window. Verification codes leverage cryptographic 6-digit numeric OTPs validated via timing-safe comparisons (\texttt{crypto.timingSafeEqual}).
+
+\subsection{On-Field Cryptographic Verification}
+To defeat proxy registrations, attendance verification couples physical venue presence with temporal constraints. An administrator initiates an event at the sports complex, generating a venue QR token. Students present at the ground scan the code through their mobile devices. The backend server verifies that the scan timestamp falls strictly within the configured time window, simultaneously checking for duplicate scan submissions to preserve idempotency.
