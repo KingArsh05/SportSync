@@ -1,0 +1,830 @@
+%% ============================================================
+%% ch4-design.tex : Chapter 4: Software Design
+%% ============================================================
+
+\chapter{Software Design}
+
+\section{System Architecture}
+
+SportSync is architected as a modular, three-tier web application adhering to the Model-View-Controller (MVC) architectural pattern within a decoupled RESTful paradigm. The presentation tier consists of a single-page application built using React 19, Vite, and Tailwind CSS. The application server tier is powered by Node.js and Express.js, exposing stateless RESTful endpoints consumed by the client. The persistence tier utilizes MongoDB Atlas, a document-oriented database with flexible JSON-like document models and distributed multi-region replication.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.86, every node/.style={transform shape},
+  block/.style={rectangle, draw=primaryblue, fill=primaryblue!8, rounded corners=5pt,
+                minimum width=2.8cm, minimum height=0.75cm, align=center, font=\scriptsize},
+  bigblock/.style={rectangle, draw=accentcyan, fill=accentcyan!8, rounded corners=6pt,
+                   minimum width=4.4cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries},
+  dbblock/.style={cylinder, draw=warningamber, fill=warningamber!10, shape border rotate=90,
+                  minimum width=2.4cm, minimum height=1.1cm, aspect=0.3, align=center, font=\scriptsize},
+  extblock/.style={rectangle, draw=successgreen, fill=successgreen!8, rounded corners=5pt,
+                   minimum width=2.6cm, minimum height=0.75cm, align=center, font=\scriptsize},
+  arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=primaryblue!70},
+  darrow/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, draw=primaryblue!70}
+]
+  \node[bigblock] (frontend) {React 19 Frontend\\(Vite + Tailwind CSS 4)};
+  \node[bigblock, below=1.4cm of frontend] (backend) {Express.js Backend REST API\\(Node.js v20 Runtime)};
+  \node[dbblock, below=1.4cm of backend] (db) {MongoDB Atlas\\Document Store};
+
+  \node[extblock, right=2.2cm of backend] (qr) {QR Verification\\Engine (Crypto)};
+  \node[extblock, left=2.2cm of backend]  (excel) {Excel Reporting\\Engine (ExcelJS)};
+
+  \node[block, above left=0.8cm and 0.4cm of frontend]  (student)  {Student Portal\\(Mobile / Desktop)};
+  \node[block, above=0.8cm of frontend]                  (admin)    {Admin / Faculty\\Console};
+  \node[block, above right=0.8cm and 0.4cm of frontend]  (incharge) {Sports In-Charge\\Dashboard};
+
+  \draw[arrow]  (student)  -- (frontend.north west);
+  \draw[arrow]  (admin)    -- (frontend.north);
+  \draw[arrow]  (incharge) -- (frontend.north east);
+  \draw[darrow] (frontend) -- node[right=3pt, font=\tiny]{HTTPS / JSON} (backend);
+  \draw[darrow] (backend)  -- node[right=3pt, font=\tiny]{Mongoose ODM} (db);
+  \draw[arrow]  (backend)  -- node[above=2pt, font=\tiny]{evaluates} (qr);
+  \draw[arrow]  (backend)  -- node[above=2pt, font=\tiny]{exports} (excel);
+\end{tikzpicture}
+\caption{Three-Tier System Architecture Block Diagram}
+\label{fig:system-architecture}
+\end{figure}
+
+The architecture enforces decoupled client-server HTTPS communication for lean mobile responses, encapsulates temporal verification logic on the server to prevent attendance tampering, and isolates binary document attachments from transactional records to maintain sub-second database response times.
+
+\section{Data Flow Diagrams}
+
+Data Flow Diagrams (DFDs) model the flow of information through the system, identifying external actors, transformation processes, and underlying data stores.
+
+\subsection{Level 0: System Context Diagram}
+
+The Level 0 Context Diagram (Figure~\ref{fig:dfd-level-0}) defines the external boundaries of SportSync. Four external entities interact with the system boundary: Students, Sports In-Charge Ms. Gunjan, Faculty Mentors/Administrators, and the central MongoDB persistence service.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.86, every node/.style={transform shape},
+  entity/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=4pt,
+                 minimum width=3.0cm, minimum height=0.95cm, align=center, font=\small\bfseries},
+  process/.style={circle, draw=accentcyan, fill=accentcyan!10, minimum size=3.2cm,
+                  align=center, font=\small\bfseries},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=primaryblue!70}
+]
+  \node[process] (sys) {SportSync\\Core System\\(Process 0.0)};
+  \node[entity, left=4.2cm of sys]   (student)  {Student\\Athlete};
+  \node[entity, right=4.2cm of sys]  (incharge) {Sports\\In-Charge};
+  \node[entity, above=2.6cm of sys]  (admin)    {Admin /\\Faculty Mentor};
+  \node[entity, below=2.6cm of sys]  (db)       {MongoDB\\Database};
+
+  \draw[arrow] ([yshift=4pt]student.east)  -- node[above=2pt, font=\scriptsize, align=center]{Profile, Registration, QR Scan} ([yshift=4pt]sys.west);
+  \draw[arrow] ([yshift=-4pt]sys.west)      -- node[below=2pt, font=\scriptsize, align=center]{Certificates, Attendance Bio}   ([yshift=-4pt]student.east);
+  
+  \draw[arrow] (admin.south)    -- node[right=3pt, font=\scriptsize, align=left]{Event Setup,\\Provisional Accounts} (sys.north);
+  
+  \draw[arrow] ([yshift=4pt]incharge.west) -- node[above=2pt, font=\scriptsize, align=center]{Finalize Results, Roster Rules} ([yshift=4pt]sys.east);
+  \draw[arrow] ([yshift=-4pt]sys.east)      -- node[below=2pt, font=\scriptsize, align=center]{Consolidated Marks, Excel File} ([yshift=-4pt]incharge.west);
+  
+  \draw[arrow] (sys.south)      -- node[right=3pt, font=\scriptsize, align=left]{CRUD Mutations\\\& Reads} (db.north);
+\end{tikzpicture}
+\caption{Level 0 Context Data Flow Diagram}
+\label{fig:dfd-level-0}
+\end{figure}
+
+The student actor supplies demographic credentials, identity proofs, event registrations, and physical scan tokens. In return, the system provides verified participation records and digital certificates. The Sports In-Charge inputs final tournament rankings and triggers automated merit mark compilations, receiving structured Excel workbooks and audit reports. Administrators configure tournament rules and create provisional freshman accounts.
+
+\subsection{Level 1: Functional Decomposition DFD}
+
+The Level 1 DFD (Figure~\ref{fig:dfd-level-1}) decomposes Process 0.0 into four constituent operational processes, mapping data flows between processes and specific database stores.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.86, every node/.style={transform shape},
+  process/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=6pt,
+                  minimum width=3.2cm, minimum height=1.0cm, align=center, font=\small\bfseries},
+  datastore/.style={rectangle, draw=warningamber, fill=warningamber!10,
+                    minimum width=2.8cm, minimum height=0.75cm, align=center, font=\scriptsize},
+  entity/.style={rectangle, draw=darkbg, fill=darkbg!8, rounded corners=2pt,
+                 minimum width=2.4cm, minimum height=0.8cm, align=center, font=\scriptsize\bfseries},
+  arrow/.style={-{Stealth[length=2mm]}, thick, draw=primaryblue!60}
+]
+  \node[entity] (e_student) at (-5.4, 2.8) {Student};
+  \node[entity] (e_admin)   at (5.4, 2.8)  {Admin / Sports In-Charge};
+
+  \node[process] (p1) at (-3.2, 1.4) {1.0\\Authentication \&\\Session Control};
+  \node[process] (p2) at (3.2, 1.4)  {2.0\\Tournament \& QR\\Check-in};
+  \node[process] (p3) at (-3.2, -1.4) {3.0\\Participation\\Consolidation};
+  \node[process] (p4) at (3.2, -1.4)  {4.0\\Certificate \&\\Excel Export};
+
+  \node[datastore] (d1) at (0, 2.8)    {D1: Users \& Sessions};
+  \node[datastore] (d2) at (0, 1.4)    {D2: Events};
+  \node[datastore] (d3) at (0, 0)      {D3: Registrations};
+  \node[datastore] (d4) at (0, -1.4)   {D4: Athlete Profiles};
+  \node[datastore] (d5) at (0, -2.8)   {D5: Certificates};
+
+  \draw[arrow] (e_student) -- (p1);
+  \draw[arrow] (e_admin)   -- (p2);
+
+  \draw[arrow] (p1) -- (d1);
+  \draw[arrow] (p1) -- (d4);
+
+  \draw[arrow] (p2) -- (d2);
+  \draw[arrow] (p2) -- (d3);
+
+  \draw[arrow] (d3) -- (p3);
+  \draw[arrow] (d4) -- (p3);
+  \draw[arrow] (p3) -- (e_student);
+
+  \draw[arrow] (d3) -- (p4);
+  \draw[arrow] (d2) -- (p4);
+  \draw[arrow] (p4) -- (d5);
+  \draw[arrow] (p4) -- (e_admin);
+\end{tikzpicture}
+\caption{Level 1 Functional Decomposition Data Flow Diagram}
+\label{fig:dfd-level-1}
+\end{figure}
+
+Process 1.0 validates user credentials, handles OTP mail delivery, and records authenticated sessions into data store D1. Process 2.0 maintains tournament schedules in D2 and logs verified attendance check-ins into D3. Process 3.0 queries D3 and D4 to synthesize per-student sports participation records. Process 4.0 executes when tournaments conclude, querying attendance records to issue unalterable certificate records in D5 and formatting consolidated merit mark spreadsheets for administrative export.
+
+\section{Use Case Analysis}
+
+Use case diagrams define functional interactions between external actors and system features across primary operational contexts.
+
+\subsection{Student Actor Use Cases}
+
+Figure~\ref{fig:use-case-student} illustrates the functional capabilities available to student athletes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.86, every node/.style={transform shape},
+  actor/.style={rectangle, draw=darkbg, fill=darkbg!10, rounded corners=6pt,
+                minimum width=2.2cm, minimum height=1.2cm, align=center, font=\small\bfseries},
+  usecase/.style={ellipse, draw=primaryblue, fill=primaryblue!8,
+                  minimum width=4.2cm, minimum height=0.72cm, align=center, font=\scriptsize},
+  arrow/.style={thick, draw=primaryblue!70}
+]
+  \node[actor] (student) at (-4.5, 0) {Student\\Athlete};
+
+  \node[usecase] (uc1) at (2.4,  2.8) {Register with Email OTP};
+  \node[usecase] (uc2) at (2.4,  2.0) {Complete Athlete Bio};
+  \node[usecase] (uc3) at (2.4,  1.2) {Upload Gov ID Proofs};
+  \node[usecase] (uc4) at (2.4,  0.4) {Explore Tournament Listing};
+  \node[usecase] (uc5) at (2.4, -0.4) {Register for Event / Solo};
+  \node[usecase] (uc6) at (2.4, -1.2) {Scan Venue QR on Field};
+  \node[usecase] (uc7) at (2.4, -2.0) {View Consolidated Bio};
+  \node[usecase] (uc8) at (2.4, -2.8) {Download PDF Certificate};
+
+  \draw[arrow] (student) -- (uc1.west);
+  \draw[arrow] (student) -- (uc2.west);
+  \draw[arrow] (student) -- (uc3.west);
+  \draw[arrow] (student) -- (uc4.west);
+  \draw[arrow] (student) -- (uc5.west);
+  \draw[arrow] (student) -- (uc6.west);
+  \draw[arrow] (student) -- (uc7.west);
+  \draw[arrow] (student) -- (uc8.west);
+\end{tikzpicture}
+\caption{Use Case Diagram: Student Actor Operations}
+\label{fig:use-case-student}
+\end{figure}
+
+Students complete identity registration through multi-step email verification, upload educational marksheets and Aadhaar cards for inter-college verification, browse active competitions, execute on-field check-in by scanning projected QR codes, and retrieve digital certificates from their authenticated portal.
+
+\subsection{Administrative and Sports In-Charge Use Cases}
+
+Figure~\ref{fig:use-case-admin} details the administrative actions reserved for faculty coordinators, department managers, and Sports In-Charge Ms. Gunjan.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.84, every node/.style={transform shape},
+  actor/.style={rectangle, draw=darkbg, fill=darkbg!10, rounded corners=6pt,
+                minimum width=2.4cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+  usecase/.style={ellipse, draw=accentcyan, fill=accentcyan!8,
+                  minimum width=4.4cm, minimum height=0.72cm, align=center, font=\scriptsize},
+  arrow/.style={thick, draw=accentcyan!80}
+]
+  \node[actor] (admin)   at (-4.6,  1.8) {Admin /\\Faculty Mentor};
+  \node[actor] (incharge) at (-4.6, -1.8) {Sports\\In-Charge};
+
+  \node[usecase] (uc1) at (2.4,  3.2) {Create New Tournament};
+  \node[usecase] (uc2) at (2.4,  2.4) {Launch Venue QR Display};
+  \node[usecase] (uc3) at (2.4,  1.6) {Provision 1st-Year Account};
+  \node[usecase] (uc4) at (2.4,  0.8) {Assign Team Captain};
+  \node[usecase] (uc5) at (2.4,  0.0) {Verify Athlete Documents};
+  \node[usecase] (uc6) at (2.4, -0.8) {Record Tournament Results};
+  \node[usecase] (uc7) at (2.4, -1.6) {Finalize Event \& Trigger Certs};
+  \node[usecase] (uc8) at (2.4, -2.4) {Calculate Merit Matrix Marks};
+  \node[usecase] (uc9) at (2.4, -3.2) {Export Departmental Excel};
+
+  \draw[arrow] (admin) -- (uc1.west);
+  \draw[arrow] (admin) -- (uc2.west);
+  \draw[arrow] (admin) -- (uc3.west);
+  \draw[arrow] (admin) -- (uc4.west);
+  \draw[arrow] (admin) -- (uc5.west);
+
+  \draw[arrow] (incharge) -- (uc5.west);
+  \draw[arrow] (incharge) -- (uc6.west);
+  \draw[arrow] (incharge) -- (uc7.west);
+  \draw[arrow] (incharge) -- (uc8.west);
+  \draw[arrow] (incharge) -- (uc9.west);
+\end{tikzpicture}
+\caption{Use Case Diagram: Administrative and Sports In-Charge Operations}
+\label{fig:use-case-admin}
+\end{figure}
+
+Administrators configure competition parameters, launch full-screen venue QR display modes, and verify student documents. The Sports In-Charge records event outcomes, finalizes competitions to trigger automatic certificate batch issuance, and exports comprehensive merit mark workbooks for academic grading.
+
+\section{Sequence Diagrams}
+
+Sequence diagrams delineate the chronological exchange of messages between system actors, client applications, server controllers, and database stores.
+
+\subsection{Sequence: QR-Code Time-Window Attendance Verification}
+
+Figure~\ref{fig:seq-qr} illustrates the sequence of operations executed when a student scans a venue QR code during a live tournament.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.86, every node/.style={transform shape},
+  lifeline/.style={draw=darkbg!40, dashed, thick},
+  entity/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=4pt,
+                 minimum width=2.4cm, minimum height=0.75cm, align=center, font=\scriptsize\bfseries},
+  msg/.style={-{Stealth[length=2mm]}, font=\tiny},
+  retmsg/.style={-{Stealth[length=2mm]}, dashed, font=\tiny}
+]
+  \node[entity] (stu) at (0, 0)   {Student Device};
+  \node[entity] (fe)  at (3.4, 0) {React SPA};
+  \node[entity] (be)  at (6.8, 0) {Express API};
+  \node[entity] (db)  at (10.2, 0){MongoDB Atlas};
+
+  \draw[lifeline] (stu) -- (0, -7.0);
+  \draw[lifeline] (fe)  -- (3.4, -7.0);
+  \draw[lifeline] (be)  -- (6.8, -7.0);
+  \draw[lifeline] (db)  -- (10.2, -7.0);
+
+  \draw[msg] (0, -0.7) -- node[above=1pt]{1. Scan Venue QR Code} (3.4, -0.7);
+  \draw[msg] (3.4, -1.3) -- node[above=1pt]{2. POST /events/:id/scan \{payload\}} (6.8, -1.3);
+  
+  \draw[msg] (6.8, -1.9) -- node[above=1pt]{3. Query Session \& Registration} (10.2, -1.9);
+  \draw[retmsg] (10.2, -2.5) -- node[above=1pt]{4. Return Student Attendance State} (6.8, -2.5);
+
+  \draw[msg] (6.8, -3.2) -- node[right=3pt, align=left]{5. Evaluate Payload:\\$t_{\text{scan}} \le \text{payload.expiresAt}$\\\& HMAC/Idempotency} (6.8, -3.8);
+  
+  \draw[msg] (6.8, -4.4) -- node[above=1pt]{6. Update Registration \{status: present\}} (10.2, -4.4);
+  \draw[retmsg] (10.2, -5.0) -- node[above=1pt]{7. Confirm Write Completed} (6.8, -5.0);
+
+  \draw[retmsg] (6.8, -5.7) -- node[above=1pt]{8. HTTP 200 OK \{verified: true\}} (3.4, -5.7);
+  \draw[retmsg] (3.4, -6.4) -- node[above=1pt]{9. Display Green Confirmation Badge} (0, -6.4);
+\end{tikzpicture}
+\caption{Sequence Diagram: On-Field QR Attendance Verification}
+\label{fig:seq-qr}
+\end{figure}
+
+The verification sequence guarantees that check-in requests are authenticated, bounded strictly by the embedded expiration timestamp in the QR payload, and executed idempotently. If the server evaluation determines that $t_{\text{scan}} > \text{payload.expiresAt}$, registration is immediately rejected with HTTP 400 (\texttt{TOKEN\_EXPIRED}), preventing proxy check-ins and delayed submissions. Otherwise, the registration record transitions to \texttt{present}.
+
+\subsection{Sequence: Automated Batch Certificate Issuance}
+
+Figure~\ref{fig:seq-cert} illustrates the automated batch issuance sequence triggered when the Sports In-Charge closes an event.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.86, every node/.style={transform shape},
+  lifeline/.style={draw=darkbg!40, dashed, thick},
+  entity/.style={rectangle, draw=accentcyan, fill=accentcyan!10, rounded corners=4pt,
+                 minimum width=2.4cm, minimum height=0.75cm, align=center, font=\scriptsize\bfseries},
+  msg/.style={-{Stealth[length=2mm]}, font=\tiny},
+  retmsg/.style={-{Stealth[length=2mm]}, dashed, font=\tiny}
+]
+  \node[entity] (admin) at (0, 0)   {Sports In-Charge};
+  \node[entity] (be)    at (3.4, 0) {Express API};
+  \node[entity] (calc)  at (6.8, 0) {Merit Matrix Engine};
+  \node[entity] (db)    at (10.2, 0){MongoDB Atlas};
+
+  \draw[lifeline] (admin) -- (0, -7.0);
+  \draw[lifeline] (be)    -- (3.4, -7.0);
+  \draw[lifeline] (calc)  -- (6.8, -7.0);
+  \draw[lifeline] (db)    -- (10.2, -7.0);
+
+  \draw[msg] (0, -0.7) -- node[above=1pt]{1. Finalize Tournament \{results\}} (3.4, -0.7);
+  \draw[msg] (3.4, -1.4) -- node[above=1pt]{2. Query Present Registrations} (10.2, -1.4);
+  \draw[retmsg] (10.2, -2.1) -- node[above=1pt]{3. Return Attendees Array} (3.4, -2.1);
+
+  \draw[msg] (3.4, -2.9) -- node[above=1pt]{4. Compute Marks (Matrix)} (6.8, -2.9);
+  \draw[retmsg] (6.8, -3.6) -- node[above=1pt]{5. Return Merit Scores} (3.4, -3.6);
+
+  \draw[msg] (3.4, -4.3) -- node[above=1pt]{6. Batch Insert Certificates} (10.2, -4.3);
+  \draw[msg] (3.4, -5.0) -- node[above=1pt]{7. Set Event Status = Completed} (10.2, -5.0);
+  \draw[retmsg] (10.2, -5.7) -- node[above=1pt]{8. Batch Confirmation} (3.4, -5.7);
+
+  \draw[retmsg] (3.4, -6.4) -- node[above=1pt]{9. HTTP 200 Finalized \& Certs Ready} (0, -6.4);
+\end{tikzpicture}
+\caption{Sequence Diagram: Automated Batch Certificate Issuance}
+\label{fig:seq-cert}
+\end{figure}
+
+The batch issuance sequence prevents manual certification delays by generating individual unalterable certificate records in a single transactional operation, calculating the appropriate GNDEC sports merit marks based on tournament standing.
+
+\subsection{Sequence: Team Captain Roster Selection}
+
+Figure~\ref{fig:seq-team} demonstrates the team formation sequence for multi-player sporting tournaments such as football and basketball.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.86, every node/.style={transform shape},
+  lifeline/.style={draw=darkbg!40, dashed, thick},
+  entity/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=4pt,
+                 minimum width=2.4cm, minimum height=0.75cm, align=center, font=\scriptsize\bfseries},
+  msg/.style={-{Stealth[length=2mm]}, font=\tiny},
+  retmsg/.style={-{Stealth[length=2mm]}, dashed, font=\tiny}
+]
+  \node[entity] (cap) at (0, 0)   {Team Captain};
+  \node[entity] (fe)  at (3.4, 0) {React SPA};
+  \node[entity] (be)  at (6.8, 0) {Express API};
+  \node[entity] (db)  at (10.2, 0){MongoDB Atlas};
+
+  \draw[lifeline] (cap) -- (0, -7.0);
+  \draw[lifeline] (fe)  -- (3.4, -7.0);
+  \draw[lifeline] (be)  -- (6.8, -7.0);
+  \draw[lifeline] (db)  -- (10.2, -7.0);
+
+  \draw[msg] (0, -0.7) -- node[above=1pt]{1. Open Team Roster Builder} (3.4, -0.7);
+  \draw[msg] (3.4, -1.4) -- node[above=1pt]{2. GET /events/:id/unassigned-pool} (6.8, -1.4);
+  \draw[retmsg] (6.8, -2.1) -- node[above=1pt]{3. Return Eligible Students} (3.4, -2.1);
+
+  \draw[msg] (0, -2.9) -- node[above=1pt]{4. Select Members \& Submit Roster} (3.4, -2.9);
+  \draw[msg] (3.4, -3.6) -- node[above=1pt]{5. POST /events/:id/team-roster} (6.8, -3.6);
+
+  \draw[msg] (6.8, -4.3) -- node[above=1pt]{6. Set parent\_id = captain\_reg\_id} (10.2, -4.3);
+  \draw[retmsg] (10.2, -5.1) -- node[above=1pt]{7. Confirm Roster Persisted} (6.8, -5.1);
+
+  \draw[retmsg] (6.8, -5.9) -- node[above=1pt]{8. HTTP 200 Roster Locked} (3.4, -5.9);
+  \draw[retmsg] (3.4, -6.6) -- node[above=1pt]{9. Display Verified Team Roster} (0, -6.6);
+\end{tikzpicture}
+\caption{Sequence Diagram: Team Captain Roster Selection}
+\label{fig:seq-team}
+\end{figure}
+
+The parent-child relational design anchors individual member registrations to the captain's master registration entry, ensuring atomic roster submission and capacity enforcement.
+
+\section{Activity Diagrams}
+
+Activity diagrams model the step-by-step workflow and decision logic governing student and administrative lifecycles.
+
+\newpage
+\subsection{Student Participation Lifecycle Activity}
+
+Figure~\ref{fig:act-student} illustrates the sequential actions and decisions executed by a student athlete from account creation to certificate acquisition.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.84, every node/.style={transform shape},
+  action/.style={rectangle, draw=primaryblue, fill=primaryblue!8, rounded corners=6pt,
+                 minimum width=3.8cm, minimum height=0.72cm, align=center, font=\scriptsize},
+  decision/.style={diamond, draw=warningamber, fill=warningamber!15, aspect=1.8,
+                   minimum width=2.6cm, minimum height=0.9cm, align=center, font=\tiny\bfseries},
+  dot/.style={circle, fill=darkbg, minimum size=0.35cm},
+  fdot/.style={circle, draw=darkbg, fill=darkbg, minimum size=0.3cm, double, double distance=1.5pt},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=primaryblue!70}
+]
+  \node[dot]                            (start) {};
+  \node[action, below=0.45cm of start]  (reg)   {Create Account \& Submit Form};
+  \node[action, below=0.45cm of reg]    (otp)   {Verify 6-Digit Email OTP};
+  \node[action, below=0.45cm of otp]    (bio)   {Complete Athlete Profile Bio};
+  \node[action, below=0.45cm of bio]    (event) {Browse \& Register for Tournament};
+  \node[action, below=0.45cm of event]  (ground){Arrive at Sports Ground};
+  \node[action, below=0.45cm of ground] (scan)  {Scan Projected Venue QR Code};
+  \node[decision, below=0.65cm of scan] (check) {Scan Time $\le$\\Payload Expiry?};
+  
+  \node[action, right=1.2cm of check]   (rej)   {Reject Attendance\\(Mark Absent)};
+  \node[action, below=0.65cm of check]  (succ)  {Mark Attendance Present};
+  \node[action, below=0.45cm of succ]   (cert)  {Retrieve Digital Certificate};
+  \node[fdot, below=0.55cm of cert]     (end)   {};
+
+  \draw[arrow] (start) -- (reg);
+  \draw[arrow] (reg)   -- (otp);
+  \draw[arrow] (otp)   -- (bio);
+  \draw[arrow] (bio)   -- (event);
+  \draw[arrow] (event) -- (ground);
+  \draw[arrow] (ground)-- (scan);
+  \draw[arrow] (scan)  -- (check);
+  
+  \draw[arrow] (check) -- node[right=3pt, font=\tiny\bfseries]{Yes} (succ);
+  \draw[arrow] (check) -- node[above=2pt, font=\tiny\bfseries]{No}  (rej);
+  \draw[arrow] (rej.south) |- (end.east);
+  \draw[arrow] (succ)  -- (cert);
+  \draw[arrow] (cert)  -- (end);
+\end{tikzpicture}
+\caption{Activity Diagram: Student Athlete Participation Flow}
+\label{fig:act-student}
+\end{figure}
+
+The decision node strictly evaluates whether the physical scan occurs before the expiration timestamp embedded in the QR payload ($t_{\text{scan}} \le \text{payload.expiresAt}$). Scans exceeding this embedded threshold terminate in attendance rejection, while valid scans trigger the successful certification path.
+
+\newpage
+\subsection{Administrative Tournament Lifecycle Activity}
+
+Figure~\ref{fig:act-admin} documents the administrative workflow executed by faculty coordinators and the Sports In-Charge during tournament execution.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.84, every node/.style={transform shape},
+  action/.style={rectangle, draw=accentcyan, fill=accentcyan!8, rounded corners=6pt,
+                 minimum width=3.8cm, minimum height=0.72cm, align=center, font=\scriptsize},
+  decision/.style={diamond, draw=warningamber, fill=warningamber!15, aspect=1.8,
+                   minimum width=2.6cm, minimum height=0.9cm, align=center, font=\tiny\bfseries},
+  dot/.style={circle, fill=darkbg, minimum size=0.35cm},
+  fdot/.style={circle, draw=darkbg, fill=darkbg, minimum size=0.3cm, double, double distance=1.5pt},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=accentcyan!80}
+]
+  \node[dot]                             (start)  {};
+  \node[action, below=0.45cm of start]   (create) {Define Event Parameters \& Window};
+  \node[decision, below=0.65cm of create](team)   {Solo or Team\\Tournament?};
+  \node[action, right=1.2cm of team]     (capt)   {Designate Captain \& Lock Roster};
+  \node[action, below=0.65cm of team]    (open)   {Activate Event on Ground};
+  \node[action, below=0.45cm of open]    (disp)   {Project Venue QR on Screen};
+  \node[action, below=0.45cm of disp]    (close)  {Registration Window Expires};
+  \node[action, below=0.45cm of close]   (record) {Record Final Match Rankings};
+  \node[action, below=0.45cm of record]  (final)  {Trigger Batch Certificate Issuance};
+  \node[action, below=0.45cm of final]   (excel)  {Export Consolidated Excel Report};
+  \node[fdot, below=0.55cm of excel]     (end)    {};
+
+  \draw[arrow] (start)  -- (create);
+  \draw[arrow] (create) -- (team);
+  \draw[arrow] (team)   -- node[above=2pt, font=\tiny\bfseries]{Team} (capt);
+  \draw[arrow] (team)   -- node[right=3pt, font=\tiny\bfseries]{Solo} (open);
+  \draw[arrow] (capt.south) |- (open.east);
+  \draw[arrow] (open)   -- (disp);
+  \draw[arrow] (disp)   -- (close);
+  \draw[arrow] (close)  -- (record);
+  \draw[arrow] (record) -- (final);
+  \draw[arrow] (final)  -- (excel);
+  \draw[arrow] (excel)  -- (end);
+\end{tikzpicture}
+\caption{Activity Diagram: Administrative Tournament Lifecycle}
+\label{fig:act-admin}
+\end{figure}
+
+The administrative activity workflow guides coordinators through tournament parameter configuration, on-ground attendance projection, competition result recording, and final departmental report export.
+
+\section{State Transition Diagrams}
+
+State diagrams capture dynamic state lifecycles and conditional transitions for persistent operational entities.
+
+\subsection{Tournament Status Lifecycle}
+
+Figure~\ref{fig:state-event} models the operational state transitions of an athletic event from initial creation to archival completion.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.86, every node/.style={transform shape},
+  state/.style={rectangle, draw=primaryblue, fill=primaryblue!8, rounded corners=8pt,
+                minimum width=2.6cm, minimum height=0.85cm, align=center, font=\small\bfseries},
+  initial/.style={circle, fill=darkbg, minimum size=0.35cm},
+  final/.style={circle, draw=darkbg, fill=darkbg, minimum size=0.3cm,
+                double, double distance=1.5pt},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=primaryblue!70}
+]
+  \node[initial]  (start)     at (0, 0)      {};
+  \node[state]    (upcoming)  at (3.0, 0)    {Upcoming};
+  \node[state]    (active)    at (7.2, 0)    {Active};
+  \node[state]    (completed) at (11.5, 1.4) {Completed};
+  \node[state]    (cancelled) at (11.5,-1.4) {Cancelled};
+  \node[final]    (end_c)     at (13.8, 1.4) {};
+  \node[final]    (end_x)     at (13.8,-1.4) {};
+
+  \draw[arrow] (start)    -- (upcoming);
+  \draw[arrow] (upcoming) -- node[above=2pt, font=\scriptsize]{Admin activates} (active);
+  \draw[arrow] (active)   -- node[above=2pt, font=\scriptsize, sloped]{Results logged} (completed);
+  \draw[arrow] (active)   -- node[below=2pt, font=\scriptsize, sloped]{Inclement weather} (cancelled);
+  \draw[arrow] (upcoming) to [bend right=25] node[below=2pt, font=\scriptsize, sloped]{Admin aborts} (cancelled);
+  \draw[arrow] (completed) -- (end_c);
+  \draw[arrow] (cancelled) -- (end_x);
+\end{tikzpicture}
+\caption{State Transition Diagram: Tournament Lifecycle}
+\label{fig:state-event}
+\end{figure}
+
+An event originates in the \texttt{upcoming} state. When administrative coordinators activate check-in, it enters \texttt{active}, enabling the venue QR token. Once rankings are finalized, it transitions to \texttt{completed}, locking attendance and issuing certificates.
+
+\subsection{Registration Attendance State Lifecycle}
+
+Figure~\ref{fig:state-reg} illustrates attendance state transitions for registered athletes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.84, every node/.style={transform shape},
+  state/.style={rectangle, draw=accentcyan, fill=accentcyan!8, rounded corners=8pt,
+                minimum width=2.8cm, minimum height=0.85cm, align=center, font=\small\bfseries},
+  initial/.style={circle, fill=darkbg, minimum size=0.35cm},
+  final/.style={circle, draw=darkbg, fill=darkbg, minimum size=0.3cm,
+                double, double distance=1.5pt},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=accentcyan!80}
+]
+  \node[initial] (start)   at (0, 0) {};
+  \node[state]   (pend)    at (2.8, 0) {Pending};
+  \node[state]   (pres)    at (8.0, 1.4) {Present};
+  \node[state]   (abs)     at (8.0,-1.4) {Absent};
+  \node[state]   (cert)    at (13.2, 1.4) {Certified};
+  \node[final]   (end1)    at (15.6, 1.4) {};
+  \node[final]   (end2)    at (10.8,-1.4) {};
+
+  \draw[arrow] (start) -- (pend);
+  \draw[arrow] (pend)  -- node[above=3pt, font=\scriptsize, sloped, align=center]{Scan time $\le$\\payload expiry} (pres);
+  \draw[arrow] (pend)  -- node[below=3pt, font=\scriptsize, sloped, align=center]{Scan time $>$\\expiry / no scan} (abs);
+  \draw[arrow] (pres)  -- node[above=3pt, font=\scriptsize]{Event completed} (cert);
+  \draw[arrow] (cert)  -- (end1);
+  \draw[arrow] (abs)   -- (end2);
+\end{tikzpicture}
+\caption{State Transition Diagram: Student Registration Attendance}
+\label{fig:state-reg}
+\end{figure}
+
+Registrations default to \texttt{pending}. Valid physical QR scans presented before the embedded payload expiration timestamp elevate the record to \texttt{present}, enabling automatic transition to \texttt{certified} upon event finalization. Scans evaluated with $t_{\text{scan}} > \text{payload.expiresAt}$ or unsubmitted registrations transition to \texttt{absent} when the registration window closes.
+
+\section{Database Design}
+
+The database layer utilizes MongoDB Atlas document collections governed by strict Mongoose schemas and database-level JSON schema validators.
+
+\subsection{Entity-Relationship (ER) Diagram}
+
+Figure~\ref{fig:er-diagram} details the logical entity-relationship model connecting user accounts, student athletic profiles, uploaded identification documents, tournament configurations, registrations, and generated certificates.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.86, every node/.style={transform shape},
+  entity/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=4pt,
+                 text width=3.4cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries},
+  arrow/.style={thick, draw=primaryblue!70}
+]
+  \node[entity] (sess)  at (-4.8, 3.4) {SESSION\\(Role Concurrency)};
+  \node[entity] (user)  at (0, 3.4)    {USER\\(Account \& Auth)};
+  \node[entity] (otp)   at (4.8, 3.4)  {OTP\\(5-Min TTL)};
+
+  \node[entity] (prof)  at (-2.6, 0.8) {ATHLETE\_PROFILE\\(Academic Bio)};
+  \node[entity] (doc)   at (2.6, 0.8)  {ATHLETE\_DOCUMENTS\\(Uploaded Credentials)};
+
+  \node[entity] (event) at (-4.8, -2.2) {EVENT\\(Tournament Rules)};
+  \node[entity] (reg)   at (0, -2.2)    {REGISTRATION\\(Attendance Log)};
+  \node[entity] (cert)  at (4.8, -2.2)  {CERTIFICATE\\(Verifiable Credential)};
+
+  \draw[arrow] (sess) -- node[above=2pt, font=\tiny]{N : 1} (user);
+  \draw[arrow] (otp)  -- node[above=2pt, font=\tiny]{N : 1} (user);
+  \draw[arrow] (user) -- node[right=2pt, font=\tiny]{1 : 1} (prof);
+  \draw[arrow] (prof) -- node[above=2pt, font=\tiny]{1 : 1} (doc);
+
+  \draw[arrow] (prof)  -- node[right=2pt, font=\tiny]{1 : N} (reg);
+  \draw[arrow] (event) -- node[above=2pt, font=\tiny]{1 : N} (reg);
+  \draw[arrow] (reg)   -- node[above=2pt, font=\tiny]{1 : 1} (cert);
+
+  \draw[arrow] (reg) to [out=230,in=310,looseness=3] node[below=2pt, font=\tiny]{Parent Captain (1 : N)} (reg);
+\end{tikzpicture}
+\caption{Entity-Relationship (ER) Diagram}
+\label{fig:er-diagram}
+\end{figure}
+
+The model enforces essential relationships:
+\begin{itemize}
+  \item \texttt{USER} maintains a 1:1 relationship with \texttt{ATHLETE\_PROFILE} and \texttt{ATHLETE\_DOCUMENTS}.
+  \item \texttt{ATHLETE\_PROFILE} maintains a 1:N relationship with \texttt{REGISTRATION}, capturing an athlete's longitudinal tournament involvement.
+  \item \texttt{EVENT} maintains a 1:N relationship with \texttt{REGISTRATION}, tracking enrolled competitors.
+  \item \texttt{REGISTRATION} incorporates a recursive self-referencing relationship (\texttt{parent\_id}) allowing a team captain's registration record to anchor all nominated squad members.
+  \item Verified registrations maintain a 1:1 relationship with issued \texttt{CERTIFICATE} records.
+\end{itemize}
+
+\subsection{Database Schema Details}
+
+The database schemas implemented in the live backend are organized in Table~\ref{tab:database-schemas}. The document definitions reflect the exact collection structures initialized via \texttt{setup.js}.
+
+\begin{longtable}{|p{2.8cm}|p{2.0cm}|p{2.2cm}|p{6.4cm}|}
+\caption{Consolidated Database Schema Specifications} \label{tab:database-schemas} \\
+\hline
+\textbf{Field Name} & \textbf{BSON Type} & \textbf{Constraint} & \textbf{Description} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Field Name} & \textbf{BSON Type} & \textbf{Constraint} & \textbf{Description} \\
+\hline
+\endhead
+
+\multicolumn{4}{|c|}{\textbf{1. Users Collection (\texttt{users})}} \\
+\hline
+\texttt{\_id} & ObjectId & Primary Key & Unique identifier generated by MongoDB \\
+\hline
+\texttt{username} & String & Unique, Index & User handle, 3 to 20 alphanumeric characters \\
+\hline
+\texttt{email} & String & Unique, Index & Lowercase institutional or personal email \\
+\hline
+\texttt{password} & String & Required & Bcrypt salt-hashed password string (12 rounds) \\
+\hline
+\texttt{role} & String & Enum & \texttt{student}, \texttt{teacher}, \texttt{admin}, \texttt{manager} \\
+\hline
+\texttt{status} & String & Enum & Account state: \texttt{active}, \texttt{inactive} \\
+\hline
+\texttt{is\_email\_verified} & Boolean & Default: false & Set to true upon valid 6-digit OTP check \\
+\hline
+\texttt{is\_provisional} & Boolean & Default: false & Flag indicating temporary freshman status (initial 4--5 months) \\
+\hline
+\texttt{created\_by} & ObjectId & Nullable, Ref & Reference to authorized teacher/manager who provisioned account \\
+\hline
+\texttt{provisional\_expires\_at} & Date & Nullable & Dynamically 3--5 months; requires data update to continue portal use \\
+\hline
+\texttt{createdAt / updatedAt} & Date & Timestamps & Automated Mongoose audit timestamps \\
+\hline
+
+\multicolumn{4}{|c|}{\textbf{2. Sessions Collection (\texttt{sessions})}} \\
+\hline
+\texttt{\_id} & ObjectId & Primary Key & Unique session identifier (signed into cookie) \\
+\hline
+\texttt{userId} & ObjectId & Ref: User & Associated user account reference \\
+\hline
+\texttt{status} & String & Enum & Session status: \texttt{logged\_in}, \texttt{logged\_out}, \texttt{expired} \\
+\hline
+\texttt{createdAt} & Date & Default: Now & Session creation timestamp \\
+\hline
+\texttt{expiresAt} & Date & Index & Role-dependent session expiration boundary \\
+\hline
+
+\multicolumn{4}{|c|}{\textbf{3. One-Time Passwords Collection (\texttt{otps})}} \\
+\hline
+\texttt{\_id} & ObjectId & Primary Key & Record identifier \\
+\hline
+\texttt{email} & String & Required, Index & Target email address for verification \\
+\hline
+\texttt{otp} & String & Required & Cryptographically generated 6-digit code \\
+\hline
+\texttt{otp\_type} & String & Enum & Purpose: \texttt{registration}, \texttt{forgotPassword} \\
+\hline
+\texttt{attempts} & Number & Default: 0 & Counter for failed attempts (max 3 allowed) \\
+\hline
+\texttt{createdAt} & Date & TTL: 300s & Auto-purged after 5 minutes by MongoDB TTL \\
+\hline
+
+\multicolumn{4}{|c|}{\textbf{4. Athlete Profiles Collection (\texttt{athleteprofiles})}} \\
+\hline
+\texttt{\_id} & ObjectId & Primary Key & Profile identifier \\
+\hline
+\texttt{user\_id} & ObjectId & Unique, Ref & Associated User account \\
+\hline
+\texttt{full\_name} & String & Required & Student's legal name, 3 to 50 characters \\
+\hline
+\texttt{father\_name} & String & Required & Father's legal name, 3 to 50 characters \\
+\hline
+\texttt{date\_of\_birth} & Date & Required & Date of birth ($16 \le \text{age} \le 100$) \\
+\hline
+\texttt{aadhar\_number} & String & Unique, Match & 12-digit Indian national identity number \\
+\hline
+\texttt{gender} & String & Enum & \texttt{Male}, \texttt{Female} \\
+\hline
+\texttt{course} & String & Enum & GNDEC academic program (B.Tech, MBA, etc.) \\
+\hline
+\texttt{branch} & String & Validated & Specialization branch matching course map \\
+\hline
+\texttt{crn} & Number & Sparse, Unique & College Roll Number (sparse for 1st years) \\
+\hline
+\texttt{urn} & Number & Sparse, Unique & University Roll Number (sparse for 1st years) \\
+\hline
+\texttt{year} & String & Enum & Academic standing: \texttt{1st Year} to \texttt{5th Year} \\
+\hline
+\texttt{phone} & String & Match & 10-digit Indian mobile contact number \\
+\hline
+
+\multicolumn{4}{|c|}{\textbf{5. Athlete Documents Collection (\texttt{athletedocuments})}} \\
+\hline
+\texttt{\_id} & ObjectId & Primary Key & Document container identifier \\
+\hline
+\texttt{athlete\_id} & ObjectId & Unique, Ref & Associated AthleteProfile reference \\
+\hline
+\texttt{tenth\_marksheet} & Object & Subdocument & Cloud asset record: \texttt{\{url, public\_id, date\}} \\
+\hline
+\texttt{twelfth\_marksheet} & Object & Subdocument & Cloud asset record: \texttt{\{url, public\_id, date\}} \\
+\hline
+\texttt{last\_dmc} & Object & Subdocument & Cloud asset record for university DMC \\
+\hline
+\texttt{photo} & Object & Subdocument & Cloud asset record for passport photograph \\
+\hline
+\texttt{signature} & Object & Subdocument & Cloud asset record for specimen signature \\
+\hline
+\texttt{status} & String & Enum & State: \texttt{pending}, \texttt{verified}, \texttt{rejected} \\
+\hline
+\texttt{rejections} & Array & Subdocuments & History of rejection notes, dates, and authorizers \\
+\hline
+
+\multicolumn{4}{|c|}{\textbf{6. Events Collection (\texttt{events})}} \\
+\hline
+\texttt{\_id} & ObjectId & Primary Key & Tournament event identifier \\
+\hline
+\texttt{event\_name} & String & Required & Tournament title, 3 to 100 characters \\
+\hline
+\texttt{description} & String & Max: 500 & Tournament guidelines and rules summary \\
+\hline
+\texttt{event\_level} & String & Enum & Level: International, National, PTU, Institute \\
+\hline
+\texttt{event\_date} & Date & Required, Index & Scheduled tournament execution date \\
+\hline
+\texttt{event\_time} & String & Match HH:mm & Scheduled start time in 24-hour format \\
+\hline
+\texttt{venue} & String & Required & Ground designation at GNDEC sports complex \\
+\hline
+\texttt{category} & String & Enum & Gender eligibility: \texttt{Male}, \texttt{Female}, \texttt{Both} \\
+\hline
+\texttt{status} & String & Enum, Index & Lifecycle state: \texttt{active}, \texttt{inactive}, \texttt{completed} \\
+\hline
+
+\multicolumn{4}{|c|}{\textbf{7. Registrations Collection (\texttt{registrations})}} \\
+\hline
+\texttt{\_id} & ObjectId & Primary Key & Attendance record identifier \\
+\hline
+\texttt{reference\_id} & String & Unique & Formatted tracking string (e.g., \texttt{REG-2026-0042}) \\
+\hline
+\texttt{student\_id} & ObjectId & Ref, Index & AthleteProfile participant reference \\
+\hline
+\texttt{event\_id} & ObjectId & Ref, Index & Event tournament reference \\
+\hline
+\texttt{role} & String & Enum & Squad role: \texttt{normal}, \texttt{captain} \\
+\hline
+\texttt{parent\_id} & ObjectId & Nullable, Ref & Captain's registration ID if member of squad \\
+\hline
+\texttt{attendance} & String & Enum, Index & State: \texttt{pending}, \texttt{present}, \texttt{absent} \\
+\hline
+\texttt{marked\_at} & Date & Nullable & Exact server timestamp of verified scan \\
+\hline
+\texttt{qr\_token\_used} & String & Nullable & Hash of venue QR token presented at scan \\
+\hline
+
+\multicolumn{4}{|c|}{\textbf{8. Certificates Collection (\texttt{certificates})}} \\
+\hline
+\texttt{\_id} & ObjectId & Primary Key & Unique credential identifier \\
+\hline
+\texttt{certificate\_id} & String & Unique, Index & Unalterable ID (e.g., \texttt{CERT-GNDEC-2026-0189}) \\
+\hline
+\texttt{student\_id} & ObjectId & Ref, Index & Associated AthleteProfile recipient \\
+\hline
+\texttt{event\_id} & ObjectId & Ref & Completed tournament event reference \\
+\hline
+\texttt{registration\_id} & ObjectId & Ref & Underlying verified attendance registration \\
+\hline
+\texttt{position} & String & Enum & Achieved rank: \texttt{1st}, \texttt{2nd}, \texttt{3rd}, \texttt{Participation} \\
+\hline
+\texttt{merit\_marks} & Number & Required & Calculated marks from official GNDEC matrix \\
+\hline
+\texttt{issued\_at} & Date & Default: Now & Certificate issuance timestamp \\
+\hline
+\texttt{pdf\_url} & String & Nullable & Secure cloud rendering endpoint for certificate \\
+\hline
+\end{longtable}
+
+\newpage
+\section{Deployment Architecture}
+
+The operational deployment architecture is illustrated in Figure~\ref{fig:deployment-diagram}. The infrastructure is designed for high availability, low mobile latency, and secure cloud storage.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.92, every node/.style={transform shape},
+  tierbox/.style={rectangle, draw=primaryblue, fill=primaryblue!8, rounded corners=8pt,
+                  minimum width=4.8cm, minimum height=2.2cm, align=center, thick},
+  innercomp/.style={rectangle, draw=primaryblue!60, fill=white, rounded corners=4pt,
+                    minimum width=4.2cm, minimum height=0.65cm, align=center, font=\scriptsize\bfseries},
+  arrow/.style={{Stealth[length=2.5mm]}-{Stealth[length=2.5mm]}, very thick, draw=primaryblue!80}
+]
+  %% Client Tier
+  \node[tierbox] (client) at (-4.5, 2.2) {};
+  \node[anchor=north, font=\small\bfseries, text=darkbg] at (client.north) [yshift=-5pt] {Client Tier};
+  \node[innercomp] at (-4.5, 1.6) {React 19 SPA (Vite / PWA)};
+
+  %% App Server Tier
+  \node[tierbox] (app) at (4.5, 2.2) {};
+  \node[anchor=north, font=\small\bfseries, text=darkbg] at (app.north) [yshift=-5pt] {Application Server Tier};
+  \node[innercomp] at (4.5, 1.6) {Express.js REST API (Node.js)};
+
+  %% Database Tier
+  \node[tierbox] (db) at (4.5, -2.2) {};
+  \node[anchor=north, font=\small\bfseries, text=darkbg] at (db.north) [yshift=-5pt] {Database Cluster Tier};
+  \node[innercomp] at (4.5, -2.45) {MongoDB Atlas (Replica Set)};
+
+  %% External Services Tier
+  \node[tierbox] (mail) at (-4.5, -2.2) {};
+  \node[anchor=north, font=\small\bfseries, text=darkbg] at (mail.north) [yshift=-5pt] {External Services Tier};
+  \node[innercomp] at (-4.5, -2.45) {Gmail SMTP Pool (Nodemailer)};
+
+  %% Connectors
+  \draw[arrow] (client) -- node[above, font=\footnotesize\bfseries]{HTTPS / TLS 1.3} (app);
+  \draw[arrow] (app)    -- node[right=4pt, font=\footnotesize\bfseries]{Mongoose / TCP 27017} (db);
+  \draw[arrow] (app)    -- node[above, font=\footnotesize\bfseries, sloped]{SSL Port 465} (mail);
+\end{tikzpicture}
+\caption{System Deployment Topology Diagram}
+\label{fig:deployment-diagram}
+\end{figure}
+
+The deployment architecture separates concerns across managed tiers:
+\begin{enumerate}[noitemsep,topsep=2pt]
+  \item \textbf{Client Runtime Tier:} End users access the responsive React application via standard mobile and desktop web browsers over encrypted HTTPS connections.
+  \item \textbf{Backend Cloud Runtime:} The Express.js application executes on a secure Node.js cloud runtime, terminating SSL connections, processing requests, and enforcing session security.
+  \item \textbf{Database Replication Tier:} Persistent records reside on MongoDB Atlas in a distributed replica set, providing automatic failover, scheduled continuous backups, and strict index performance.
+  \item \textbf{External Notification Services:} Outbound email delivery is routed via a pooled Gmail SMTP transport connection over SSL port 465, dispatching authentication codes to students.
+\end{enumerate}

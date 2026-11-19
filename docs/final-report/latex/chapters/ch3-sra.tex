@@ -1,0 +1,163 @@
+%% ============================================================
+%% ch3-sra.tex : Chapter 3: Software Requirement Analysis
+%% ============================================================
+
+\chapter{Software Requirement Analysis}
+
+\section{Problem Definition}
+
+Modern Enterprise Resource Planning (ERP) systems manage academic coursework and grading effectively, but cannot accommodate the dynamic physical constraints of collegiate sports administration. At Guru Nanak Dev Engineering College, sports operations require real-time on-field presence verification, multi-departmental team rosters, inter-college eligibility validation, and merit mark computations based on tournament tiers. Under the manual workflow overseen by Sports In-Charge Ms. Gunjan, tournament coordination encounters four critical bottlenecks:
+
+\begin{enumerate}[noitemsep,topsep=2pt]
+  \item \textbf{Decentralized Records:} Departmental coordinators record branch matches on paper scoresheets, while PTU tournament representations are stored in separate administrative folders. This fragmentation obscures an athlete's longitudinal progression.
+  \item \textbf{Vulnerability to Remote Proxy Sign-ups:} Open survey links lack temporal and physical verification. Students frequently register absent peers remotely, disrupting tournament brackets and compromising official attendance logs.
+  \item \textbf{Clerical Overhead in Manual Certification:} Preparing and signing individual paper certificates for hundreds of participants across athletic meets creates a slow, labor-intensive administrative bottleneck.
+  \item \textbf{Rigid Identity Requirements for Freshmen:} Institutional databases mandate permanent University Roll Numbers (URN). Newly admitted first-year students, arriving before registers are finalized, are systematically excluded from digital trial signups.
+\end{enumerate}
+
+SportSync establishes a dedicated administrative platform adjacent to institutional databases, directly interfacing with students and coordinators to automate verification, consolidation, and credential issuance.
+
+\newpage
+\section{Functional Requirements}
+
+The system capabilities are formalized into ten specific functional requirements (FR1 to FR10), detailed in Table~\ref{tab:functional-requirements}. Each requirement maps directly to the operational modules of the system and addresses a validated institutional need.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\caption{System Functional Requirements Specification}
+\label{tab:functional-requirements}
+\vspace{0.2cm}
+\begin{tabular}{|p{1.1cm}|p{3.1cm}|p{6.8cm}|p{2.1cm}|}
+\hline
+\textbf{Req ID} & \textbf{Requirement Name} & \textbf{Functional Description} & \textbf{Module} \\
+\hline
+FR1 & Consolidated Athletic Record & Aggregate verified participation history across all intra- and inter-college events into a unified student record. & Participation \\
+\hline
+FR2 & Time-Window QR Attendance & Validate on-field physical presence using dynamic venue QR tokens strictly within configured start and end timestamps. & QR Check-in \\
+\hline
+FR3 & Automated Certificate Generation & Automatically generate verifiable digital certificates with unique identifiers upon tournament finalization. & Certification \\
+\hline
+FR4 & Team and Captain Management & Support both individual athletic heats and multi-player team sports with administrative captain nomination and roster drafting. & Tournaments \\
+\hline
+FR5 & Multi-Format Analytical Export & Generate styled Microsoft Excel (.xlsx) workbooks containing student details, events, and calculated merit marks. & Reporting \\
+\hline
+FR6 & Cryptographic OTP Authentication & Verify student email accounts and support credential recovery through cryptographically secure 6-digit numeric OTPs. & Security \\
+\hline
+FR7 & Provisional Student Handling & Enable first-year students lacking URN/CRN to participate under temporary faculty-authorized provisional profiles. & Profile \\
+\hline
+FR8 & Document Verification & Support secure upload and administrative verification of Aadhaar cards, marksheets, and signatures for inter-college athletes. & Verification \\
+\hline
+FR9 & Concurrent Session Control & Enforce role-specific concurrent login limits in MongoDB to prevent unauthorized credential sharing. & Security \\
+\hline
+FR10 & Merit Marks Calculation & Automatically compute recommended academic sports marks using the official GNDEC four-tier merit matrix. & Analytics \\
+\hline
+\end{tabular}
+\end{table}
+
+\newpage
+\section{Non-Functional Requirements}
+
+Non-functional requirements specify the operational criteria, security guarantees, performance benchmarks, and usability standards enforced across SportSync. These constraints are structured in Table~\ref{tab:non-functional-requirements}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\caption{Non-Functional Requirements Specification}
+\label{tab:non-functional-requirements}
+\vspace{0.2cm}
+\begin{tabular}{|p{2.2cm}|p{1.1cm}|p{4.8cm}|p{5.1cm}|}
+\hline
+\textbf{Category} & \textbf{ID} & \textbf{Specification Benchmark} & \textbf{Engineered Mechanism} \\
+\hline
+Performance & NFR1 & Sub-second check-in processing (< 500ms) & Optimized MongoDB compound indexes on \texttt{\{event\_id, student\_id\}}. \\
+\hline
+Performance & NFR2 & High write throughput (150+ scans/min) & Asynchronous non-blocking Node.js event loop with connection pooling. \\
+\hline
+Performance & NFR3 & Lean client bundle (< 300 KB gzipped) & ESM-based Vite production build with route-level code splitting. \\
+\hline
+Security & NFR4 & Stateful cryptographic session storage & Signed HTTP-only session cookies stored and validated in MongoDB. \\
+\hline
+Security & NFR5 & CHIPS cookie compliance & Enforces \texttt{sameSite: "none"}, \texttt{secure: true}, and \texttt{partitioned: true}. \\
+\hline
+Security & NFR6 & Salt-hashed password persistence & Bcrypt algorithm with work factor of 12 salt rounds before database write. \\
+\hline
+Security & NFR7 & Time-delimited OTP disposal & MongoDB TTL background index automatically purges OTPs after 300 seconds. \\
+\hline
+Security & NFR8 & Brute-force throttling & Maximum 3 failed OTP attempts permitted before permanent invalidation. \\
+\hline
+Reliability & NFR9 & Idempotent check-in verification & Secondary scan requests return success without duplicating attendance logs. \\
+\hline
+Usability & NFR10 & High-contrast outdoor legibility & Mobile UI with high-contrast color tokens and large status badges. \\
+\hline
+Usability & NFR11 & Projector presentation view & Full-screen high-contrast display with live arrival ticker for venue screens. \\
+\hline
+\end{tabular}
+\end{table}
+
+The systematic enforcement of these requirements ensures that the platform delivers dependable performance during high-density tournament check-in rushes while maintaining compliance with modern web security standards.
+
+\newpage
+\section{System Module Architecture}
+
+The system architecture decomposes operational responsibilities into four core functional modules, illustrated in Figure~\ref{fig:system-modules}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.88, every node/.style={transform shape},
+  module/.style={rectangle, draw=primaryblue, fill=primaryblue!10, rounded corners=8pt,
+                 text width=4.0cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=primaryblue!70}
+]
+  \node[module, fill=primaryblue!25, text width=4.2cm, minimum height=1.3cm] (core)
+    {SportSync\\Core Platform};
+
+  \node[module, above left=1.4cm and 1.4cm of core]  (auth)   {Authentication and\\Session Security};
+  \node[module, above right=1.4cm and 1.4cm of core] (event)  {Tournament and\\QR Check-in};
+  \node[module, below left=1.4cm and 1.4cm of core]  (part)   {Participation and\\Merit Analytics};
+  \node[module, below right=1.4cm and 1.4cm of core] (cert)   {Certification and\\Excel Reporting};
+
+  \draw[arrow] (core) -- (auth);
+  \draw[arrow] (core) -- (event);
+  \draw[arrow] (core) -- (part);
+  \draw[arrow] (core) -- (cert);
+\end{tikzpicture}
+\caption{System Module Decomposition Overview}
+\label{fig:system-modules}
+\end{figure}
+
+\subsection{Module 1: Authentication and Session Security}
+This module manages identity lifecycles, cryptographic credentials, and access control across four distinct user roles:
+\begin{itemize}[noitemsep,topsep=2pt]
+  \item \textbf{Account Onboarding:} Validates email addresses and dispatches responsive HTML email templates with 6-digit numeric OTPs.
+  \item \textbf{Role Concurrency Management:} Limits active sessions in MongoDB (up to 3 for managers, 1 for teachers/admins/students), auto-pruning expired or excess sessions.
+  \item \textbf{Provisional Freshman Onboarding:} Empowers teachers to provision temporary accounts with the \texttt{is\_provisional} flag for first-year trial participation.
+\end{itemize}
+
+\subsection{Module 2: Tournament Management and On-Field QR Verification}
+This module governs event scheduling and on-ground attendance operations:
+\begin{itemize}[noitemsep,topsep=2pt]
+  \item \textbf{Tournament Creation:} Administrators configure tournament parameters, sports categories, gender limits, venues, and registration windows.
+  \item \textbf{Team Formation and Captain Delegation:} Administrators designate captains who utilize a roster builder to recruit eligible peers up to roster limits.
+  \item \textbf{Dynamic QR Generation:} Generates a time-delimited QR token displayed on the venue projector during the active match window.
+  \item \textbf{Temporal Verification Pipeline:} Validates scan timestamp $\text{window\_start} \le t_{\text{scan}} \le \text{window\_end}$ and transitions attendance to \texttt{present}.
+\end{itemize}
+
+\subsection{Module 3: Participation Consolidation and Merit Analytics}
+This module acts as the historical ledger and analytical computation engine:
+\begin{itemize}[noitemsep,topsep=2pt]
+  \item \textbf{Per-Student Athletic Bio:} Aggregates all verified registrations across the student's academic tenure into intra- and inter-college categories.
+  \item \textbf{Automatic Merit Calculation:} Applies the official GNDEC matrix to compute recommended sports marks based on attendance and ranks won.
+  \item \textbf{Departmental Querying:} Enables the Sports In-Charge to filter participants by academic branch, year, or tournament tier for review.
+\end{itemize}
+
+\subsection{Module 4: Digital Certification and Analytical Reporting}
+This module automates the issuance of credentials and administrative reporting:
+\begin{itemize}[noitemsep,topsep=2pt]
+  \item \textbf{Batch Certificate Issuance:} Finalizing an event triggers certificate generation with unique IDs for all students marked \texttt{present}.
+  \item \textbf{Student Digital Vault:} Students access an authenticated certificate gallery within their portal with dynamic PDF rendering.
+  \item \textbf{Structured Excel Reporting:} Exports styled Excel (.xlsx) workbooks containing student details, events, and computed merit marks for grading.
+\end{itemize}

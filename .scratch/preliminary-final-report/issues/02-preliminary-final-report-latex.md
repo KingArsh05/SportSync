@@ -1,7 +1,7 @@
 # 02: Preliminary Final Evaluation Report (LaTeX Scaffolding, Core Chapters & Compiling Build)
 
 Type: task
-Status: ready-for-agent
+Status: claimed
 Blocked by: 01
 
 **What to build:**  

@@ -1,0 +1,241 @@
+%% ============================================================
+%% ch7-system-screens.tex : Chapter 7: System Screens & Interface Specifications
+%% ============================================================
+
+\chapter{System Screens and Interface Specifications}
+
+This chapter documents the user interface architecture, screen designs, and administrative workflows implemented in SportSync. The platform provides tailored interfaces across student-facing portals, on-ground optical check-in modules, venue projection displays, and administrative consoles designed for the Department of Physical Education and Sports at Guru Nanak Dev Engineering College.
+
+\section{Interface Architecture and Theme System}
+
+SportSync is built using React 19 and Tailwind CSS v4, utilizing a modern, accessible interface that adapts between dark and light themes:
+\begin{itemize}
+  \item \textbf{Synchronous Zero-Delay Theme Switching:} Theme switching between dark slate (\texttt{\#0B0D17}) and clean institutional light mode is applied instantaneously without transition latency on root layout components, ensuring responsive performance during outdoor daylight usage.
+  \item \textbf{High-Contrast Outdoor Legibility:} On-field check-in views utilize high-contrast visual status pills, large numeric reticles, and bold typography readable under bright Punjab sunlight at the GNDEC athletics track.
+  \item \textbf{Fluid Responsive Breakpoints:} Viewports adapt between mobile portrait viewports ($390 \times 844$ px) for athletes and high-resolution desktop displays ($1440 \times 900$ px and $1920 \times 1080$ px) for administrative master tables.
+\end{itemize}
+
+\newpage
+\section{Authentication and Onboarding Subsystem}
+
+The authentication tier implements secure identity verification with institutional credential validation, multi-factor OTP confirmation, and stateful session control.
+
+\subsection{Central Authentication Console}
+The login interface validates user credentials, enforcing role concurrency limits and issuing signed HTTP-only cookies.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_01_login.png}
+\caption{Screen 1: Central Authentication Console (Login)}
+\label{fig:screen-login}
+\end{figure}
+
+\subsection{Cryptographic Email OTP Verification Modal}
+The signup workflow validates email ownership through a 6-digit numeric OTP dispatched via SMTP with a 5-minute TTL countdown.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_02_register_otp.png}
+\caption{Screen 2: Cryptographic Email OTP Verification Interface}
+\label{fig:screen-otp}
+\end{figure}
+
+\newpage
+\section{Student Athletic Dashboard and Tournament Discovery}
+
+Fulfilling Objective 1, the student portal centralizes athletic participation histories and provides real-time event discovery for college trials and championships.
+
+\subsection{Consolidated Athletic Ledger (Objective 1)}
+The student dashboard synthesizes an athlete's complete sporting bio across intra-college leagues and university tournaments. Figure~\ref{fig:screen-dashboard} illustrates the active production layout, while Figure~\ref{fig:placeholder-dashboard} details the dimensional wireframe for upcoming multi-year ledger widgets.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_03_student_dashboard.png}
+\caption{Screen 3: Student Athletic Dashboard and Multi-Year Bio}
+\label{fig:screen-dashboard}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/placeholders/placeholder_screen_01_student_dashboard.png}
+\caption{Screen 3P: Student Athletic Dashboard Dimensioned Architecture Wireframe}
+\label{fig:placeholder-dashboard}
+\end{figure}
+
+\newpage
+\subsection{Tournament Discovery and Registration Catalogue}
+The event explorer provides a filterable directory of active sports events across intra-college leagues, PTU trials, and national championships.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_04_event_explorer.png}
+\caption{Screen 4: Tournament Explorer and Categorized Event Catalogue}
+\label{fig:screen-explorer}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/placeholders/placeholder_screen_02_event_explorer.png}
+\caption{Screen 4P: Tournament Discovery and Category Filter Dimensioned Wireframe}
+\label{fig:placeholder-explorer}
+\end{figure}
+
+\newpage
+\subsection{Tournament Overview and Registration Modal}
+Figure~\ref{fig:screen-event-detail} illustrates the detailed tournament overview displaying venue parameters, scoring tiers, and registration status.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_05_event_detail.png}
+\caption{Screen 5: Tournament Detail Overview and Ground Guidelines View}
+\label{fig:screen-event-detail}
+\end{figure}
+
+\newpage
+\section{Team Roster Drafting Console}
+
+For multi-player tournaments such as basketball and football, designated captains recruit eligible squad peers.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_07_team_builder.png}
+\caption{Screen 7: Team Captain Squad Recruitment and Roster Builder}
+\label{fig:screen-team-builder}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/placeholders/placeholder_screen_03_team_roster_builder.png}
+\caption{Screen 7P: Team Roster Builder Dimensioned Architecture Wireframe}
+\label{fig:placeholder-team-builder}
+\end{figure}
+
+\newpage
+\section{On-Field Verification and Venue Projector Screen}
+
+Fulfilling Objective 2, the on-field subsystem validates physical sports ground attendance using dynamic venue QR tokens and optical scanning.
+
+\subsection{Mobile Optical Scanner Interface}
+Operating within the athlete's smartphone browser, the optical scanner accesses the camera stream to capture venue tokens. Figure~\ref{fig:screen-mobile-scanner} illustrates the active mobile screen, and Figure~\ref{fig:placeholder-mobile-scanner} presents the dimensioned viewport wireframe.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{assets/screens/screen_06_qr_scanner_mobile.png}
+  \caption{Screen 6: Mobile Optical Scanner}
+  \label{fig:screen-mobile-scanner}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{assets/placeholders/placeholder_screen_05_mobile_qr_scanner.png}
+  \caption{Screen 6P: Mobile Scanner Viewport}
+  \label{fig:placeholder-mobile-scanner}
+\end{minipage}
+\end{figure}
+
+\newpage
+\subsection{High-Contrast Venue Projector Display Mode}
+Designed for projection onto ground screens or outdoor displays, the venue projector interface renders the active cryptographic QR token refreshed every 15 to 30 seconds alongside a live check-in ticker.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_09_venue_qr_display.png}
+\caption{Screen 9: High-Contrast Real-Time Venue QR Projection Display}
+\label{fig:screen-venue-qr}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/placeholders/placeholder_screen_04_venue_projector_qr.png}
+\caption{Screen 9P: Venue Projection Display Dimensioned Wireframe}
+\label{fig:placeholder-venue-qr}
+\end{figure}
+
+\newpage
+\section{Digital Certification and Statutory Compliance Vault}
+
+The platform automates verifiable credential delivery and manages regulatory identity documentation.
+
+\subsection{Student Digital Certificate Vault (Objective 3)}
+Addressing Objective 3, the certificate repository provides tamper-resistant digital awards generated upon event finalization.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_08_certificate_vault.png}
+\caption{Screen 8: Authenticated Student Certificate Gallery View}
+\label{fig:screen-cert-vault}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/placeholders/placeholder_screen_06_official_pdf_certificate.png}
+\caption{Screen 8P: Verifiable Official Certificate Rendering Wireframe}
+\label{fig:placeholder-cert}
+\end{figure}
+
+\newpage
+\subsection{Statutory Document Verification Vault}
+The document vault manages statutory athlete credentials required for university representation (Aadhaar, matriculation marksheet, DMC, photograph, specimen signature).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_12_govt_profile.png}
+\caption{Screen 12: Statutory Government Profile and AIU Verification Interface}
+\label{fig:screen-govt-profile}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/placeholders/placeholder_screen_09_statutory_aiu_vault.png}
+\caption{Screen 12P: Statutory AIU Document Vault Dimensioned Wireframe}
+\label{fig:placeholder-aiu-vault}
+\end{figure}
+
+\newpage
+\section{Administrative Marks Table and Faculty Provisioning Desk}
+
+Administrative consoles empower the Sports In-Charge and faculty coordinators to manage grading, reporting, and provisional accounts.
+
+\subsection{Sports In-Charge Master Marks Allocation Table}
+The central administrative portal automates sports grading across departments, computing recommended marks via the official 4-tier matrix and enabling streaming Excel export.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_10_admin_marks_table.png}
+\caption{Screen 10: Sports In-Charge Master Marks Allocation Table}
+\label{fig:screen-admin-table}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/placeholders/placeholder_screen_07_admin_master_marks_table.png}
+\caption{Screen 10P: Master Marks Allocation Table Dimensioned Wireframe}
+\label{fig:placeholder-admin-table}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/placeholders/placeholder_screen_08_excel_export_workbook.png}
+\caption{Screen 10E: Generated Master Sports Excel Workbook Architecture Wireframe}
+\label{fig:placeholder-excel}
+\end{figure}
+
+\newpage
+\subsection{Faculty Freshman Provisional Credential Desk}
+The provisional desk allows teachers and managers to provision temporary accounts for first-year students who lack institutional URN, CRN, or college email handles.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/screens/screen_11_provisional_desk.png}
+\caption{Screen 11: Faculty Freshman Provisional Student Credential Desk}
+\label{fig:screen-provisional-desk}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,keepaspectratio]{assets/placeholders/placeholder_screen_10_freshman_provisional_desk.png}
+\caption{Screen 11P: Freshman Provisional Desk Dimensioned Wireframe}
+\label{fig:placeholder-provisional-desk}
+\end{figure}

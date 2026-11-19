@@ -33,6 +33,14 @@ docs/midterm-report/latex/*.out
 docs/midterm-report/latex/*.toc
 docs/midterm-report/latex/*.synctex.gz
 docs/midterm-report/latex/chapters/*.aux
+docs/final-report/latex/*.aux
+docs/final-report/latex/*.log
+docs/final-report/latex/*.out
+docs/final-report/latex/*.toc
+docs/final-report/latex/*.lof
+docs/final-report/latex/*.lot
+docs/final-report/latex/*.synctex.gz
+docs/final-report/latex/chapters/*.aux
 
 # IDE & Editor caches
 .vscode/
