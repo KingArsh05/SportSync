@@ -469,4 +469,20 @@ When working on this codebase, all AI agents must follow these operational rules
 
 ---
 
+## Agent skills
+
+### Issue tracker
+
+Local markdown files in `.scratch/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Canonical triage roles. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context (`GLOSSARY.md` + `docs/adr/`). See `docs/agents/domain.md`.
+
+---
+
 *End of AGENTS.md — Developer & Architecture Reference*
