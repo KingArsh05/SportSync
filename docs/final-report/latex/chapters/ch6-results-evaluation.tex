@@ -6,7 +6,7 @@
 
 \section{System Performance and Empirical Benchmarks}
 
-To quantitatively evaluate whether SportSync satisfies the rigorous operational requirements of Guru Nanak Dev Engineering College, a series of automated benchmark simulations and load tests were conducted. The evaluation measures end-to-end latency, transaction throughput, and data processing times under conditions mimicking college tournament rushes.
+To quantitatively evaluate whether SportSync satisfies the operational requirements of Guru Nanak Dev Engineering College, a series of automated benchmark simulations and load tests were conducted. The evaluation measures end-to-end latency, transaction throughput, and data processing times under conditions mimicking college tournament rushes.
 
 \subsection{On-Field Check-In Verification Latency}
 The critical performance indicator for Objective 2 is the time required for a student mobile device to scan the projected venue QR code, transmit the payload across cellular networks, and receive a verified attendance response. 
@@ -45,7 +45,7 @@ Using a headless in-memory PDF rendering stream, batch issuance tests were condu
 \subsection{ExcelJS Master Ledger Generation Throughput}
 Exporting multi-sheet formatted spreadsheets for college administration requires querying student identities, academic affiliations, participation tallies, and computed merit marks. 
 
-A stress benchmark was executed on a simulated database of 500 multi-department student athletes with 2,400 historical tournament entries. The streaming ExcelJS pipeline generated the complete multi-tab workbook with GNDEC institutional headers, formula columns, and cell borders in \textbf{784 ms} ($< 850$ ms benchmark), demonstrating instantaneous responsiveness for administrative review.
+A stress benchmark was executed on a simulated database of 500 multi-department student athletes with 2,400 historical tournament entries. The streaming ExcelJS pipeline generated the complete multi-tab workbook with GNDEC institutional headers, formula columns, and cell borders in \textbf{784 ms}, completing below the 850 ms benchmark.
 
 \newpage
 \section{Comparative Evaluation: Manual Workflow vs. SportSync}

@@ -114,9 +114,9 @@ docs/final-report/latex/
 ---
 
 ## 5. Acceptance Criteria
-- [ ] Complete technical ground-truth documentation published and cross-referenced with codebase lines.
-- [ ] Python script `generate_placeholders.py` generates all 10 placeholder PNGs with exact dimensions.
-- [ ] Final Report LaTeX scaffolding compiles cleanly with `pdflatex` with 0 fatal errors.
-- [ ] Front matter includes official GNDEC Certificate of Approval, Declaration, Acknowledgements, and Abstract.
-- [ ] Chapters 5 and 6 present executed testing results and quantitative system evaluation rather than tentative proposals.
-- [ ] Output screens in Chapter 7 accurately pair existing assets and dimensioned placeholders.
+- [x] Complete technical ground-truth documentation published and cross-referenced with codebase lines.
+- [x] Python script `generate_placeholders.py` generates all 10 placeholder PNGs with exact dimensions.
+- [x] Final Report LaTeX scaffolding compiles cleanly with `pdflatex` with 0 fatal errors.
+- [x] Front matter includes official GNDEC Certificate of Approval, Declaration, Acknowledgements, and Abstract.
+- [x] Chapters 5 and 6 present executed testing results and quantitative system evaluation rather than tentative proposals.
+- [x] Output screens in Chapter 7 accurately pair existing assets and dimensioned placeholders.

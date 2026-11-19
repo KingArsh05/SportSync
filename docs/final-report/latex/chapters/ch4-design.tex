@@ -630,7 +630,7 @@ The database schemas implemented in the live backend are organized in Table~\ref
 \hline
 \texttt{created\_by} & ObjectId & Nullable, Ref & Reference to authorized teacher/manager who provisioned account \\
 \hline
-\texttt{provisional\_expires\_at} & Date & Nullable & Dynamically 3--5 months; requires data update to continue portal use \\
+\texttt{provisional\_expires\_at} & Date & Nullable & Dynamically 3 months (via \texttt{User.model.js}); requires data update before expiration \\
 \hline
 \texttt{createdAt / updatedAt} & Date & Timestamps & Automated Mongoose audit timestamps \\
 \hline
@@ -656,7 +656,7 @@ The database schemas implemented in the live backend are organized in Table~\ref
 \hline
 \texttt{otp} & String & Required & Cryptographically generated 6-digit code \\
 \hline
-\texttt{otp\_type} & String & Enum & Purpose: \texttt{registration}, \texttt{forgotPassword} \\
+\texttt{otp\_type} & String & Enum & Purpose: \texttt{registration}, \texttt{forgotPassword}, \texttt{emailUpdate} \\
 \hline
 \texttt{attempts} & Number & Default: 0 & Counter for failed attempts (max 3 allowed) \\
 \hline

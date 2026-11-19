@@ -139,7 +139,7 @@ This domain governs account credentials, role authorization, and session persist
   \item \textbf{Account Identifiers:} Unique username, lowercased institutional or personal email address, and salt-hashed password string.
   \item \textbf{Access Role Classification:} Hierarchical role assignment restricted to \texttt{student}, \texttt{teacher}, \texttt{manager}, and \texttt{admin}.
   \item \textbf{Provisional Flags:} Verification markers for newly admitted students, tracking temporary access status, parent authorizer ID, and provisional account expiration dates.
-  \item \textbf{Session State:} Cryptographic session identifiers, user references, active status flags, client IP addresses, user agent strings, and strict expiration timestamps.
+  \item \textbf{Session State:} Cryptographic session identifiers, user references, active status flags (\texttt{logged\_in}, \texttt{logged\_out}, \texttt{expired}), and strict expiration timestamps matching role limits.
   \item \textbf{Verification Tokens:} Six-digit cryptographically random numeric OTP strings, verification target email addresses, purpose identifiers, and attempt counters governed by background TTL indices.
 \end{itemize}
 

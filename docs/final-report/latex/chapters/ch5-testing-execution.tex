@@ -6,7 +6,7 @@
 
 \section{Testing Methodology and Verification Framework}
 
-The validation of SportSync demands a rigorous verification framework spanning authentication security, high-concurrency database transactions, outdoor optical scanning under ambient sunlight, and verifiable document exports. Rather than treating testing as a post-implementation audit, the verification pipeline integrates live executed unit suites, API contract testing, hardware optical simulation, and edge-case boundary checks.
+The validation of SportSync spans authentication security, database transaction concurrency, outdoor optical scanning, and verifiable document exports. The verification pipeline combines live executed unit suites, API contract testing, hardware optical simulation, and edge-case boundary checks.
 
 The verification framework divides system checks into five specialized domains:
 
@@ -45,7 +45,7 @@ TC05 & Valid Credential Authentication & Submit verified email and correct passw
 \hline
 TC06 & Invalid Credential Rejection & Submit registered email with incorrect password. & HTTP 401 Unauthorized; descriptive error message returned; no session cookie created. & PASS \\
 \hline
-TC07 & Role Concurrency: Manager & Manager initiates a 4th concurrent login across different devices. & System evaluates max concurrency limit of 3; oldest active session invalidated (\texttt{status: logged\_out}). & PASS \\
+TC07 & Role Concurrency: Manager & Manager initiates a 4th concurrent login across different devices. & System evaluates max concurrency limit of 3; oldest active session invalidated (\texttt{status: "expired"}). & PASS \\
 \hline
 TC08 & Role Concurrency: Student & Student initiates a 2nd login on a secondary browser or phone. & System enforces max concurrency limit of 1; previous active session invalidated immediately. & PASS \\
 \hline
@@ -81,7 +81,7 @@ TC20 & Consolidated Excel Export & Sports In-Charge triggers annual departmental
 \newpage
 \section{Simulated Optical QR Attendance Verification Harness}
 
-To rigorously evaluate Objective 2 prior to full ground deployment, a dedicated testing harness was constructed to simulate athlete arrivals across varying temporal intervals.
+To evaluate Objective 2 prior to full ground deployment, a dedicated testing harness was constructed to simulate athlete arrivals across varying temporal intervals.
 
 \subsection{Temporal Invariant Formulation}
 The venue projection display encodes a signed cryptographic payload refreshing every 15 to 30 seconds:
