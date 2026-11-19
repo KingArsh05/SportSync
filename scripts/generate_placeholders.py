@@ -187,9 +187,9 @@ def generate_mobile_placeholder(filename, title, subsystem, fields, dimensions="
 
     # Banner Watermark
     by0 = 60
-    draw.rounded_rectangle([(24, by0), (width - 24, by0 + 38)], radius=6, fill=(35, 25, 15), outline=ACCENT_AMBER)
-    alert_font = get_font(11, bold=True)
-    draw.text((36, by0 + 11), "[ PLACEHOLDER: Mobile Screen ]", fill=ACCENT_AMBER, font=alert_font)
+    draw.rounded_rectangle([(16, by0), (width - 16, by0 + 38)], radius=6, fill=(35, 25, 15), outline=ACCENT_AMBER)
+    alert_font = get_font(10, bold=True)
+    draw.text((22, by0 + 12), "[ PLACEHOLDER: Pending Production Screenshot ]", fill=ACCENT_AMBER, font=alert_font)
 
     # Header Card
     cy0 = 112
@@ -251,7 +251,7 @@ def generate_certificate_placeholder(filename, title, subsystem, fields, dimensi
 
     # Top Alert Badge
     draw.rounded_rectangle([(width // 2 - 320, 60), (width // 2 + 320, 100)], radius=6, fill=(35, 25, 15), outline=ACCENT_AMBER)
-    draw.text((width // 2 - 250, 71), "[ PLACEHOLDER: Verifiable Official Certificate Layout ]", fill=ACCENT_AMBER, font=get_font(14, bold=True))
+    draw.text((width // 2 - 250, 71), "[ PLACEHOLDER: Pending Production Screenshot ]", fill=ACCENT_AMBER, font=get_font(14, bold=True))
 
     # Institution Name & Heading
     inst_font = get_font(22, bold=True)
@@ -270,7 +270,7 @@ def generate_certificate_placeholder(filename, title, subsystem, fields, dimensi
     cy0 = 280
     draw.rounded_rectangle([(cx0, cy0), (cx0 + card_w, cy0 + card_h)], radius=12, fill=CARD_BG, outline=CARD_BORDER)
 
-    draw.text((cx0 + 40, cy0 + 25), f"SUBSYSTEM: {subsystem.upper()} | DIMENSIONS: {dimensions}", fill=ACCENT_CYAN, font=get_font(13, bold=True))
+    draw.text((cx0 + 40, cy0 + 25), f"SUBSYSTEM: {subsystem.upper()} | ASPECT: {aspect} ({dimensions})", fill=ACCENT_CYAN, font=get_font(13, bold=True))
     draw.text((cx0 + 40, cy0 + 55), "DYNAMIC CERTIFICATE RENDERING ENGINE FIELDS:", fill=ACCENT_INDIGO, font=get_font(15, bold=True))
 
     field_font = get_font(15)
