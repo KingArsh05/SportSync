@@ -1120,6 +1120,7 @@ export default function AthleteProfile() {
                 register={register}
                 setValue={setValue}
                 watch={watch}
+                control={control}
                 minYear={new Date().getFullYear() - 25}
                 maxYear={new Date().getFullYear() - 16}
                 rules={{
