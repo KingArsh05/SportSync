@@ -22,6 +22,14 @@ export default function EventAnnouncementPreview({
   const [isEditing, setIsEditing] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Distinguish missing-details validation error from genuine API/network failure
+  const isValidationMissingDetails =
+    Boolean(error) &&
+    (error.toLowerCase().includes("please enter the event name") ||
+      error.toLowerCase().includes("please fill in event name") ||
+      error.toLowerCase().includes("missing event details") ||
+      error.toLowerCase().includes("required"));
+
   const handleCopy = async () => {
     if (!announcement) return;
     try {
@@ -118,21 +126,32 @@ export default function EventAnnouncementPreview({
 
         {/* STATE C: Error */}
         {error && !isGenerating && (
-          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 space-y-2 my-auto">
-            <div className="flex items-center gap-1.5 text-xs font-bold">
-              <AlertCircleIcon className="w-3.5 h-3.5 shrink-0" />
-              <span>Generation Failed</span>
+          <div
+            role="alert"
+            className="w-full max-w-sm mx-auto px-4 py-5 text-center flex flex-col items-center justify-center gap-2.5 my-auto"
+          >
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-rose-500/10 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20 dark:border-rose-500/30 shadow-xs">
+              <AlertCircleIcon className="w-5 h-5" />
             </div>
-            <p className="text-[11px] text-rose-600/90 dark:text-rose-400/90 leading-relaxed">
-              {error}
-            </p>
-            <button
-              type="button"
-              onClick={onGenerate}
-              className="h-7 px-3 rounded-lg bg-rose-600 text-white font-bold text-[11px] hover:bg-rose-700 cursor-pointer transition-colors"
-            >
-              Retry
-            </button>
+
+            <div>
+              <h4 className="text-sm font-bold font-['Outfit'] text-rose-600 dark:text-rose-400">
+                {isValidationMissingDetails ? "Missing Event Details" : "Generation Failed"}
+              </h4>
+              <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] mt-1 max-w-xs leading-relaxed">
+                {error}
+              </p>
+            </div>
+
+            {!isValidationMissingDetails && (
+              <button
+                type="button"
+                onClick={onGenerate}
+                className="mt-1 h-7.5 px-3.5 rounded-lg bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 active:scale-98 cursor-pointer transition-all shadow-xs"
+              >
+                Retry Generation
+              </button>
+            )}
           </div>
         )}
 

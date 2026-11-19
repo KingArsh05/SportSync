@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
 import axios from "axios";
@@ -26,20 +26,7 @@ export default function CreateEvent() {
     getValues,
     formState: { errors, isSubmitting },
   } = useForm({
-    defaultValues: {
-      event_name: "Annual PTU Inter-College 100m Sprint Championship",
-      description:
-        "Official track and field sprint event featuring individual departmental and collegiate athletes. Individual trials and presence required at registration.",
-      event_type: "individual",
-      max_participants: 50,
-      max_teams: 0,
-      max_members: 0,
-      event_level: "State Level / University Level",
-      event_date: "2026-11-28",
-      event_time: "14:30",
-      venue: "Athletics Track, GNDEC Campus",
-      category: "Male",
-    },
+    
   });
 
   const selectedEventType = useWatch({ control, name: "event_type" });
@@ -50,6 +37,17 @@ export default function CreateEvent() {
   const [announcementError, setAnnouncementError] = useState("");
   const [hasGenerated, setHasGenerated] = useState(false);
   const [isFormDirtySinceGen, setIsFormDirtySinceGen] = useState(false);
+
+  // Auto-dismiss announcement errors after 10 seconds to restore preview workspace
+  useEffect(() => {
+    if (!announcementError) return;
+
+    const timer = setTimeout(() => {
+      setAnnouncementError("");
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [announcementError]);
 
   // Track snapshot of form values used when generating announcement
   const generatedSnapshotRef = useRef(null);
@@ -94,7 +92,7 @@ export default function CreateEvent() {
       !currentValues.event_time ||
       !currentValues.venue?.trim()
     ) {
-      setAnnouncementError("Please fill in event name, date, time, and venue before generating.");
+      setAnnouncementError("Please enter the event name, date, time, and venue to generate an announcement.");
       return;
     }
 

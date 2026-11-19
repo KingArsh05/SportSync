@@ -47,19 +47,11 @@ export default function DisplayingEvents() {
   const [selectedQrEvent, setSelectedQrEvent] = useState(null);
 
   const openQrModal = (event) => {
-    const isTeam = event.event_type?.type === "team";
     setSelectedQrEvent({
-      event,
-      isTeam,
-      payload: {
-        event_id: event.event_id || event._id,
-        event_name: event.event_name,
-        category: event.category,
-        venue: event.venue,
-        event_type: isTeam ? "team" : "individual",
-        action: isTeam ? "team_leader_registration" : "student_registration",
-        generated_at: new Date().toISOString(),
-      },
+      event_id: event.event_id,
+      event_name: event.event_name,
+      is_team_event: Boolean(event.event_type?.type === "team"),
+      generated_at: new Date().toISOString(),
     });
   };
 
@@ -177,7 +169,7 @@ export default function DisplayingEvents() {
           {isStaff && (
             <button
               type="button"
-              onClick={() => navigate("/portal/events/create-event")}
+              onClick={() => navigate("/portal/event/create")}
               className={`h-10 px-4 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm transition-all active:scale-[0.98] ${
                 darkMode
                   ? "bg-[#C18A49] text-[#171717] border-[#C18A49] hover:bg-[#d69c57]"
@@ -592,12 +584,7 @@ export default function DisplayingEvents() {
       <ORPopup
         isOpen={Boolean(selectedQrEvent)}
         onClose={() => setSelectedQrEvent(null)}
-        data={{
-          event_id: selectedQrEvent?.payload?.event_id,
-          event_name: selectedQrEvent?.event?.event_name,
-          is_team_event: Boolean(selectedQrEvent?.isTeam),
-          generated_at: new Date().toISOString(),
-        }}
+        selectedQrEventDetails={selectedQrEvent}
       />
     </div>
   );

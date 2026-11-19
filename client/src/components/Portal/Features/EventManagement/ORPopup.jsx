@@ -2,17 +2,17 @@ import { useEffect, useState, useId } from "react";
 import { generateQr } from "../../../../common/generateOR";
 import { useTheme } from "../../../../context/ThemeContext";
 
-export default function ORPopup({ isOpen, onClose, data }) {
+export default function ORPopup({ isOpen, onClose, selectedQrEventDetails }) {
   const { darkMode } = useTheme();
   const [qrSrc, setQrSrc] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const titleId = useId();
 
-  const eventName = data?.event_name || "Sports Event QR";
-  const isTeam = Boolean(data?.is_team_event);
+  const eventName = selectedQrEventDetails?.event_name || "Sports Event QR";
+  const isTeam = Boolean(selectedQrEventDetails?.is_team_event);
 
   useEffect(() => {
-    if (!isOpen || !data) {
+    if (!isOpen || !selectedQrEventDetails) {
       return;
     }
 
@@ -20,7 +20,7 @@ export default function ORPopup({ isOpen, onClose, data }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsGenerating(true);
 
-    generateQr(data, { darkMode, width: 260, margin: 2 })
+    generateQr(selectedQrEventDetails, { darkMode, width: 260, margin: 2 })
       .then((dataUrl) => {
         if (isSubscribed) {
           setQrSrc(dataUrl);
@@ -37,7 +37,7 @@ export default function ORPopup({ isOpen, onClose, data }) {
     return () => {
       isSubscribed = false;
     };
-  }, [isOpen, data, darkMode]);
+  }, [isOpen, selectedQrEventDetails, darkMode]);
 
   // Handle escape key to close modal
   useEffect(() => {
