@@ -1,20 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useId } from "react";
 import { generateQr } from "../../../../common/generateOR";
 import { useTheme } from "../../../../context/ThemeContext";
 
-/**
- * ORPopup (QR Code Attendance & Registration Modal)
- * 
- * Displays an encrypted/time-window attendance QR modal with frosted glass backdrop,
- * real-time QR generation matching dark/light mode tokens, and instructional guidelines.
- */
-export default function ORPopup({ isOpen, onClose, payload, eventName, isTeam }) {
+export default function ORPopup({ isOpen, onClose, data }) {
   const { darkMode } = useTheme();
   const [qrSrc, setQrSrc] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const titleId = useId();
+
+  const eventName = data?.event_name || "Sports Event QR";
+  const isTeam = Boolean(data?.is_team_event);
 
   useEffect(() => {
-    if (!isOpen || !payload) {
+    if (!isOpen || !data) {
       return;
     }
 
@@ -22,7 +20,7 @@ export default function ORPopup({ isOpen, onClose, payload, eventName, isTeam })
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsGenerating(true);
 
-    generateQr(payload, { darkMode, width: 260, margin: 2 })
+    generateQr(data, { darkMode, width: 260, margin: 2 })
       .then((dataUrl) => {
         if (isSubscribed) {
           setQrSrc(dataUrl);
@@ -39,7 +37,7 @@ export default function ORPopup({ isOpen, onClose, payload, eventName, isTeam })
     return () => {
       isSubscribed = false;
     };
-  }, [isOpen, payload, darkMode]);
+  }, [isOpen, data, darkMode]);
 
   // Handle escape key to close modal
   useEffect(() => {
@@ -61,7 +59,7 @@ export default function ORPopup({ isOpen, onClose, payload, eventName, isTeam })
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="qr-modal-title"
+      aria-labelledby={titleId}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
     >
       {/* ── Frosted Backdrop with blur ── */}
@@ -71,8 +69,8 @@ export default function ORPopup({ isOpen, onClose, payload, eventName, isTeam })
         aria-hidden="true"
       />
 
-      {/* ── Modal Content Card (Equal Height & Responsive) ── */}
-      <div className="relative w-full max-w-[360px] sm:max-w-md max-h-[92vh] overflow-y-auto rounded-3xl border border-[#D8CCBD]/80 bg-[#FDFBF7] p-5 sm:p-6 shadow-2xl transition-all dark:border-[#C18A49]/30 dark:bg-[#1C1917] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+      {/* ── Modal Content Card (Responsive & Isometric) ── */}
+      <div className="relative w-full max-w-90 sm:max-w-md max-h-[92vh] overflow-y-auto rounded-3xl border border-[#D8CCBD]/80 bg-[#FDFBF7] p-5 sm:p-6 shadow-2xl transition-all dark:border-[#C18A49]/30 dark:bg-[#1C1917] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
         {/* Close Button Top Right */}
         <button
           type="button"
@@ -94,18 +92,18 @@ export default function ORPopup({ isOpen, onClose, payload, eventName, isTeam })
           </svg>
         </button>
 
-        {/* Modal Header (Fixed height content area for exact isometric alignment) */}
+        {/* Modal Header */}
         <div className="text-center pr-7 pl-7 sm:px-4">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CCBD] bg-[#ECE4D8]/60 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#825329] dark:border-[#C18A49]/30 dark:bg-[#C18A49]/10 dark:text-[#E9C99B]">
             <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
             {isTeam ? "Team Captain Registration" : "Solo Event Registration"}
           </div>
           <h3
-            id="qr-modal-title"
+            id={titleId}
             className="mt-2 font-['Outfit'] font-black text-base sm:text-lg tracking-tight text-[#171717] dark:text-[#F9F6F0] line-clamp-1 h-6"
             title={eventName}
           >
-            {eventName || "Sports Event QR"}
+            {eventName}
           </h3>
           <p className="mt-1 text-[11px] sm:text-xs font-medium text-[#8E8271] line-clamp-2 h-8 sm:h-9 flex items-center justify-center">
             {isTeam
@@ -158,14 +156,17 @@ export default function ORPopup({ isOpen, onClose, payload, eventName, isTeam })
                   <strong className="font-semibold text-[#171717] dark:text-[#F9F6F0]">
                     Captain Registration:
                   </strong>{" "}
-                  The student scanning this code registers as <strong>Team Leader</strong> and will add members from their portal.
+                  The student scanning this code registers as{" "}
+                  <strong>Team Leader</strong> and will add members from their
+                  portal.
                 </>
               ) : (
                 <>
                   <strong className="font-semibold text-[#171717] dark:text-[#F9F6F0]">
                     Solo Registration:
                   </strong>{" "}
-                  The student scanning this code registers directly for solo trials with on-field physical verification.
+                  The student scanning this code registers directly for solo
+                  trials with on-field physical verification.
                 </>
               )}
             </div>

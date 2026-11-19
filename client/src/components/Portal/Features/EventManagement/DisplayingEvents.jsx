@@ -6,7 +6,10 @@ import { useTheme } from "../../../../context/ThemeContext";
 import { LoadingExperience } from "../../../../common/loading";
 import { TrophyIcon } from "../../../../icons/Portal/HamburgerMenuIcons";
 import { RefreshIcon } from "../../../../icons/Portal/AllUsersIcons";
-import { PlusCircleIcon, QrScanCodeIcon } from "../../../../icons/Portal/EventsIcons";
+import {
+  PlusCircleIcon,
+  QrScanCodeIcon,
+} from "../../../../icons/Portal/EventsIcons";
 import ORPopup from "./ORPopup";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -55,12 +58,12 @@ export default function DisplayingEvents() {
         venue: event.venue,
         event_type: isTeam ? "team" : "individual",
         action: isTeam ? "team_leader_registration" : "student_registration",
-        generated_at: Date.now(),
+        generated_at: new Date().toISOString(),
       },
     });
   };
 
-  const isStaff = user?.role === "manager" || user?.role === "teacher";
+  const isStaff = roleAccessPoints(user?.role) >= 3;
   const canRegister = roleAccessPoints(user?.role) <= 2;
 
   const getActiveEvents = async (silent = false) => {
@@ -216,7 +219,9 @@ export default function DisplayingEvents() {
             {isStaff ? totalCount : activeCount}
           </div>
           <p className="mt-0.5 text-[11px] text-[#8E8271]">
-            {isStaff ? "All created sports meets" : "Open for your participation"}
+            {isStaff
+              ? "All created sports meets"
+              : "Open for your participation"}
           </p>
         </div>
 
@@ -239,7 +244,9 @@ export default function DisplayingEvents() {
           <div className="mt-2 font-['Outfit'] font-black text-2xl text-amber-700 dark:text-amber-400">
             {events?.filter((e) => e.event_type?.type === "team").length || 0}
           </div>
-          <p className="mt-0.5 text-[11px] text-[#8E8271]">Squad registrations</p>
+          <p className="mt-0.5 text-[11px] text-[#8E8271]">
+            Squad registrations
+          </p>
         </div>
 
         <div className="rounded-2xl border border-[#D8CCBD]/70 bg-white p-4 shadow-sm dark:border-[#C18A49]/20 dark:bg-[#202020]">
@@ -247,9 +254,12 @@ export default function DisplayingEvents() {
             Individual Sports
           </span>
           <div className="mt-2 font-['Outfit'] font-black text-2xl text-[#825329] dark:text-[#E9C99B]">
-            {events?.filter((e) => e.event_type?.type === "individual").length || 0}
+            {events?.filter((e) => e.event_type?.type === "individual")
+              .length || 0}
           </div>
-          <p className="mt-0.5 text-[11px] text-[#8E8271]">Solo athletic trials</p>
+          <p className="mt-0.5 text-[11px] text-[#8E8271]">
+            Solo athletic trials
+          </p>
         </div>
       </div>
 
@@ -275,7 +285,7 @@ export default function DisplayingEvents() {
 
       {/* ── Empty State ── */}
       {!loading && events?.length === 0 && (
-        <div className="flex-1 min-h-[340px] flex items-center justify-center rounded-[22px] border border-[#D8CCBD]/70 bg-white px-6 py-16 text-center shadow-sm dark:border-[#C18A49]/20 dark:bg-[#202020]">
+        <div className="flex-1 min-h-85 flex items-center justify-center rounded-[22px] border border-[#D8CCBD]/70 bg-white px-6 py-16 text-center shadow-sm dark:border-[#C18A49]/20 dark:bg-[#202020]">
           <div className="flex flex-col items-center max-w-sm">
             <div
               className={`flex size-16 items-center justify-center rounded-[22px] border text-[#825329] dark:text-[#E9C99B] mb-5 ${
@@ -290,7 +300,8 @@ export default function DisplayingEvents() {
               No Active Events
             </h3>
             <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#8E8271]">
-              There are currently no sports tournaments or trials published. New meets will appear here once scheduled.
+              There are currently no sports tournaments or trials published. New
+              meets will appear here once scheduled.
             </p>
             {isStaff && (
               <button
@@ -335,7 +346,9 @@ export default function DisplayingEvents() {
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider truncate max-w-[58%] ${levelBadge}`}
                       title={event.event_level || "Tournament"}
                     >
-                      <span className="truncate">{event.event_level || "Tournament"}</span>
+                      <span className="truncate">
+                        {event.event_level || "Tournament"}
+                      </span>
                     </span>
 
                     {/* Status Display or Staff Toggle Switch */}
@@ -348,7 +361,9 @@ export default function DisplayingEvents() {
                           aria-checked={isActive}
                           aria-label={`Toggle event visibility for ${event.event_name}`}
                           disabled={isToggling}
-                          onClick={() => toggleEventStatus(eventId, event.status)}
+                          onClick={() =>
+                            toggleEventStatus(eventId, event.status)
+                          }
                           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C18A49] disabled:cursor-not-allowed ${
                             isActive
                               ? "bg-emerald-600 dark:bg-emerald-500"
@@ -389,7 +404,9 @@ export default function DisplayingEvents() {
                       >
                         <span
                           className={`size-1.5 rounded-full ${
-                            isActive ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                            isActive
+                              ? "bg-emerald-500 animate-pulse"
+                              : "bg-rose-500"
                           }`}
                         />
                         <span>{isActive ? "Active" : "Closed"}</span>
@@ -409,7 +426,8 @@ export default function DisplayingEvents() {
                       className="mt-1.5 text-xs font-medium text-[#8E8271] line-clamp-2 leading-relaxed h-9"
                       title={event.description}
                     >
-                      {event.description || "No additional description provided."}
+                      {event.description ||
+                        "No additional description provided."}
                     </p>
                   </div>
 
@@ -423,11 +441,14 @@ export default function DisplayingEvents() {
                         </span>
                         <span className="mt-0.5 block truncate text-xs font-semibold text-[#171717] dark:text-[#F9F6F0]">
                           {event.event_date
-                            ? new Date(event.event_date).toLocaleDateString("en-IN", {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              })
+                            ? new Date(event.event_date).toLocaleDateString(
+                                "en-IN",
+                                {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                },
+                              )
                             : "TBD"}
                         </span>
                       </div>
@@ -438,14 +459,13 @@ export default function DisplayingEvents() {
                         </span>
                         <span className="mt-0.5 block truncate text-xs font-semibold text-[#171717] dark:text-[#F9F6F0]">
                           {event.event_time
-                            ? new Date(`2000-01-01T${event.event_time}:00`).toLocaleTimeString(
-                                "en-IN",
-                                {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                  hour12: true,
-                                },
-                              )
+                            ? new Date(
+                                `2000-01-01T${event.event_time}:00`,
+                              ).toLocaleTimeString("en-IN", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                hour12: true,
+                              })
                             : "TBD"}
                         </span>
                       </div>
@@ -517,7 +537,8 @@ export default function DisplayingEvents() {
                         <span className="truncate">
                           Participants Limit:{" "}
                           <strong className="text-[#825329] dark:text-[#E9C99B]">
-                            {event.event_type?.max_participants || "Unspecified"}
+                            {event.event_type?.max_participants ||
+                              "Unspecified"}
                           </strong>
                         </span>
                       )}
@@ -553,7 +574,11 @@ export default function DisplayingEvents() {
                           : "bg-[#D8CCBD]/40 text-[#8E8271] cursor-not-allowed dark:bg-white/5 dark:text-stone-500"
                       }`}
                     >
-                      <span>{isActive ? "Register for Event" : "Registration Closed"}</span>
+                      <span>
+                        {isActive
+                          ? "Register for Event"
+                          : "Registration Closed"}
+                      </span>
                     </button>
                   </div>
                 )}
@@ -567,13 +592,13 @@ export default function DisplayingEvents() {
       <ORPopup
         isOpen={Boolean(selectedQrEvent)}
         onClose={() => setSelectedQrEvent(null)}
-        eventName={selectedQrEvent?.event?.event_name}
-        isTeam={Boolean(selectedQrEvent?.isTeam)}
-        payload={selectedQrEvent?.payload || null}
+        data={{
+          event_id: selectedQrEvent?.payload?.event_id,
+          event_name: selectedQrEvent?.event?.event_name,
+          is_team_event: Boolean(selectedQrEvent?.isTeam),
+          generated_at: new Date().toISOString(),
+        }}
       />
     </div>
   );
 }
-
-
-

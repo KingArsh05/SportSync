@@ -13,51 +13,41 @@ import {
   AlertCircleIcon,
 } from "../../../../icons/Portal/EventsIcons";
 
-/**
- * QRScannerPage
- * 
- * Elegant, mobile-first on-field sports scanning terminal designed for:
- * 1. Students: Focused, full-width / centered scanning card with viewfinder target, instant visual feedback, and quick guidance.
- * 2. Staff (Admin / Teacher / Manager): Mode-toggleable header with optional scan log drawer for multi-athlete attendance checks.
- */
+const roleAccessPoints = (role) => {
+  if (role === "manager") return 4;
+  if (role === "teacher") return 3;
+  if (role === "admin") return 2;
+  if (role === "student") return 1;
+  return 0;
+};
+
+const SCANNER_CONTAINER_ID = "arenova-qr-reader";
+
 export default function QRScannerPage() {
   const { user } = useAuth();
   const { darkMode } = useTheme();
 
-  // Role permissions
-  const role = user?.role?.toLowerCase();
-  const isStudent = role === "student";
-  const canAccessAttendance = role === "manager" || role === "teacher" || role === "admin";
+  const isStudent = roleAccessPoints(user?.role) === 1;
+  const canAccessAttendance = roleAccessPoints(user?.role) >= 2;
 
-  // Scanner Mode: "register" (all roles) | "attendance" (staff/admin)
+  // Mode: "register" | "attendance"
   const [mode, setMode] = useState("register");
+  const modeRef = useRef(mode);
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
 
-  // Camera & Scanner State
-  const [isScanning, setIsScanning] = useState(false);
+  // Scanner status: "idle" | "starting" | "scanning" | "stopping" | "error"
+  const [status, setStatus] = useState("idle");
   const [cameraError, setCameraError] = useState(null);
   const [lastScannedResult, setLastScannedResult] = useState(null);
 
+  // Synchronous lifecycle refs
   const html5QrCodeRef = useRef(null);
-  const scannerContainerId = "arenova-qr-reader";
+  const isTransitioningRef = useRef(false);
+  const isMountedRef = useRef(true);
 
-  // Stop scanner safely
-  const stopScanner = useCallback(async () => {
-    if (html5QrCodeRef.current) {
-      try {
-        if (html5QrCodeRef.current.isScanning) {
-          await html5QrCodeRef.current.stop();
-        }
-        await html5QrCodeRef.current.clear();
-      } catch (err) {
-        console.error("Error stopping scanner:", err);
-      } finally {
-        html5QrCodeRef.current = null;
-        setIsScanning(false);
-      }
-    }
-  }, []);
-
-  // Handle successful scan
+  // Stable scan handler (uses modeRef so callback identity remains invariant across renders)
   const handleScanSuccess = useCallback((decodedText) => {
     try {
       let parsedPayload = null;
@@ -67,72 +57,132 @@ export default function QRScannerPage() {
         parsedPayload = { raw: decodedText };
       }
 
-      const scanEntry = {
-        id: Date.now(),
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        }),
-        mode,
-        payload: parsedPayload,
-      };
-
-      setLastScannedResult(scanEntry);
+      if (isMountedRef.current) {
+        setLastScannedResult({
+          id: Date.now(),
+          timestamp: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          }),
+          mode: modeRef.current,
+          payload: parsedPayload,
+        });
+      }
     } catch (err) {
-      console.error("Scan processing error:", err);
+      console.error("[QR Scanner] Scan payload processing error:", err);
     }
-  }, [mode]);
+  }, []);
 
-  // Start camera scanner
-  const startScanner = useCallback(async () => {
-    setCameraError(null);
-    setLastScannedResult(null);
+  // Stop Scanner
+  const stopScanner = useCallback(async () => {
+    if (isTransitioningRef.current || !html5QrCodeRef.current) return;
+    isTransitioningRef.current = true;
+    if (isMountedRef.current) setStatus("stopping");
+
+    const scanner = html5QrCodeRef.current;
+    html5QrCodeRef.current = null;
+
     try {
-      await stopScanner();
+      if (scanner.isScanning) {
+        await scanner.stop();
+      }
+      await scanner.clear();
+      if (isMountedRef.current) setStatus("idle");
+    } catch (err) {
+      console.error("[QR Scanner] Error stopping camera:", err);
+      if (isMountedRef.current) {
+        setCameraError("Camera failed to stop cleanly. Please refresh the page if issues persist.");
+        setStatus("error");
+      }
+    } finally {
+      isTransitioningRef.current = false;
+    }
+  }, []);
 
-      const html5QrCode = new Html5Qrcode(scannerContainerId);
-      html5QrCodeRef.current = html5QrCode;
+  // Start Scanner
+  const startScanner = useCallback(async () => {
+    if (isTransitioningRef.current || html5QrCodeRef.current) return;
+    isTransitioningRef.current = true;
 
-      const cameras = await Html5Qrcode.getCameras();
-      if (!cameras || cameras.length === 0) {
-        setCameraError("No cameras detected on this device. Please connect a camera or check device permissions.");
+    if (isMountedRef.current) {
+      setStatus("starting");
+      setCameraError(null);
+      setLastScannedResult(null);
+    }
+
+    try {
+      const scanner = new Html5Qrcode(SCANNER_CONTAINER_ID);
+      html5QrCodeRef.current = scanner;
+
+      await scanner.start(
+        { facingMode: "environment" },
+        { fps: 15, aspectRatio: 1.0 },
+        handleScanSuccess,
+        () => {} // ignore non-decode frames
+      );
+
+      if (!isMountedRef.current) {
+        // Unmounted during start resolution
+        if (scanner.isScanning) await scanner.stop();
+        await scanner.clear();
         return;
       }
 
-      const config = {
-        fps: 15,
-        aspectRatio: 1.0,
-      };
-
-      // Prioritize environment (rear) camera on phones
-      await html5QrCode.start(
-        { facingMode: "environment" },
-        config,
-        (decodedText) => {
-          handleScanSuccess(decodedText);
-        },
-        () => {
-          // ignore intermediate frames
-        }
-      );
-
-      setIsScanning(true);
+      setStatus("scanning");
     } catch (err) {
-      console.error("Failed to start camera scanner:", err);
-      setCameraError(
-        err?.message || "Camera access was denied or is unavailable. Please grant camera permission in your browser."
-      );
-      setIsScanning(false);
-    }
-  }, [handleScanSuccess, stopScanner]);
+      console.error("[QR Scanner] Failed to start camera:", err);
 
-  // Clean up scanner on unmount
+      // Clean up partially initialized instance
+      if (html5QrCodeRef.current) {
+        try {
+          await html5QrCodeRef.current.clear();
+        } catch (cleanupErr) {
+          console.warn("[QR Scanner] Error clearing failed startup instance:", cleanupErr);
+        }
+        html5QrCodeRef.current = null;
+      }
+
+      if (isMountedRef.current) {
+        const msg = err?.message || String(err);
+        if (msg.includes("Permission denied") || err?.name === "NotAllowedError") {
+          setCameraError("Camera permission denied. Please allow camera access in your browser settings.");
+        } else if (msg.includes("No cameras detected") || msg.includes("NotFoundError")) {
+          setCameraError("No camera detected on this device. Please connect a camera or verify device permissions.");
+        } else {
+          setCameraError(msg || "Failed to start camera. Please check camera permissions.");
+        }
+        setStatus("error");
+      }
+    } finally {
+      isTransitioningRef.current = false;
+    }
+  }, [handleScanSuccess]);
+
+  // Cleanup on unmount
   useEffect(() => {
+    isMountedRef.current = true;
+
     return () => {
-      stopScanner();
+      isMountedRef.current = false;
+      if (html5QrCodeRef.current) {
+        const scanner = html5QrCodeRef.current;
+        html5QrCodeRef.current = null;
+        if (scanner.isScanning) {
+          scanner.stop().catch(() => {}).finally(() => {
+            scanner.clear().catch(() => {});
+          });
+        } else {
+          scanner.clear().catch(() => {});
+        }
+      }
     };
-  }, [stopScanner]);
+  }, []);
+
+  // Derived button helper states
+  const isScanning = status === "scanning";
+  const isBusy = status === "starting" || status === "stopping";
+  const isScanningOrStopping = status === "scanning" || status === "stopping";
 
   return (
     <div className="w-full min-h-[calc(100vh-140px)] flex flex-col gap-6 pb-12">
@@ -161,8 +211,12 @@ export default function QRScannerPage() {
                 : "Attendance Check-In Mode"}
             </span>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live Camera
+              <span
+                className={`size-1.5 rounded-full ${
+                  isScanningOrStopping ? "bg-emerald-500 animate-pulse" : "bg-stone-400"
+                }`}
+              />
+              {isScanningOrStopping ? "Live Camera" : "Camera Idle"}
             </span>
           </div>
           <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#8E8271]">
@@ -174,7 +228,7 @@ export default function QRScannerPage() {
           </p>
         </div>
 
-        {/* Staff-only Segmented Pill Switcher (Modern UX with Icons & Badges) */}
+        {/* Staff-only Segmented Pill Switcher */}
         {canAccessAttendance && (
           <div className="relative inline-flex items-center rounded-full border border-[#D8CCBD]/80 bg-[#ECE4D8]/50 p-1 shadow-inner dark:border-[#C18A49]/30 dark:bg-[#191715] shrink-0 self-start md:self-auto">
             <button
@@ -214,81 +268,106 @@ export default function QRScannerPage() {
 
       {/* ── Main Viewport Layout (Centered, Balanced & Premium) ── */}
       <div className="w-full max-w-2xl mx-auto flex flex-col gap-6">
-        {/* Scanner Card Container */}
         <div className="relative rounded-3xl border border-[#D8CCBD]/80 bg-white p-5 sm:p-7 shadow-[0_4px_24px_rgba(41,37,34,0.04)] transition-all dark:border-[#C18A49]/20 dark:bg-[#202020]">
-          {/* Top Bar: Feed Status & Start/Stop CTA */}
+          {/* Top Bar: Feed Status & Single Unified Status-Driven Action Button */}
           <div className="flex items-center justify-between pb-4 border-b border-[#D8CCBD]/40 dark:border-white/5">
             <div className="flex items-center gap-2.5">
               <span
                 className={`size-2.5 rounded-full ${
-                  isScanning ? "bg-emerald-500 animate-pulse" : "bg-stone-400"
+                  isScanningOrStopping
+                    ? "bg-emerald-500 animate-pulse"
+                    : "bg-stone-400"
                 }`}
               />
               <div>
                 <span className="font-['Outfit'] font-bold text-sm text-[#171717] dark:text-[#F9F6F0] block leading-tight">
-                  {isScanning ? "Camera Active" : "Camera Idle"}
+                  {isScanningOrStopping
+                    ? "Camera Active"
+                    : status === "error"
+                    ? "Camera Offline"
+                    : "Camera Idle"}
                 </span>
                 <span className="text-[10px] text-[#8E8271] block">
-                  {isScanning ? "Align QR inside the box" : "Ready to activate feed"}
+                  {isScanningOrStopping
+                    ? "Align QR inside the box"
+                    : status === "error"
+                    ? "Action required to activate"
+                    : "Ready to activate feed"}
                 </span>
               </div>
             </div>
 
-            {/* Action CTA Button: Fixed invariant width (w-38) so zero layout shift occurs */}
-            {!isScanning ? (
-              <button
-                type="button"
-                onClick={startScanner}
-                className="w-38 h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-[#825329] text-xs font-bold text-white shadow-sm hover:bg-[#6c4320] dark:bg-[#C18A49] dark:text-[#171717] dark:hover:bg-[#d69c57] transition-all cursor-pointer active:scale-98"
-              >
-                <CameraIcon className="size-4 shrink-0" />
-                <span>Activate Camera</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={stopScanner}
-                className="w-38 h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs font-bold text-rose-700 hover:bg-rose-500/20 dark:text-rose-300 transition-all cursor-pointer active:scale-98"
-              >
-                <StopCameraIcon className="size-4 shrink-0" />
-                <span>Turn Off</span>
-              </button>
-            )}
+            {/* Single Unified Visually-Stable Action Button */}
+            <button
+              type="button"
+              onClick={isScanningOrStopping ? stopScanner : startScanner}
+              disabled={isBusy}
+              className={`w-38 h-10 inline-flex items-center justify-center gap-2 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed ${
+                isScanningOrStopping
+                  ? "border border-rose-500/30 bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
+                  : status === "error"
+                  ? "bg-amber-600 text-white shadow-sm hover:bg-amber-700"
+                  : "bg-[#825329] text-white shadow-sm hover:bg-[#6c4320] dark:bg-[#C18A49] dark:text-[#171717] dark:hover:bg-[#d69c57]"
+              }`}
+            >
+              {isScanningOrStopping ? (
+                <>
+                  <StopCameraIcon className="size-4 shrink-0" />
+                  <span>Turn Off</span>
+                </>
+              ) : (
+                <>
+                  <CameraIcon className="size-4 shrink-0" />
+                  <span>
+                    {status === "error" ? "Retry Camera" : "Activate Camera"}
+                  </span>
+                </>
+              )}
+            </button>
           </div>
 
           {/* Camera Viewport Canvas: 1:1 Perfect Square matching Viewfinder */}
           <div className="relative mt-5 flex aspect-square w-full max-w-115 mx-auto flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-[#D8CCBD] bg-[#F9F6F0] dark:border-[#C18A49]/30 dark:bg-[#171513] shadow-inner">
             {/* HTML5 QR Container: Full square coverage */}
             <div
-              id={scannerContainerId}
+              id={SCANNER_CONTAINER_ID}
               className="size-full overflow-hidden [&_video]:size-full [&_video]:object-cover [&_canvas]:hidden"
             />
 
             {/* Custom Viewfinder Corner Brackets Overlay */}
             {isScanning && (
               <div className="pointer-events-none absolute inset-6 sm:inset-8">
-                {/* 4 Corner Markers */}
                 <div className="absolute top-0 left-0 size-8 border-t-3 border-l-3 border-[#C18A49] dark:border-[#E9C99B] rounded-tl-lg" />
                 <div className="absolute top-0 right-0 size-8 border-t-3 border-r-3 border-[#C18A49] dark:border-[#E9C99B] rounded-tr-lg" />
                 <div className="absolute bottom-0 left-0 size-8 border-b-3 border-l-3 border-[#C18A49] dark:border-[#E9C99B] rounded-bl-lg" />
                 <div className="absolute bottom-0 right-0 size-8 border-b-3 border-r-3 border-[#C18A49] dark:border-[#E9C99B] rounded-br-lg" />
-
-                {/* Subtle Radar Scanner Line */}
                 <div className="absolute inset-x-2 top-0 h-0.5 bg-linear-to-r from-transparent via-[#C18A49] to-transparent dark:via-[#E9C99B] animate-pulse" />
               </div>
             )}
 
+            {/* Busy State Overlay */}
+            {isBusy && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-black/25 backdrop-blur-xs">
+                <div className="size-10 rounded-full border-3 border-[#C18A49] border-t-transparent animate-spin" />
+                <span className="mt-3 text-xs font-bold text-white tracking-wide">
+                  {status === "starting" ? "Initializing Camera Feed..." : "Releasing Camera Hardware..."}
+                </span>
+              </div>
+            )}
+
             {/* Idle State Experience */}
-            {!isScanning && (
+            {!isScanning && !isBusy && (
               <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
                 <div className="flex size-16 items-center justify-center rounded-2xl border border-[#D8CCBD] bg-white shadow-xs dark:border-[#C18A49]/30 dark:bg-[#202020]">
                   <QrScanCodeIcon className="size-8 text-[#825329] dark:text-[#E9C99B]" />
                 </div>
                 <h3 className="mt-4 font-['Outfit'] font-black text-lg text-[#171717] dark:text-[#F9F6F0]">
-                  Camera Ready
+                  {status === "error" ? "Camera Setup Required" : "Camera Ready"}
                 </h3>
                 <p className="mt-1.5 max-w-sm text-xs font-medium text-[#8E8271] leading-relaxed">
-                  Tap &ldquo;Activate Camera&rdquo; to scan venue event passes. Your device camera will open automatically.
+                  {status === "error"
+                    ? "Camera activation encountered an issue. Review the alert below and click Retry."
+                    : "Tap 'Activate Camera' to scan venue event passes. Your device camera will open automatically."}
                 </p>
               </div>
             )}
@@ -304,7 +383,7 @@ export default function QRScannerPage() {
             )}
           </div>
 
-          {/* Instant Scan Feedback Toast (Displays cleanly when scan occurs) */}
+          {/* Instant Scan Feedback Toast */}
           {lastScannedResult && (
             <div className="mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-50/80 p-4 shadow-sm dark:border-emerald-500/20 dark:bg-emerald-950/30 transition-all">
               <div className="flex items-start justify-between gap-3">
@@ -317,7 +396,10 @@ export default function QRScannerPage() {
                       QR Code Captured Successfully
                     </h4>
                     <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                      {lastScannedResult.payload?.event_name || lastScannedResult.payload?.action || "Event Pass"} · {lastScannedResult.timestamp}
+                      {lastScannedResult.payload?.event_name ||
+                        lastScannedResult.payload?.action ||
+                        "Event Pass"}{" "}
+                      · {lastScannedResult.timestamp}
                     </span>
                   </div>
                 </div>
@@ -335,14 +417,20 @@ export default function QRScannerPage() {
               {/* Payload Details for Staff Only */}
               {!isStudent && (
                 <div className="mt-3 pt-3 border-t border-emerald-500/20 space-y-1 font-mono text-[11px]">
-                  {Object.entries(lastScannedResult.payload || {}).map(([key, value]) => (
-                    <div key={key} className="flex justify-between gap-2">
-                      <span className="text-[#8E8271] uppercase text-[10px]">{key}:</span>
-                      <span className="font-semibold text-emerald-900 dark:text-emerald-200 truncate max-w-[70%]">
-                        {typeof value === "object" ? JSON.stringify(value) : String(value)}
-                      </span>
-                    </div>
-                  ))}
+                  {Object.entries(lastScannedResult.payload || {}).map(
+                    ([key, value]) => (
+                      <div key={key} className="flex justify-between gap-2">
+                        <span className="text-[#8E8271] uppercase text-[10px]">
+                          {key}:
+                        </span>
+                        <span className="font-semibold text-emerald-900 dark:text-emerald-200 truncate max-w-[70%]">
+                          {typeof value === "object"
+                            ? JSON.stringify(value)
+                            : String(value)}
+                        </span>
+                      </div>
+                    ),
+                  )}
                 </div>
               )}
             </div>
