@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { useAuth } from "../../../../context/AuthContext";
 import { useTheme } from "../../../../context/ThemeContext";
+import { appToast } from "../../../../common/AppToast";
 import {
   CameraIcon,
   StopCameraIcon,
@@ -46,9 +47,14 @@ export default function QRScannerPage() {
   const html5QrCodeRef = useRef(null);
   const isTransitioningRef = useRef(false);
   const isMountedRef = useRef(true);
+  const scanLockRef = useRef(false);
+  const timeoutRef = useRef(null);
 
-  // Stable scan handler (uses modeRef so callback identity remains invariant across renders)
+  // Stable scan handler (uses scanLockRef & timeoutRef from your reference project)
   const handleScanSuccess = useCallback(async (decodedText) => {
+    if (scanLockRef.current) return;
+    scanLockRef.current = true;
+
     try {
       let parsedPayload = null;
       try {
@@ -57,17 +63,75 @@ export default function QRScannerPage() {
         parsedPayload = { raw: decodedText };
       }
 
-      const response = await axios.post(
+      const { data } = await axios.post(
         `${API_URL}/user/scan/event-registration`,
         parsedPayload,
         {
-          withCredintial: true,
+          withCredentials: true,
         },
       );
+      const rawUsername = data.data?.username || "Student";
+      const formattedName =
+        rawUsername.charAt(0).toUpperCase() + rawUsername.slice(1);
+      const eventName = data.data?.event_name || "Tournament Event";
 
-      console.log({ response });
+      appToast.success(
+        <div className="flex flex-col gap-1 w-full pr-1 text-left">
+          <span className="text-[13px] font-bold tracking-tight text-[#171717] dark:text-[#F5F1E8]">
+            Registration Confirmed
+          </span>
+          <div className="mt-0.5 space-y-0.5 text-[11px] leading-tight">
+            <div className="flex items-center gap-1.5">
+              <span className="font-semibold text-[#C18A49] dark:text-[#E9C99B] w-14 shrink-0">
+                Student:
+              </span>
+              <span className="font-medium text-[#26231F] dark:text-[#EDE8DF] truncate">
+                {formattedName}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="font-semibold text-[#C18A49] dark:text-[#E9C99B] w-14 shrink-0">
+                Event:
+              </span>
+              <span className="font-medium text-[#26231F] dark:text-[#EDE8DF] truncate">
+                {eventName}
+              </span>
+            </div>
+          </div>
+        </div>,
+      );
     } catch (err) {
       console.error("[QR Scanner] Scan payload processing error:", err);
+      const status = err.response?.status;
+      const errorMessage =
+        err.response?.data?.message || "Failed to process event registration";
+
+      let errorTitle = "Registration Failed";
+      if (status === 409) {
+        errorTitle = "Already Registered";
+      } else if (status === 410) {
+        errorTitle = "QR Code Expired";
+      } else if (status === 400) {
+        errorTitle = "Invalid QR Pass";
+      }
+
+      appToast.error(
+        <div className="flex flex-col gap-1 w-full pr-1 text-left">
+          <span className="text-[13px] font-bold tracking-tight text-[#171717] dark:text-[#F5F1E8]">
+            {errorTitle}
+          </span>
+          <div className="mt-0.5 text-[11px] leading-snug font-medium text-[#736B5E] dark:text-[#A89F91]">
+            {errorMessage}
+          </div>
+        </div>,
+      );
+    } finally {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+      timeoutRef.current = setTimeout(() => {
+        scanLockRef.current = false;
+      }, 1500);
     }
   }, []);
 
@@ -211,6 +275,9 @@ export default function QRScannerPage() {
 
     return () => {
       isMountedRef.current = false;
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
       if (html5QrCodeRef.current) {
         const scanner = html5QrCodeRef.current;
         html5QrCodeRef.current = null;

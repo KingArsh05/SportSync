@@ -50,6 +50,7 @@ export default function DisplayingEvents() {
     setSelectedQrEvent({
       event_id: event.event_id,
       event_name: event.event_name,
+      is_team_event: event.event_type?.type === "team",
       generated_at: new Date().toISOString(),
     });
   };

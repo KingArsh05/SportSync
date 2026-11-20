@@ -10,6 +10,8 @@ import { Otp } from "../models/Otp.model.js";
 import { otpGenerator, verifyOtp } from "../utils/generator.js";
 import { mailSender } from "../utils/mailSender.js";
 import { Event } from "../models/Events.js";
+import { EventsConfig } from "../models/EventsConfig.js";
+import { RegisteredStudents } from "../models/RegisteredStudents.model.js";
 
 const roleAccessPoints = (role) => {
   if (role === "manager") return 4;
@@ -374,5 +376,44 @@ export const getEvents = asyncHandler(async (req, res) => {
 
 export const registerStudentInEvent = asyncHandler(async (req, res) => {
   const { event_id, event_name, generated_at } = req.body;
-  console.log({ body: req.body });
+  const user = req.user;
+
+  const qrGeneratedEpoch = new Date(generated_at).getTime();
+  if (Number.isNaN(qrGeneratedEpoch)) {
+    throw new ApiError(400, "Invalid QR timestamp");
+  }
+
+  if (Date.now() > qrGeneratedEpoch + 5 * 60 * 1000) {
+    // 10 seconds
+    throw new ApiError(410, "Registration QR has expired!");
+  }
+
+  let registerStudentDoc;
+  try {
+    registerStudentDoc = await RegisteredStudents.create({
+      user_id: user._id,
+      event_id,
+      registration_type: {
+        type: "individual",
+      },
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      throw new ApiError(
+        409,
+        `${user.username[0].toUpperCase() + user.username.slice(1).toLowerCase()} is already registered for ${event_name || "this event"}!`
+      );
+    }
+    throw error;
+  }
+  const response = {
+    registration_id: registerStudentDoc._id,
+    username: user.username,
+    event_name,
+    registered_at: new Date().toISOString(),
+  };
+
+  return res
+    .status(201)
+    .json(new ApiResponse(response, "Registeration successful!"));
 });

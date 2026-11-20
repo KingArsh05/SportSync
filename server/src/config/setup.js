@@ -264,73 +264,68 @@ try {
   });
 
   // ==========================================
-  // 3. Athlete Documents Collection
-  // Model: server/src/models/AthleteDocuments.model.js
+  // 3. Registered Students Collection
+  // Model: server/src/models/RegisteredStudents.model.js
   // ==========================================
-  await ensureCollectionWithValidator(db, "athletedocuments", {
+  await ensureCollectionWithValidator(db, "registeredstudents", {
     $jsonSchema: {
       bsonType: "object",
       required: [
         "_id",
         "user_id",
-        "signature",
-        "aadhar_card_number",
-        "tenth_marksheet",
-        "twelfth_marksheet",
-        "last_available_dmc",
-        "verification_status",
+        "event_id",
+        "registration_type",
+        "status",
+        "position",
+        "certificate_serial_number",
       ],
       properties: {
         _id: { bsonType: "objectId" },
 
         user_id: {
           bsonType: "objectId",
-          description: "Reference to User document",
+          description: "Reference to User who registered",
         },
 
-        signature: storedFileBsonSchema,
-
-        aadhar_card_number: {
-          bsonType: "string",
-          pattern: "^[0-9]{12}$",
-          description: "12-digit Aadhaar card number",
+        event_id: {
+          bsonType: "objectId",
+          description: "Reference to Event",
         },
 
-        tenth_marksheet: storedFileBsonSchema,
-        twelfth_marksheet: storedFileBsonSchema,
-        last_available_dmc: storedFileBsonSchema,
-
-        verification_status: {
-          bsonType: "string",
-          enum: ["pending", "verified", "rejected"],
-          description: "Verification status of documents",
-        },
-
-        rejection_reasons: {
-          bsonType: "array",
-          items: {
-            bsonType: "object",
-            required: ["reason"],
-            properties: {
-              reason: {
-                bsonType: "string",
-                description: "Explanation for document rejection",
-              },
-              rejected_at: {
-                bsonType: "date",
-                description: "Timestamp when rejection occurred",
-              },
-              rejected_by: {
-                bsonType: ["objectId", "null"],
-                description: "User ID who rejected the document",
-              },
+        registration_type: {
+          bsonType: "object",
+          required: ["type"],
+          properties: {
+            type: {
+              bsonType: "string",
+              enum: ["individual", "team-captain", "team-member"],
+              description: "Registration role classification",
             },
-            additionalProperties: false,
+            captain_id: {
+              bsonType: ["objectId", "null"],
+              description: "Reference to captain User for team-member registrations",
+            },
           },
+          additionalProperties: false,
         },
 
-        createdAt: { bsonType: "date" },
-        updatedAt: { bsonType: "date" },
+        status: {
+          bsonType: "string",
+          enum: ["not-marked", "present", "absent"],
+          description: "Attendance / presence status",
+        },
+
+        position: {
+          bsonType: ["int"],
+          enum: [0, 1, 2, 3],
+          description: "Podium position: 0 (participation), 1 (1st), 2 (2nd), 3 (3rd)",
+        },
+
+        certificate_serial_number: {
+          bsonType: ["int"],
+          description: "Unique issued certificate serial number",
+        },
+
         __v: { bsonType: "int" },
       },
       additionalProperties: false,
@@ -455,7 +450,50 @@ try {
   });
 
   // ==========================================
-  // 5. Otps Collection
+  // 5. Events Config Collection
+  // Model: server/src/models/EventsConfig.js
+  // ==========================================
+  await ensureCollectionWithValidator(db, "eventsconfigs", {
+    $jsonSchema: {
+      bsonType: "object",
+      required: [
+        "_id",
+        "event_id",
+        "lastAssignedSerialNumber",
+        "freeSerialNumbers",
+      ],
+      properties: {
+        _id: { bsonType: "objectId" },
+
+        event_id: {
+          bsonType: "objectId",
+          description: "Reference to the Event",
+        },
+
+        lastAssignedSerialNumber: {
+          bsonType: ["int"],
+          minimum: 0,
+          description: "Highest sequential serial number assigned so far",
+        },
+
+        freeSerialNumbers: {
+          bsonType: "array",
+          items: {
+            bsonType: ["int"],
+          },
+          description: "Recycled/available serial numbers from de-registrations",
+        },
+
+        createdAt: { bsonType: "date" },
+        updatedAt: { bsonType: "date" },
+        __v: { bsonType: "int" },
+      },
+      additionalProperties: false,
+    },
+  });
+
+  // ==========================================
+  // 6. Otps Collection
   // Model: server/src/models/Otp.model.js
   // ==========================================
   await ensureCollectionWithValidator(db, "otps", {
@@ -545,13 +583,27 @@ try {
     .collection("athleteprofiles")
     .createIndex({ user_id: 1 }, { unique: true });
 
-  // AthleteDocuments indexes
+  // RegisteredStudents indexes
+  // 1. A student cannot register for the same event multiple times
   await db
-    .collection("athletedocuments")
-    .createIndex({ user_id: 1 }, { unique: true });
+    .collection("registeredstudents")
+    .createIndex({ user_id: 1, event_id: 1 }, { unique: true });
+  // 2. Querying event rosters & participants
+  await db.collection("registeredstudents").createIndex({ event_id: 1 });
+  // 3. Fast lookup of team members under a captain
   await db
-    .collection("athletedocuments")
-    .createIndex({ aadhar_card_number: 1 }, { unique: true });
+    .collection("registeredstudents")
+    .createIndex({ "registration_type.captain_id": 1 });
+  // 4. Unique certificate serial number when allocated (sparse: true allows non-certificate/pending states)
+  await db
+    .collection("registeredstudents")
+    .createIndex({ certificate_serial_number: 1 }, { unique: true, sparse: true });
+
+  // EventsConfig indexes
+  // One counter/config document per event
+  await db
+    .collection("eventsconfigs")
+    .createIndex({ event_id: 1 }, { unique: true });
 
   // Otps indexes & TTL
   await db.collection("otps").createIndex({ email: 1 });
