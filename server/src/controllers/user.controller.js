@@ -375,18 +375,74 @@ export const getEvents = asyncHandler(async (req, res) => {
 });
 
 export const registerStudentInEvent = asyncHandler(async (req, res) => {
-  const { event_id, event_name, generated_at } = req.body;
+  const { event_id, event_name, is_team_event, generated_at } = req.body;
   const user = req.user;
 
   const qrGeneratedEpoch = new Date(generated_at).getTime();
   if (Number.isNaN(qrGeneratedEpoch)) {
-    throw new ApiError(400, "Invalid QR timestamp");
+    throw new ApiError(400, "Invalid QR timestamp format");
   }
 
   if (Date.now() > qrGeneratedEpoch + 5 * 60 * 1000) {
-    // 10 seconds
-    throw new ApiError(410, "Registration QR has expired!");
+    throw new ApiError(410, "Registration QR pass has expired!");
   }
+
+  const [event, athleteProfile, currentRegisteredCount] = await Promise.all([
+    Event.findById(event_id).lean(),
+    AthleteProfile.findOne({ user_id: user._id })
+      .select("gender full_name")
+      .lean(),
+    is_team_event
+      ? RegisteredStudents.countDocuments({
+          event_id,
+          "registration_type.type": "team-captain",
+        })
+      : RegisteredStudents.countDocuments({ event_id }),
+  ]);
+
+  if (!event || event.status !== "active") {
+    throw new ApiError(404, "This event is not active or could not be found.");
+  }
+
+  if (!athleteProfile) {
+    throw new ApiError(
+      400,
+      "Athlete profile incomplete. Please complete your profile with gender details before registering."
+    );
+  }
+
+  if (
+    event.category !== "Both" &&
+    athleteProfile.gender?.toLowerCase() !== event.category.toLowerCase()
+  ) {
+    throw new ApiError(
+      403,
+      `Ineligible: This event is exclusively open to ${event.category} participants.`
+    );
+  }
+
+  if (is_team_event) {
+    const maxTeams = event.event_type?.max_teams;
+    if (maxTeams && currentRegisteredCount >= maxTeams) {
+      throw new ApiError(
+        409,
+        `Registration full: All ${maxTeams} team captain slots have been filled.`
+      );
+    }
+  } else {
+    const maxParticipants = event.event_type?.max_participants;
+    if (maxParticipants && currentRegisteredCount >= maxParticipants) {
+      throw new ApiError(
+        409,
+        `Registration full: All ${maxParticipants} participant slots have been filled.`
+      );
+    }
+  }
+
+  const registrationType = is_team_event ? "team-captain" : "individual";
+  const roleTitle = is_team_event ? "Team Captain" : "Participant";
+  const formattedUsername =
+    user.username[0].toUpperCase() + user.username.slice(1).toLowerCase();
 
   let registerStudentDoc;
   try {
@@ -394,26 +450,31 @@ export const registerStudentInEvent = asyncHandler(async (req, res) => {
       user_id: user._id,
       event_id,
       registration_type: {
-        type: "individual",
+        type: registrationType,
+        captain_id: null,
       },
     });
   } catch (error) {
     if (error.code === 11000) {
-      throw new ApiError(
-        409,
-        `${user.username[0].toUpperCase() + user.username.slice(1).toLowerCase()} is already registered for ${event_name || "this event"}!`
-      );
+      const duplicateErrorMsg = is_team_event
+        ? `${formattedUsername} is already registered as Team Captain for ${event_name || "this event"}!`
+        : `${formattedUsername} is already registered for ${event_name || "this event"}!`;
+
+      throw new ApiError(409, duplicateErrorMsg);
     }
     throw error;
   }
+
+  const successMessage = is_team_event
+    ? `${formattedUsername} registered as Team Captain for ${event_name}!`
+    : `Successfully registered ${formattedUsername} for ${event_name}!`;
+
   const response = {
-    registration_id: registerStudentDoc._id,
     username: user.username,
     event_name,
+    role_title: roleTitle,
     registered_at: new Date().toISOString(),
   };
 
-  return res
-    .status(201)
-    .json(new ApiResponse(response, "Registeration successful!"));
+  return res.status(201).json(new ApiResponse(response, successMessage));
 });

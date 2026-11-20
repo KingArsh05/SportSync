@@ -40,8 +40,7 @@ const RegisteredStudentsSchema = new mongoose.Schema(
     },
     certificate_serial_number: {
       type: Number,
-      required: true,
-      default: 0,
+      default: null,
     },
   },
   {

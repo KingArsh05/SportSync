@@ -277,7 +277,6 @@ try {
         "registration_type",
         "status",
         "position",
-        "certificate_serial_number",
       ],
       properties: {
         _id: { bsonType: "objectId" },
@@ -322,7 +321,7 @@ try {
         },
 
         certificate_serial_number: {
-          bsonType: ["int"],
+          bsonType: ["int","null"],
           description: "Unique issued certificate serial number",
         },
 

@@ -74,12 +74,25 @@ export default function QRScannerPage() {
       const formattedName =
         rawUsername.charAt(0).toUpperCase() + rawUsername.slice(1);
       const eventName = data.data?.event_name || "Tournament Event";
+      const isTeamCaptain = data.data?.registration_type === "team-captain";
+      const roleTitle = data.data?.role_title || (isTeamCaptain ? "Team Captain" : "Participant");
 
       appToast.success(
         <div className="flex flex-col gap-1 w-full pr-1 text-left">
-          <span className="text-[13px] font-bold tracking-tight text-[#171717] dark:text-[#F5F1E8]">
-            Registration Confirmed
-          </span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] font-bold tracking-tight text-[#171717] dark:text-[#F5F1E8]">
+              {isTeamCaptain ? "Captain Registered" : "Registration Confirmed"}
+            </span>
+            <span
+              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                isTeamCaptain
+                  ? "bg-[#C18A49]/15 text-[#C18A49] dark:bg-[#C18A49]/25 dark:text-[#E9C99B] border border-[#C18A49]/30"
+                  : "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 border border-emerald-500/20"
+              }`}
+            >
+              {roleTitle}
+            </span>
+          </div>
           <div className="mt-0.5 space-y-0.5 text-[11px] leading-tight">
             <div className="flex items-center gap-1.5">
               <span className="font-semibold text-[#C18A49] dark:text-[#E9C99B] w-14 shrink-0">
