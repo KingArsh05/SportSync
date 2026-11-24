@@ -37,10 +37,7 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
     const hasAccess = normalizedAllowedRoles.includes(userRole);
     if (!hasAccess) {
       return (
-        <AccessDenied
-          currentRole={user?.role}
-          requiredRoles={allowedRoles}
-        />
+        <AccessDenied currentRole={user?.role} requiredRoles={allowedRoles} />
       );
     }
   }

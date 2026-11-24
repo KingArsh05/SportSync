@@ -115,7 +115,9 @@ export default function LoadingExperience({
 
   if (variant === "inline") {
     return (
-      <div className={`w-full py-16 flex items-center justify-center ${className}`}>
+      <div
+        className={`w-full py-16 flex items-center justify-center ${className}`}
+      >
         {content}
       </div>
     );
@@ -133,4 +135,3 @@ export default function LoadingExperience({
 }
 
 export { LoadingExperience };
-

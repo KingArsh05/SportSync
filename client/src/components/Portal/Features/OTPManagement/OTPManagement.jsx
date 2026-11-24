@@ -117,7 +117,8 @@ export default function OTPManagement() {
   const getExpiry = (createdAt) => {
     const expiresAt = new Date(createdAt).getTime() + OTP_TTL_MS;
     const remaining = expiresAt - now;
-    const state = remaining <= 0 ? "expired" : remaining <= 60_000 ? "expiring" : "active";
+    const state =
+      remaining <= 0 ? "expired" : remaining <= 60_000 ? "expiring" : "active";
     const s = Math.max(0, Math.floor(remaining / 1000));
     const mm = String(Math.floor(s / 60)).padStart(2, "0");
     const ss = String(s % 60).padStart(2, "0");
@@ -221,7 +222,8 @@ export default function OTPManagement() {
             </span>
           </div>
           <p className="mt-1 text-xs sm:text-sm font-medium text-[#8E8271] dark:text-[#8E8271]">
-            Monitor active verification codes, track verification attempts, and oversee OTP expiration.
+            Monitor active verification codes, track verification attempts, and
+            oversee OTP expiration.
           </p>
         </div>
 
@@ -266,13 +268,9 @@ export default function OTPManagement() {
       </div>
 
       {/* ── Main Records Container ── */}
-      <div
-        className="rounded-2xl border border-[#D8CCBD]/70 bg-white shadow-sm flex-1 flex flex-col dark:border-[#C18A49]/20 dark:bg-[#202020]"
-      >
+      <div className="rounded-2xl border border-[#D8CCBD]/70 bg-white shadow-sm flex-1 flex flex-col dark:border-[#C18A49]/20 dark:bg-[#202020]">
         {/* Panel Top Heading */}
-        <div
-          className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#D8CCBD]/40 dark:border-white/5"
-        >
+        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#D8CCBD]/40 dark:border-white/5">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="font-['Outfit'] font-bold text-sm text-[#171717] dark:text-[#F9F6F0]">
               OTP Records
@@ -310,9 +308,7 @@ export default function OTPManagement() {
         </div>
 
         {/* ── Search & Filter Controls: Single Row (3:1:1:1) with Warm Beige Inputs ── */}
-        <div
-          className="px-5 py-4 space-y-3 border-b border-[#D8CCBD]/40 dark:border-white/5"
-        >
+        <div className="px-5 py-4 space-y-3 border-b border-[#D8CCBD]/40 dark:border-white/5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-center">
             {/* Search Input: 3 parts (3:1:1:1 ratio) */}
             <div className="lg:col-span-3 relative">
@@ -692,9 +688,7 @@ export default function OTPManagement() {
         )}
 
         {/* ── Footer ── */}
-        <div
-          className="mt-auto px-5 py-3.5 border-t border-[#D8CCBD]/40 flex items-center justify-between dark:border-white/5"
-        >
+        <div className="mt-auto px-5 py-3.5 border-t border-[#D8CCBD]/40 flex items-center justify-between dark:border-white/5">
           <p className="text-[11px] text-[#8E8271]">
             Validity:{" "}
             <strong className="text-[#171717] dark:text-[#F9F6F0]">

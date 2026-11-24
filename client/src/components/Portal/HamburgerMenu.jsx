@@ -230,7 +230,9 @@ export default function HamburgerMenu({
         {/* ================= 1. BRANDING HEADER (Fixed / Non-scrolling) ================= */}
         <div
           className={`relative p-5 shrink-0 border-b ${
-            darkMode ? "bg-[#201F1D] border-[#493A29]" : "bg-[#F7F4EE] border-[#E5D7C2]"
+            darkMode
+              ? "bg-[#201F1D] border-[#493A29]"
+              : "bg-[#F7F4EE] border-[#E5D7C2]"
           }`}
         >
           {/* Close button - top right */}
@@ -404,7 +406,9 @@ export default function HamburgerMenu({
         {/* ================= 3. USER PROFILE FOOTER (Fixed / Non-scrolling) ================= */}
         <div
           className={`relative p-3.5 shrink-0 border-t ${
-            darkMode ? "bg-[#201F1D] border-[#493A29]" : "bg-[#F7F4EE] border-[#E5D7C2]"
+            darkMode
+              ? "bg-[#201F1D] border-[#493A29]"
+              : "bg-[#F7F4EE] border-[#E5D7C2]"
           }`}
         >
           <div

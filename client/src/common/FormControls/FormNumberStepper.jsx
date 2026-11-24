@@ -65,8 +65,13 @@ export function FormNumberStepper({
   return (
     <div className={`w-full relative pb-5 ${className}`}>
       {label && (
-        <label htmlFor={fieldName} className={`flex items-center gap-1.5 ${labelClass} mb-1.5`}>
-          {Icon && <Icon className="w-4 h-4 text-[#C18A49] dark:text-[#E9C99B]" />}
+        <label
+          htmlFor={fieldName}
+          className={`flex items-center gap-1.5 ${labelClass} mb-1.5`}
+        >
+          {Icon && (
+            <Icon className="w-4 h-4 text-[#C18A49] dark:text-[#E9C99B]" />
+          )}
           {label}
         </label>
       )}
@@ -78,7 +83,12 @@ export function FormNumberStepper({
         render={({ field }) => {
           const val = field.value;
           const isUnspecified =
-            allowZeroAsUnspecified && (val === 0 || val === "0" || val === "" || val === null || val === undefined);
+            allowZeroAsUnspecified &&
+            (val === 0 ||
+              val === "0" ||
+              val === "" ||
+              val === null ||
+              val === undefined);
 
           const currentVal =
             val !== undefined && val !== "" && val !== null ? val : 0;
@@ -86,7 +96,8 @@ export function FormNumberStepper({
 
           const increment = () => {
             if (max !== undefined && num >= max) return;
-            const next = max !== undefined ? Math.min(max, num + step) : num + step;
+            const next =
+              max !== undefined ? Math.min(max, num + step) : num + step;
             field.onChange(next);
           };
 
@@ -102,8 +113,8 @@ export function FormNumberStepper({
                 error
                   ? "border-rose-500 bg-rose-500/5 text-rose-500"
                   : darkMode
-                  ? "bg-[#1E1B18] border-[#C18A49]/20 text-[#F9F6F0]"
-                  : "bg-[#F9F6F0] border-[#D8CCBD] text-[#171717]"
+                    ? "bg-[#1E1B18] border-[#C18A49]/20 text-[#F9F6F0]"
+                    : "bg-[#F9F6F0] border-[#D8CCBD] text-[#171717]"
               }`}
             >
               <button
@@ -146,7 +157,11 @@ export function FormNumberStepper({
                   field.onChange(parsed);
                 }}
                 className={`flex-1 min-w-0 text-center text-sm font-medium bg-transparent outline-none placeholder:text-[#8E8271] ${
-                  isUnspecified ? "text-[#8E8271] italic text-xs font-semibold" : darkMode ? "text-[#F9F6F0]" : "text-[#171717]"
+                  isUnspecified
+                    ? "text-[#8E8271] italic text-xs font-semibold"
+                    : darkMode
+                      ? "text-[#F9F6F0]"
+                      : "text-[#171717]"
                 }`}
               />
 
@@ -173,7 +188,11 @@ export function FormNumberStepper({
 
       {error && (
         <p className="absolute bottom-0.5 left-0.5 text-[11px] text-rose-500 font-medium tracking-tight flex items-center gap-1 leading-none">
-          <svg className="w-3 h-3 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+          <svg
+            className="w-3 h-3 shrink-0"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
             <path
               fillRule="evenodd"
               d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
@@ -188,4 +207,3 @@ export function FormNumberStepper({
 }
 
 export default FormNumberStepper;
-

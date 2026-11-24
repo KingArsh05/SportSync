@@ -1,7 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 import axios from "axios";
-import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import AuthBrandHeader from "../../common/AuthBrandHeader";
 
@@ -12,7 +11,6 @@ export default function Step2EmailOtp({ nextStep, prevStep }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [resendTimer, setResendTimer] = useState(0);
-  const { darkMode } = useTheme();
 
   const handleKeyDown = (e, index) => {
     const key = e.key;
@@ -160,11 +158,7 @@ export default function Step2EmailOtp({ nextStep, prevStep }) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className={`w-full max-w-110 min-h-145 mx-auto rounded-3xl p-7 sm:p-9 flex flex-col justify-between transition-all duration-300 border relative overflow-hidden ${
-        darkMode
-          ? "bg-[#081225]/95 border-slate-800/90 shadow-[0_25px_60px_rgba(0,0,0,0.7),0_0_35px_rgba(6,182,212,0.08)]"
-          : "bg-white border-slate-100 shadow-[0_20px_60px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.03)]"
-      }`}
+      className="w-full max-w-110 min-h-145 mx-auto rounded-3xl p-7 sm:p-9 flex flex-col justify-between border relative overflow-hidden bg-white dark:bg-[#1B1915] border-[#E7E0D4] dark:border-[#353025] shadow-xs"
     >
       {/* Brand Header */}
       <div>
@@ -192,11 +186,7 @@ export default function Step2EmailOtp({ nextStep, prevStep }) {
               onKeyDown={(e) => handleKeyDown(e, i)}
               onChange={(e) => handleChange(e, i)}
               onPaste={handlePaste}
-              className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-lg font-bold rounded-xl transition-all duration-200 outline-none border ${
-                darkMode
-                  ? "bg-[#0c1933]/70 text-white border-slate-700/60 hover:border-slate-600 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-500/20"
-                  : "bg-slate-50/70 text-slate-900 border-slate-200/90 hover:border-slate-300 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15 shadow-xs"
-              }`}
+              className="w-11 h-13 sm:w-12 sm:h-14 text-center text-lg font-bold rounded-xl outline-none border bg-[#FAF9F6] text-[#201C16] border-[#E7E0D4] focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 hover:border-[#D8C9A9] dark:bg-[#13110E] dark:text-[#F5F1E8] dark:border-[#353025] dark:focus:border-[#D4AF37] dark:focus:ring-[#D4AF37]/25 dark:hover:border-[#685126] shadow-xs"
             />
           ))}
         </div>
@@ -205,11 +195,11 @@ export default function Step2EmailOtp({ nextStep, prevStep }) {
         <div className="min-h-9 flex items-center justify-center my-2 px-2 text-center">
           {message ? (
             <p
-              className={`text-center text-xs font-semibold leading-tight animate-fade-in ${
+              className={`text-center text-xs font-semibold leading-tight ${
                 message.includes("✅")
                   ? "text-emerald-500"
                   : message.includes("Verifying")
-                    ? "text-cyan-500 animate-pulse"
+                    ? "text-[#80520E] dark:text-[#E6C66B] animate-pulse"
                     : "text-rose-500"
               }`}
             >
@@ -228,16 +218,14 @@ export default function Step2EmailOtp({ nextStep, prevStep }) {
         <button
           type="submit"
           disabled={loading}
-          className={`w-full px-4 py-4 rounded-xl font-bold text-sm sm:text-base tracking-wide text-white transition-all duration-200 shadow-md flex items-center justify-center gap-2 relative overflow-hidden bg-linear-to-r from-[#00b4d8] via-[#0077b6] to-[#7209b7] ${
-            loading
-              ? "opacity-80 cursor-wait shadow-[0_4px_20px_rgba(0,180,216,0.3)] animate-pulse"
-              : "cursor-pointer hover:shadow-[0_10px_25px_rgba(0,180,216,0.35)] hover:scale-[1.01] active:scale-[0.99]"
+          className={`w-full px-4 py-3.5 sm:py-4 rounded-xl font-bold text-sm sm:text-base tracking-wide text-[#211A0D] shadow-sm flex items-center justify-center gap-2 relative overflow-hidden bg-linear-to-r from-[#F0D27D] via-[#D4AF37] to-[#C49A3A] hover:brightness-105 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#D4AF37] focus-visible:outline-hidden ${
+            loading ? "opacity-80 cursor-wait" : "cursor-pointer"
           }`}
         >
           {loading ? (
             <>
               <svg
-                className="animate-spin h-4 w-4 text-white"
+                className="animate-spin h-4 w-4 text-[#211A0D]"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -265,23 +253,17 @@ export default function Step2EmailOtp({ nextStep, prevStep }) {
 
         {/* Supporting Hint + Open College Email Button */}
         <div className="mt-4 text-center">
-          <p
-            className={`text-[11px] mb-2 ${darkMode ? "text-slate-400" : "text-slate-500"}`}
-          >
+          <p className="text-[11px] mb-2 text-[#756A55] dark:text-[#A49B8B]">
             Check your college email for the OTP
           </p>
           <a
             href="https://mail.gndec.ac.in/?_task=login"
             target="_blank"
             rel="noopener noreferrer"
-            className={`w-full py-4 px-4 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all ${
-              darkMode
-                ? "border-slate-800 bg-[#0c1933]/50 text-cyan-400 hover:bg-[#0c1933]"
-                : "border-slate-200 bg-slate-50/80 text-[#0077b6] hover:bg-slate-100 hover:border-slate-300"
-            }`}
+            className="w-full py-3.5 px-4 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-2 bg-[#FAF9F6] dark:bg-[#282115]/50 border-[#E7E0D4] dark:border-[#353025] text-[#80520E] dark:text-[#E6C66B] hover:bg-[#F5ECD5]/40 dark:hover:bg-[#282115]"
           >
             <svg
-              className="w-4 h-4 text-blue-500"
+              className="w-4 h-4 text-[#80520E] dark:text-[#E6C66B]"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"

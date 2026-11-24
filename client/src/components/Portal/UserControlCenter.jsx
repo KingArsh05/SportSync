@@ -256,7 +256,9 @@ export default function UserControlCenter({ user, onLogoutClick }) {
                 >
                   <UsersIcon className="w-4 h-4" />
                 </span>
-                <span className="font-medium text-[13px]">Profile & Credentials</span>
+                <span className="font-medium text-[13px]">
+                  Profile & Credentials
+                </span>
               </span>
               <span className="text-slate-400 text-xs transition-transform group-hover:translate-x-0.5">
                 →
@@ -282,7 +284,9 @@ export default function UserControlCenter({ user, onLogoutClick }) {
                 >
                   <ShieldIcon className="w-4 h-4" />
                 </span>
-                <span className="font-medium text-[13px]">Security & Concurrency</span>
+                <span className="font-medium text-[13px]">
+                  Security & Concurrency
+                </span>
               </span>
               <span className="text-slate-400 text-xs transition-transform group-hover:translate-x-0.5">
                 →
@@ -308,7 +312,9 @@ export default function UserControlCenter({ user, onLogoutClick }) {
                 >
                   <SettingsIcon className="w-4 h-4" />
                 </span>
-                <span className="font-medium text-[13px]">Control Center Settings</span>
+                <span className="font-medium text-[13px]">
+                  Control Center Settings
+                </span>
               </span>
               <span className="text-slate-400 text-xs transition-transform group-hover:translate-x-0.5">
                 →

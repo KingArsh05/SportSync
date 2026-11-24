@@ -216,15 +216,36 @@ export function QrScanCodeIcon({ className = "w-4 h-4" }) {
     >
       {/* Top-Left Finder */}
       <rect x="3" y="3" width="7" height="7" rx="1.5" />
-      <rect x="5.5" y="5.5" width="2" height="2" fill="currentColor" stroke="none" />
+      <rect
+        x="5.5"
+        y="5.5"
+        width="2"
+        height="2"
+        fill="currentColor"
+        stroke="none"
+      />
 
       {/* Top-Right Finder */}
       <rect x="14" y="3" width="7" height="7" rx="1.5" />
-      <rect x="16.5" y="5.5" width="2" height="2" fill="currentColor" stroke="none" />
+      <rect
+        x="16.5"
+        y="5.5"
+        width="2"
+        height="2"
+        fill="currentColor"
+        stroke="none"
+      />
 
       {/* Bottom-Left Finder */}
       <rect x="3" y="14" width="7" height="7" rx="1.5" />
-      <rect x="5.5" y="16.5" width="2" height="2" fill="currentColor" stroke="none" />
+      <rect
+        x="5.5"
+        y="16.5"
+        width="2"
+        height="2"
+        fill="currentColor"
+        stroke="none"
+      />
 
       {/* Data & Alignment Elements */}
       <path d="M14 14h3" />
@@ -349,5 +370,3 @@ export function CloseIcon({ className = "w-4 h-4" }) {
     </svg>
   );
 }
-
-

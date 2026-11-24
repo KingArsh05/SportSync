@@ -28,7 +28,8 @@ export default function EmailUpdateOtpModal({
   const [successMessage, setSuccessMessage] = useState("");
 
   const [expiryTimestamp, setExpiryTimestamp] = useState(() => {
-    const sec = remainingSeconds && remainingSeconds > 0 ? remainingSeconds : 300;
+    const sec =
+      remainingSeconds && remainingSeconds > 0 ? remainingSeconds : 300;
     return Date.now() + sec * 1000;
   });
 
@@ -76,7 +77,10 @@ export default function EmailUpdateOtpModal({
     if (!isOpen || !expiryTimestamp) return;
 
     const interval = setInterval(() => {
-      const diff = Math.max(0, Math.ceil((expiryTimestamp - Date.now()) / 1000));
+      const diff = Math.max(
+        0,
+        Math.ceil((expiryTimestamp - Date.now()) / 1000),
+      );
       setSecondsRemaining(diff);
     }, 1000);
 
@@ -172,7 +176,7 @@ export default function EmailUpdateOtpModal({
       await axios.post(
         `${API_URL}/user/request-email-otp`,
         { newEmail },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       setDigits(["", "", "", "", "", ""]);
@@ -216,7 +220,7 @@ export default function EmailUpdateOtpModal({
           newEmail,
           otp: enteredOtp,
         },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       setSuccessMessage("Official college email verified and updated!");
@@ -319,8 +323,8 @@ export default function EmailUpdateOtpModal({
                 isExpired
                   ? "bg-rose-500"
                   : secondsRemaining <= 60
-                  ? "bg-amber-500 animate-pulse"
-                  : "bg-emerald-500"
+                    ? "bg-amber-500 animate-pulse"
+                    : "bg-emerald-500"
               }`}
             />
             <span
@@ -389,10 +393,10 @@ export default function EmailUpdateOtpModal({
                 isExpired
                   ? "border-rose-500/40 bg-rose-500/5 text-rose-500 opacity-60 cursor-not-allowed"
                   : errorMessage
-                  ? "border-rose-500 bg-rose-500/5 text-rose-500"
-                  : darkMode
-                  ? "bg-[#292622] text-[#F5F1E8] border-[#493A29] focus:border-[#D6B477] focus:ring-2 focus:ring-[#D6B477]/20"
-                  : "bg-[#F7F4EE] text-[#26231F] border-[#E5D7C2] focus:border-[#C99A50] focus:ring-2 focus:ring-[#C99A50]/20"
+                    ? "border-rose-500 bg-rose-500/5 text-rose-500"
+                    : darkMode
+                      ? "bg-[#292622] text-[#F5F1E8] border-[#493A29] focus:border-[#D6B477] focus:ring-2 focus:ring-[#D6B477]/20"
+                      : "bg-[#F7F4EE] text-[#26231F] border-[#E5D7C2] focus:border-[#C99A50] focus:ring-2 focus:ring-[#C99A50]/20"
               }`}
             />
           ))}
@@ -418,7 +422,8 @@ export default function EmailUpdateOtpModal({
             </div>
           ) : isExpired ? (
             <span className="text-[11px] font-medium text-rose-500">
-              Code expired. Click &ldquo;Resend Code&rdquo; above to generate a new OTP.
+              Code expired. Click &ldquo;Resend Code&rdquo; above to generate a
+              new OTP.
             </span>
           ) : (
             <span className="text-[11px] text-[#8C7C67] dark:text-[#A99A85]">
@@ -437,8 +442,8 @@ export default function EmailUpdateOtpModal({
               isExpired
                 ? "bg-[#8C7C67]/20 text-[#8C7C67] cursor-not-allowed opacity-60"
                 : loading
-                ? "opacity-75 cursor-not-allowed bg-linear-to-r from-[#C99A50] to-[#D6B477] text-[#201F1D]"
-                : "bg-linear-to-r from-[#C99A50] to-[#D6B477] text-[#201F1D] hover:brightness-105 active:scale-98"
+                  ? "opacity-75 cursor-not-allowed bg-linear-to-r from-[#C99A50] to-[#D6B477] text-[#201F1D]"
+                  : "bg-linear-to-r from-[#C99A50] to-[#D6B477] text-[#201F1D] hover:brightness-105 active:scale-98"
             }`}
           >
             {loading ? (

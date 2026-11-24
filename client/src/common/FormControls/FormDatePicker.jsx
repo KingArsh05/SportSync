@@ -178,9 +178,16 @@ function FormDatePickerInner({
   const [viewMonthState, setViewMonthState] = useState(null);
 
   const viewYear =
-    viewYearState ?? (parsedCurrent ? parsedCurrent.year : currentYear >= (computedMinYear ?? currentYear) && currentYear <= (computedMaxYear ?? currentYear) ? currentYear : computedMinYear ?? currentYear);
+    viewYearState ??
+    (parsedCurrent
+      ? parsedCurrent.year
+      : currentYear >= (computedMinYear ?? currentYear) &&
+          currentYear <= (computedMaxYear ?? currentYear)
+        ? currentYear
+        : (computedMinYear ?? currentYear));
   const viewMonth =
-    viewMonthState ?? (parsedCurrent ? parsedCurrent.month : new Date().getMonth());
+    viewMonthState ??
+    (parsedCurrent ? parsedCurrent.month : new Date().getMonth());
 
   const [activeDropdown, setActiveDropdown] = useState(null); // 'month' | 'year' | null
   const popoverRef = useRef(null);
@@ -208,13 +215,11 @@ function FormDatePickerInner({
     ? formatHumanReadableDate(
         parsedSelection.year,
         parsedSelection.month,
-        parsedSelection.day
+        parsedSelection.day,
       )
     : "";
 
-  const displayInputValue = isTyping
-    ? typedBuffer
-    : humanReadableDate || "";
+  const displayInputValue = isTyping ? typedBuffer : humanReadableDate || "";
 
   // Generate days in viewed month
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
@@ -297,7 +302,10 @@ function FormDatePickerInner({
   });
 
   return (
-    <div className={`w-full flex flex-col relative ${className}`} ref={popoverRef}>
+    <div
+      className={`w-full flex flex-col relative ${className}`}
+      ref={popoverRef}
+    >
       {/* Hidden input registered into react-hook-form */}
       {register && (
         <input
@@ -340,10 +348,7 @@ function FormDatePickerInner({
       {/* Label */}
       <div className="flex items-center justify-between mb-1.5 h-4.5">
         {label && (
-          <label
-            htmlFor={fieldName}
-            className={formControlTokens.label}
-          >
+          <label htmlFor={fieldName} className={formControlTokens.label}>
             <span>{label}</span>
             {optional && (
               <span className={formControlTokens.labelOptional}>
@@ -394,17 +399,23 @@ function FormDatePickerInner({
 
       {/* Helper text if no error */}
       {!error && helperText && (
-        <p className={formControlTokens.helperText}>
-          {helperText}
-        </p>
+        <p className={formControlTokens.helperText}>{helperText}</p>
       )}
 
       {/* Error message slot with stable height */}
       <div className="min-h-4.5 mt-1 flex items-center">
         {error && (
           <p className={formControlTokens.errorText}>
-            <svg className="w-3 h-3 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+            <svg
+              className="w-3 h-3 shrink-0"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clipRule="evenodd"
+              />
             </svg>
             <span>{error.message}</span>
           </p>
@@ -440,7 +451,9 @@ function FormDatePickerInner({
                 <button
                   type="button"
                   onClick={() =>
-                    setActiveDropdown((prev) => (prev === "month" ? null : "month"))
+                    setActiveDropdown((prev) =>
+                      prev === "month" ? null : "month",
+                    )
                   }
                   className={`h-7.5 px-2.5 rounded-lg border flex items-center gap-1.5 text-xs font-semibold cursor-pointer outline-none shadow-2xs ${
                     darkMode
@@ -451,7 +464,9 @@ function FormDatePickerInner({
                   <span>{MONTH_ABBRS[viewMonth]}</span>
                   <ChevronDownIcon
                     className={`w-3 h-3 text-[#8E8271] transition-transform ${
-                      activeDropdown === "month" ? "rotate-180 text-[#C18A49]" : ""
+                      activeDropdown === "month"
+                        ? "rotate-180 text-[#C18A49]"
+                        : ""
                     }`}
                   />
                 </button>
@@ -476,12 +491,14 @@ function FormDatePickerInner({
                           viewMonth === idx
                             ? "bg-[#C18A49] text-white font-bold"
                             : darkMode
-                            ? "hover:bg-white/10 text-[#ECE4D8]"
-                            : "hover:bg-[#ECE4D8] text-[#292522]"
+                              ? "hover:bg-white/10 text-[#ECE4D8]"
+                              : "hover:bg-[#ECE4D8] text-[#292522]"
                         }`}
                       >
                         <span>{name}</span>
-                        {viewMonth === idx && <CheckIcon className="w-3.5 h-3.5 text-white" />}
+                        {viewMonth === idx && (
+                          <CheckIcon className="w-3.5 h-3.5 text-white" />
+                        )}
                       </button>
                     ))}
                   </div>
@@ -493,7 +510,9 @@ function FormDatePickerInner({
                 <button
                   type="button"
                   onClick={() =>
-                    setActiveDropdown((prev) => (prev === "year" ? null : "year"))
+                    setActiveDropdown((prev) =>
+                      prev === "year" ? null : "year",
+                    )
                   }
                   className={`h-7.5 px-2.5 rounded-lg border flex items-center gap-1.5 text-xs font-semibold cursor-pointer outline-none shadow-2xs ${
                     darkMode
@@ -504,7 +523,9 @@ function FormDatePickerInner({
                   <span>{viewYear}</span>
                   <ChevronDownIcon
                     className={`w-3 h-3 text-[#8E8271] transition-transform ${
-                      activeDropdown === "year" ? "rotate-180 text-[#C18A49]" : ""
+                      activeDropdown === "year"
+                        ? "rotate-180 text-[#C18A49]"
+                        : ""
                     }`}
                   />
                 </button>
@@ -529,12 +550,14 @@ function FormDatePickerInner({
                           viewYear === yr
                             ? "bg-[#C18A49] text-white font-bold"
                             : darkMode
-                            ? "hover:bg-white/10 text-[#ECE4D8]"
-                            : "hover:bg-[#ECE4D8] text-[#292522]"
+                              ? "hover:bg-white/10 text-[#ECE4D8]"
+                              : "hover:bg-[#ECE4D8] text-[#292522]"
                         }`}
                       >
                         <span>{yr}</span>
-                        {viewYear === yr && <CheckIcon className="w-3.5 h-3.5 text-white" />}
+                        {viewYear === yr && (
+                          <CheckIcon className="w-3.5 h-3.5 text-white" />
+                        )}
                       </button>
                     ))}
                   </div>
@@ -594,12 +617,12 @@ function FormDatePickerInner({
                     isSelected
                       ? "bg-[#C18A49] text-white font-extrabold shadow-sm shadow-[#C18A49]/50 scale-105"
                       : isToday
-                      ? darkMode
-                        ? "border border-[#C18A49] text-[#E9C99B] hover:bg-white/10"
-                        : "border border-[#C18A49] text-[#292522] hover:bg-[#ECE4D8]"
-                      : darkMode
-                      ? "hover:bg-white/10 text-[#ECE4D8]"
-                      : "hover:bg-[#ECE4D8] text-[#292522]"
+                        ? darkMode
+                          ? "border border-[#C18A49] text-[#E9C99B] hover:bg-white/10"
+                          : "border border-[#C18A49] text-[#292522] hover:bg-[#ECE4D8]"
+                        : darkMode
+                          ? "hover:bg-white/10 text-[#ECE4D8]"
+                          : "hover:bg-[#ECE4D8] text-[#292522]"
                   }`}
                 >
                   {day}
@@ -686,4 +709,3 @@ export function FormDatePicker({
 }
 
 export default FormDatePicker;
-

@@ -140,7 +140,9 @@ export default function PortalHeader({ onToggleSidebar }) {
             {/* Square Rounded Avatar Initial */}
             <div
               className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center font-black text-xs sm:text-sm shadow-xs shrink-0 ${
-                darkMode ? "bg-[#C99A50] text-[#171614]" : "bg-[#292622] text-[#D6B477]"
+                darkMode
+                  ? "bg-[#C99A50] text-[#171614]"
+                  : "bg-[#292622] text-[#D6B477]"
               }`}
             >
               {username[0]}

@@ -18,7 +18,9 @@ import {
 const API_URL = import.meta.env.VITE_API_URL;
 
 function AccountStatusBadge({ status }) {
-  const norm = String(status || "").trim().toLowerCase();
+  const norm = String(status || "")
+    .trim()
+    .toLowerCase();
 
   if (norm === "active") {
     return (
@@ -76,7 +78,7 @@ export default function CreateNewStudent() {
         `${API_URL}/teacher/all-provisional-students`,
         {
           withCredentials: true,
-        }
+        },
       );
 
       // Stale response guard: ensure this is still the latest initiated request
@@ -87,7 +89,7 @@ export default function CreateNewStudent() {
       if (requestId !== requestIdRef.current) return;
 
       setFetchError(
-        err.response?.data?.message || "Failed to load provisional records."
+        err.response?.data?.message || "Failed to load provisional records.",
       );
     } finally {
       if (requestId === requestIdRef.current) {
@@ -125,7 +127,7 @@ export default function CreateNewStudent() {
       const { data } = await axios.post(
         `${API_URL}/teacher/create-new-provisional-student`,
         { studentName: trimmed },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       // Secure one-time credentials storage in memory
@@ -135,7 +137,8 @@ export default function CreateNewStudent() {
       fetchStudents();
     } catch (err) {
       setSubmitError(
-        err.response?.data?.message || "Failed to generate student credentials."
+        err.response?.data?.message ||
+          "Failed to generate student credentials.",
       );
     } finally {
       setIsSubmitting(false);
@@ -150,7 +153,7 @@ export default function CreateNewStudent() {
       (s) =>
         s.username?.toLowerCase().includes(q) ||
         s.email?.toLowerCase().includes(q) ||
-        s.created_by?.username?.toLowerCase().includes(q)
+        s.created_by?.username?.toLowerCase().includes(q),
     );
   }, [students, searchQuery]);
 
@@ -188,7 +191,9 @@ export default function CreateNewStudent() {
           <div className="flex items-center gap-3">
             <AlertCircle className="w-6 h-6 shrink-0" />
             <div>
-              <h3 className="font-bold text-sm">Failed to Load Provisional Records</h3>
+              <h3 className="font-bold text-sm">
+                Failed to Load Provisional Records
+              </h3>
               <p className="text-xs text-rose-500/90 mt-0.5">{fetchError}</p>
             </div>
           </div>
@@ -230,7 +235,8 @@ export default function CreateNewStudent() {
                 Generate Temporary Credentials
               </h2>
               <p className="text-xs text-[#8C7C67] dark:text-[#A99A85]">
-                Username, @gndec.ac.in handle, and secure password will be created automatically.
+                Username, @gndec.ac.in handle, and secure password will be
+                created automatically.
               </p>
             </div>
           </div>
@@ -267,7 +273,9 @@ export default function CreateNewStudent() {
                 </p>
               )}
               <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] mt-2 leading-relaxed">
-                Temporary credentials will be generated automatically. Students must update their account details according to the existing onboarding policy.
+                Temporary credentials will be generated automatically. Students
+                must update their account details according to the existing
+                onboarding policy.
               </p>
             </div>
 
@@ -304,7 +312,8 @@ export default function CreateNewStudent() {
                 Provisional Student Records
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F2EBDD] dark:bg-[#292622] text-[#825329] dark:text-[#D6B477] border border-[#E5D7C2] dark:border-[#493A29]">
-                {students.length} {students.length === 1 ? "Student" : "Students"}
+                {students.length}{" "}
+                {students.length === 1 ? "Student" : "Students"}
               </span>
             </div>
             <p className="text-xs text-[#8C7C67] dark:text-[#A99A85] mt-0.5">
@@ -335,7 +344,9 @@ export default function CreateNewStudent() {
             disabled={isLoading}
             className="h-10 px-4 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 bg-white dark:bg-[#201F1D] border-[#E5D7C2] dark:border-[#493A29] text-[#26231F] dark:text-[#F5F1E8] hover:bg-[#F2EBDD] dark:hover:bg-[#292622] cursor-pointer"
           >
-            <RotateCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+            <RotateCw
+              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`}
+            />
             <span>Refresh Records</span>
           </button>
         </div>
@@ -398,7 +409,9 @@ export default function CreateNewStudent() {
                     <th className="py-3.5 px-3 text-center">S.No.</th>
                     <th className="py-3.5 px-4 text-center">Student</th>
                     <th className="py-3.5 px-4 text-center">Temporary Email</th>
-                    {isManager && <th className="py-3.5 px-4 text-center">Created By</th>}
+                    {isManager && (
+                      <th className="py-3.5 px-4 text-center">Created By</th>
+                    )}
                     <th className="py-3.5 px-4 text-center">Created At</th>
                     <th className="py-3.5 px-4 text-center">Expires At</th>
                     <th className="py-3.5 px-4 text-center">Status</th>
@@ -419,7 +432,9 @@ export default function CreateNewStudent() {
                       <td className="py-3.5 px-4 text-left font-semibold text-[#26231F] dark:text-[#F5F1E8]">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-7 h-7 rounded-lg bg-[#F2EBDD] dark:bg-[#292622] text-[#825329] dark:text-[#D6B477] flex items-center justify-center font-bold text-[11px] shrink-0">
-                            {s.username ? s.username.charAt(0).toUpperCase() : "S"}
+                            {s.username
+                              ? s.username.charAt(0).toUpperCase()
+                              : "S"}
                           </div>
                           <span className="truncate">{s.username}</span>
                         </div>
@@ -437,7 +452,9 @@ export default function CreateNewStudent() {
                         <td className="py-3.5 px-4 text-center text-[#26231F] dark:text-[#F5F1E8]">
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#F2EBDD] dark:bg-[#292622] border border-[#E5D7C2] dark:border-[#493A29] text-[10px] font-medium max-w-full truncate">
                             <Shield className="w-3 h-3 text-[#825329] dark:text-[#D6B477] shrink-0" />
-                            <span className="truncate">{s.created_by?.username || "—"}</span>
+                            <span className="truncate">
+                              {s.created_by?.username || "—"}
+                            </span>
                           </span>
                         </td>
                       )}

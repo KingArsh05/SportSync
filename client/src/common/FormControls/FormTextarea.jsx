@@ -64,8 +64,8 @@ export function FormTextarea({
     error
       ? "border-rose-500 bg-rose-500/5 text-rose-500 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
       : darkMode
-      ? "bg-[#1E1B18] border-[#C18A49]/20 text-[#F9F6F0] placeholder:text-[#8E8271] focus:border-[#C18A49] focus:ring-1 focus:ring-[#C18A49]/25 hover:border-[#C18A49]/40"
-      : "bg-[#F9F6F0] border-[#D8CCBD] text-[#171717] placeholder:text-[#8E8271] focus:border-[#C18A49] focus:ring-1 focus:ring-[#C18A49]/25 hover:border-[#C18A49]/50"
+        ? "bg-[#1E1B18] border-[#C18A49]/20 text-[#F9F6F0] placeholder:text-[#8E8271] focus:border-[#C18A49] focus:ring-1 focus:ring-[#C18A49]/25 hover:border-[#C18A49]/40"
+        : "bg-[#F9F6F0] border-[#D8CCBD] text-[#171717] placeholder:text-[#8E8271] focus:border-[#C18A49] focus:ring-1 focus:ring-[#C18A49]/25 hover:border-[#C18A49]/50"
   }`;
 
   const labelClass = formControlTokens.label;
@@ -78,9 +78,7 @@ export function FormTextarea({
         <label htmlFor={fieldName} className={`${labelClass} mb-1.5`}>
           <span>{label}</span>
           {optional && (
-            <span className={formControlTokens.labelOptional}>
-              (optional)
-            </span>
+            <span className={formControlTokens.labelOptional}>(optional)</span>
           )}
         </label>
       )}
@@ -103,4 +101,3 @@ export function FormTextarea({
 }
 
 export default FormTextarea;
-

@@ -71,7 +71,9 @@ export default function UserFilterSelect({
             : "bg-[#F9F6F0] border-[#D8CCBD]/80 text-[#171717] hover:border-[#C18A49]/50"
         }`}
       >
-        <span className="truncate">{selectedOption ? selectedOption.label : placeholder}</span>
+        <span className="truncate">
+          {selectedOption ? selectedOption.label : placeholder}
+        </span>
         <ChevronDownIcon
           className={`w-3.5 h-3.5 text-[#8E8271] shrink-0 transition-transform duration-200 ${
             isOpen ? "rotate-180 text-[#C18A49]" : ""

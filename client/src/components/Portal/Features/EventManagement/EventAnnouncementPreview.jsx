@@ -68,7 +68,9 @@ export default function EventAnnouncementPreview({
               title="Regenerate announcement with current form details"
               className="h-7 px-2.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 bg-[#F7F5F0] dark:bg-[#292622] border-[#E5D7C2] dark:border-[#493A29] text-[#26231F] dark:text-[#F5F1E8] hover:bg-[#F2EBDD] dark:hover:bg-[#332E27] cursor-pointer disabled:opacity-50 transition-colors"
             >
-              <RotateIcon className={`w-3 h-3 ${isGenerating ? "animate-spin" : ""}`} />
+              <RotateIcon
+                className={`w-3 h-3 ${isGenerating ? "animate-spin" : ""}`}
+              />
               <span className="hidden sm:inline">Regenerate</span>
             </button>
           </div>
@@ -95,7 +97,8 @@ export default function EventAnnouncementPreview({
               Ready-to-Share Announcement
             </h4>
             <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] mt-1 max-w-xs leading-relaxed">
-              Configure event details on the left, then click below to generate an AI circular.
+              Configure event details on the left, then click below to generate
+              an AI circular.
             </p>
             <button
               type="button"
@@ -136,7 +139,9 @@ export default function EventAnnouncementPreview({
 
             <div>
               <h4 className="text-sm font-bold font-['Outfit'] text-rose-600 dark:text-rose-400">
-                {isValidationMissingDetails ? "Missing Event Details" : "Generation Failed"}
+                {isValidationMissingDetails
+                  ? "Missing Event Details"
+                  : "Generation Failed"}
               </h4>
               <p className="text-[11px] text-[#8C7C67] dark:text-[#A99A85] mt-1 max-w-xs leading-relaxed">
                 {error}
@@ -198,7 +203,9 @@ export default function EventAnnouncementPreview({
             {copied ? (
               <>
                 <CheckMiniIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">Copied!</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                  Copied!
+                </span>
               </>
             ) : (
               <>

@@ -18,7 +18,6 @@ export default function Step1AccountForm({ nextStep }) {
   const navigate = useNavigate();
   const { darkMode } = useTheme();
 
-  // State for Custom Dialog
   const [dialogState, setDialogState] = useState({
     isOpen: false,
     variant: "info",
@@ -45,7 +44,6 @@ export default function Step1AccountForm({ nextStep }) {
       const message = response?.message;
       const extraData = response?.data;
 
-      // Case 1: OTP was already sent recently (valid for remainingMinutes)
       if (message === "OTP already sent. Please check your email.") {
         const minutes = extraData?.remainingMinutes || 5;
         setDialogState({
@@ -62,18 +60,18 @@ export default function Step1AccountForm({ nextStep }) {
         return;
       }
 
-      // Case 2: Newly sent OTP
       if (message === "OTP sent successfully! Please verify your email.") {
         nextStep();
         return;
       }
 
-      // Default fallback
       nextStep();
     } catch (error) {
       console.error("OTP Sender Error:", error.response?.data);
 
-      const errorMsg = error.response?.data?.message || "Failed to send OTP. Please try again.";
+      const errorMsg =
+        error.response?.data?.message ||
+        "Failed to send OTP. Please try again.";
 
       if (errorMsg === "Username already taken.") {
         setError("username", {
@@ -113,18 +111,26 @@ export default function Step1AccountForm({ nextStep }) {
 
       if (errorMsg === "All fields are required") {
         if (!data.username) {
-          setError("username", { type: "manual", message: "Username is required" });
+          setError("username", {
+            type: "manual",
+            message: "Username is required",
+          });
         }
         if (!data.email) {
-          setError("email", { type: "manual", message: "College email is required" });
+          setError("email", {
+            type: "manual",
+            message: "College email is required",
+          });
         }
         if (!data.password) {
-          setError("password", { type: "manual", message: "Password is required" });
+          setError("password", {
+            type: "manual",
+            message: "Password is required",
+          });
         }
         return;
       }
 
-      // 500 or Network error modal
       setDialogState({
         isOpen: true,
         variant: "danger",
@@ -140,148 +146,135 @@ export default function Step1AccountForm({ nextStep }) {
     <>
       <form
         onSubmit={handleSubmit(onSubmit)}
-      className={`w-full max-w-110 min-h-145 mx-auto rounded-3xl p-7 sm:p-9 flex flex-col justify-between transition-all duration-300 border relative overflow-hidden ${
-        darkMode
-          ? "bg-[#081225]/95 border-slate-800/90 shadow-[0_25px_60px_rgba(0,0,0,0.7),0_0_35px_rgba(6,182,212,0.08)]"
-          : "bg-white border-slate-100 shadow-[0_20px_60px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.03)]"
-      }`}
-    >
-      {/* Brand Header */}
-      <div>
-        <AuthBrandHeader title="Create Your Account" />
+        className={`w-full max-w-110 min-h-145 mx-auto rounded-3xl p-7 sm:p-9 flex flex-col justify-between border relative overflow-hidden ${
+          darkMode
+            ? "bg-[#1B1915] border-[#353025] shadow-2xl shadow-black/60"
+            : "bg-white border-[#E7E0D4] shadow-xl shadow-stone-900/5"
+        }`}
+      >
+        <div>
+          <AuthBrandHeader title="Create Your Account" />
 
-        {/* Form Controls */}
-        <div className="mt-4">
-          <FormControl
-            label="Username"
-            id="username"
-            autoComplete="username"
-            placeholder="Create a new Username"
-            register={register}
-            rules={{
-              required: {
-                value: true,
-                message: "Username is required",
-              },
-              minLength: {
-                value: 3,
-                message: "Username must be at least 3 characters long",
-              },
-              pattern: {
-                value: /^[a-zA-Z0-9_]+$/,
-                message:
-                  "Only letters, numbers, and underscores (_). No spaces.",
-              },
-              setValueAs: (v) => v.trim(),
-            }}
-            errors={errors}
-          />
+          <div className="mt-4">
+            <FormControl
+              label="Username"
+              id="username"
+              autoComplete="username"
+              placeholder="Create a new Username"
+              register={register}
+              rules={{
+                required: {
+                  value: true,
+                  message: "Username is required",
+                },
+                minLength: {
+                  value: 3,
+                  message: "Username must be at least 3 characters long",
+                },
+                pattern: {
+                  value: /^[a-zA-Z0-9_]+$/,
+                  message:
+                    "Only letters, numbers, and underscores (_). No spaces.",
+                },
+                setValueAs: (v) => v.trim(),
+              }}
+              errors={errors}
+            />
 
-          <FormControl
-            label="Email"
-            id="email"
-            autoComplete="email"
-            type="email"
-            placeholder="Enter your College Email (example@gndec.ac.in)"
-            register={register}
-            // rules={{
-            //   required: { value: true, message: "Email is required" },
-            //   pattern: {
-            //     value: /^[a-zA-Z0-9._%+-]+@gndec\.ac\.in$/,
-            //     message: "Valid College Mail must end with @gndec.ac.in",
-            //   },
-            // }}
-            errors={errors}
-          />
+            <FormControl
+              label="Email"
+              id="email"
+              autoComplete="email"
+              type="email"
+              placeholder="Enter your College Email (example@gndec.ac.in)"
+              register={register}
+              errors={errors}
+            />
 
-          <FormControl
-            label="Password"
-            id="password"
-            autoComplete="new-password"
-            type="password"
-            placeholder="Create a new Strong Password"
-            register={register}
-            showEye={true}
-            rules={{
-              required: { value: true, message: "Password is required" },
-              minLength: {
-                value: 8,
-                message: "Password must be at least 8 characters long",
-              },
-            }}
-            errors={errors}
-          />
+            <FormControl
+              label="Password"
+              id="password"
+              autoComplete="new-password"
+              type="password"
+              placeholder="Create a new Strong Password"
+              register={register}
+              showEye={true}
+              rules={{
+                required: { value: true, message: "Password is required" },
+                minLength: {
+                  value: 8,
+                  message: "Password must be at least 8 characters long",
+                },
+              }}
+              errors={errors}
+            />
+          </div>
         </div>
-      </div>
 
-      {/* Action Submit & Switch to Login */}
-      <div className="mt-5 pt-1">
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className={`w-full px-4 py-4 rounded-xl font-bold text-sm sm:text-base tracking-wide text-white transition-all duration-200 shadow-md flex items-center justify-center gap-2 relative overflow-hidden bg-linear-to-r from-[#00b4d8] via-[#0077b6] to-[#7209b7] ${
-            isSubmitting
-              ? "opacity-80 cursor-wait shadow-[0_4px_20px_rgba(0,180,216,0.3)] animate-pulse"
-              : "cursor-pointer hover:shadow-[0_10px_25px_rgba(0,180,216,0.35)] hover:scale-[1.01] active:scale-[0.99]"
-          }`}
-        >
-          {isSubmitting ? (
-            <>
-              <svg
-                className="animate-spin h-4 w-4 text-white"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                />
-              </svg>
-              <span>Sending Email OTP...</span>
-            </>
-          ) : (
-            <span>Send Email OTP</span>
-          )}
-        </button>
-
-        <div
-          className={`mt-6 pt-4 border-t text-center ${darkMode ? "border-slate-800/80" : "border-slate-200/90"}`}
-        >
-          <p
-            className={`text-xs sm:text-[13px] ${darkMode ? "text-slate-400" : "text-slate-600"}`}
+        <div className="mt-5 pt-1">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className={`w-full px-4 py-3.5 sm:py-4 rounded-xl font-bold text-sm sm:text-base tracking-wide text-[#211A0D] shadow-sm flex items-center justify-center gap-2 relative overflow-hidden bg-linear-to-r from-[#F0D27D] via-[#D4AF37] to-[#C49A3A] hover:brightness-105 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#D4AF37] focus-visible:outline-hidden ${
+              isSubmitting ? "opacity-80 cursor-wait" : "cursor-pointer"
+            }`}
           >
-            Already have an account?{" "}
-            <Link
-              to="/login"
-              className="font-bold bg-linear-to-r from-cyan-500 via-blue-500 to-purple-500 bg-clip-text text-transparent hover:opacity-85 transition-opacity"
-            >
-              Login here
-            </Link>
-          </p>
-        </div>
-      </div>
-    </form>
+            {isSubmitting ? (
+              <>
+                <svg
+                  className="animate-spin h-4 w-4 text-[#211A0D]"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                  />
+                </svg>
+                <span>Sending Email OTP...</span>
+              </>
+            ) : (
+              <span>Send Email OTP</span>
+            )}
+          </button>
 
-    {/* Custom Dialog for Error and Info notifications */}
-    <CustomDialog
-      isOpen={dialogState.isOpen}
-      onClose={closeDialog}
-      variant={dialogState.variant}
-      title={dialogState.title}
-      description={dialogState.description}
-      confirmText={dialogState.confirmText}
-      onConfirm={dialogState.onConfirm}
-    />
+          <div
+            className={`mt-6 pt-4 border-t text-center ${darkMode ? "border-[#353025]" : "border-[#E7E0D4]"}`}
+          >
+            <p
+              className={`text-xs sm:text-[13px] ${darkMode ? "text-[#BDB6A9]" : "text-[#625C50]"}`}
+            >
+              Already have an account?{" "}
+              <Link
+                to="/login"
+                className="font-bold text-[#80520E] dark:text-[#E6C66B] hover:underline"
+              >
+                Login here
+              </Link>
+            </p>
+          </div>
+        </div>
+      </form>
+
+      <CustomDialog
+        isOpen={dialogState.isOpen}
+        onClose={closeDialog}
+        variant={dialogState.variant}
+        title={dialogState.title}
+        description={dialogState.description}
+        confirmText={dialogState.confirmText}
+        onConfirm={dialogState.onConfirm}
+      />
     </>
   );
 }

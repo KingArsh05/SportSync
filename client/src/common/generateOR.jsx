@@ -45,7 +45,7 @@ export const generateLightQr = async (data, options = {}) => {
 
 export const generateQr = async (
   data,
-  { darkMode = false, ...options } = {}
+  { darkMode = false, ...options } = {},
 ) => {
   return darkMode
     ? generateDarkQr(data, options)

@@ -171,4 +171,3 @@ export function ArrowRightIcon({ className = "w-4 h-4", ...props }) {
     </svg>
   );
 }
-

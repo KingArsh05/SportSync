@@ -33,18 +33,19 @@ export default function QRScannerPage() {
   const canAccessAttendance = roleAccessPoints(user?.role) >= 2;
   const isProfileComplete = Boolean(
     user?.is_profile_complete ??
-      user?.is_profile_completed ??
-      user?.is_athlete_profile_details_exists,
+    user?.is_profile_completed ??
+    user?.is_athlete_profile_details_exists,
   );
   const isProvisional = Boolean(
     user?.profile_details?.is_provisional ?? user?.is_provisional,
   );
   const provisionalExpiresAt =
-    user?.profile_details?.provisional_expires_at ?? user?.provisional_expires_at;
+    user?.profile_details?.provisional_expires_at ??
+    user?.provisional_expires_at;
   const isProvisionalExpired = Boolean(
     isProvisional &&
-      (!provisionalExpiresAt ||
-        Date.now() >= new Date(provisionalExpiresAt).getTime()),
+    (!provisionalExpiresAt ||
+      Date.now() >= new Date(provisionalExpiresAt).getTime()),
   );
   const isAccessBlocked = isStudent && !isProfileComplete;
 
@@ -92,7 +93,9 @@ export default function QRScannerPage() {
         rawUsername.charAt(0).toUpperCase() + rawUsername.slice(1);
       const eventName = data.data?.event_name || "Tournament Event";
       const isTeamCaptain = data.data?.registration_type === "team-captain";
-      const roleTitle = data.data?.role_title || (isTeamCaptain ? "Team Captain" : "Participant");
+      const roleTitle =
+        data.data?.role_title ||
+        (isTeamCaptain ? "Team Captain" : "Participant");
 
       appToast.success(
         <div className="flex flex-col gap-1 w-full pr-1 text-left">

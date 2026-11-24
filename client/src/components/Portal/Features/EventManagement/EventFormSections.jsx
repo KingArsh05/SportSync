@@ -277,7 +277,10 @@ export default function EventFormSections({
                 message: "Venue is required",
               },
               minLength: { value: 3, message: "Must be at least 3 characters" },
-              maxLength: { value: 200, message: "Cannot exceed 200 characters" },
+              maxLength: {
+                value: 200,
+                message: "Cannot exceed 200 characters",
+              },
             }}
           />
 
@@ -290,7 +293,9 @@ export default function EventFormSections({
                 value: "Both",
                 label: (
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="text-sm font-semibold leading-none w-4 text-center shrink-0">⚥</span>
+                    <span className="text-sm font-semibold leading-none w-4 text-center shrink-0">
+                      ⚥
+                    </span>
                     <span>Both (Open)</span>
                   </span>
                 ),
@@ -299,7 +304,9 @@ export default function EventFormSections({
                 value: "Male",
                 label: (
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="text-sm font-semibold leading-none w-4 text-center shrink-0">♂</span>
+                    <span className="text-sm font-semibold leading-none w-4 text-center shrink-0">
+                      ♂
+                    </span>
                     <span>Male</span>
                   </span>
                 ),
@@ -308,7 +315,9 @@ export default function EventFormSections({
                 value: "Female",
                 label: (
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="text-sm font-semibold leading-none w-4 text-center shrink-0">♀</span>
+                    <span className="text-sm font-semibold leading-none w-4 text-center shrink-0">
+                      ♀
+                    </span>
                     <span>Female</span>
                   </span>
                 ),

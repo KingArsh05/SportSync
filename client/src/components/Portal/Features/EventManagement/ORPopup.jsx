@@ -15,7 +15,7 @@ export default function ORPopup({ isOpen, onClose, selectedQrEventDetails }) {
     if (!isOpen || !selectedQrEventDetails) {
       return;
     }
-    console.log({selectedQrEventDetails})
+    console.log({ selectedQrEventDetails });
 
     let isSubscribed = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect

@@ -1,6 +1,6 @@
 /**
  * @fileoverview ProfilePhotoManager Component
- * 
+ *
  * Manages mutually exclusive profile photo UI states:
  * - State A (View Mode): Display existing photo or clean "No Photo" avatar + corner verified badge + pencil edit button.
  * - State B (Existing Photo in Edit Mode): Display existing photo + hover/touch "Change" overlay + top-right remove (X) button.
@@ -10,7 +10,12 @@
  * Maintains stable dimensions and zero layout shifts across all viewports.
  */
 
-import { CameraIcon, CheckIcon, CloseIcon, PencilIcon } from "../../../../icons/common/ActionIcons";
+import {
+  CameraIcon,
+  CheckIcon,
+  CloseIcon,
+  PencilIcon,
+} from "../../../../icons/common/ActionIcons";
 import { CheckCircleIcon } from "../../../../icons/common/ActionIcons";
 
 export default function ProfilePhotoManager({
@@ -45,20 +50,24 @@ export default function ProfilePhotoManager({
               photoError
                 ? "border-rose-500 bg-rose-500/10 text-rose-500"
                 : darkMode
-                ? "border-[#C18A49]/40 bg-[#1E1B18] hover:border-[#E9C99B] text-[#E9C99B]"
-                : "border-[#C18A49]/50 bg-white/70 hover:border-[#C18A49] text-[#292522]"
+                  ? "border-[#C18A49]/40 bg-[#1E1B18] hover:border-[#E9C99B] text-[#E9C99B]"
+                  : "border-[#C18A49]/50 bg-white/70 hover:border-[#C18A49] text-[#292522]"
             }`}
           >
             <div className="w-8 h-8 rounded-full bg-[#C18A49]/15 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
               <CameraIcon
                 className={`w-4.5 h-4.5 ${
-                  photoError ? "text-rose-500" : "text-[#C18A49] dark:text-[#E9C99B]"
+                  photoError
+                    ? "text-rose-500"
+                    : "text-[#C18A49] dark:text-[#E9C99B]"
                 }`}
               />
             </div>
             <span
               className={`text-xs font-black tracking-tight ${
-                photoError ? "text-rose-500" : "text-[#171717] dark:text-[#F9F6F0]"
+                photoError
+                  ? "text-rose-500"
+                  : "text-[#171717] dark:text-[#F9F6F0]"
               }`}
             >
               Upload Photo
@@ -152,15 +161,15 @@ export default function ProfilePhotoManager({
                 previewUrl
                   ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
                   : photoError
-                  ? "bg-rose-500/10 text-rose-500 border-rose-500/30"
-                  : "bg-[#825329]/15 text-[#825329] dark:text-[#D6B477] border-[#825329]/30"
+                    ? "bg-rose-500/10 text-rose-500 border-rose-500/30"
+                    : "bg-[#825329]/15 text-[#825329] dark:text-[#D6B477] border-[#825329]/30"
               }`}
             >
               {previewUrl
                 ? "Photo Added"
                 : photoError
-                ? "Action Required"
-                : "Pending Photo"}
+                  ? "Action Required"
+                  : "Pending Photo"}
             </span>
             <p
               role="alert"
@@ -175,9 +184,7 @@ export default function ProfilePhotoManager({
             </p>
           </>
         ) : (
-          <span
-            className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold border bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 select-none flex items-center gap-1 shadow-[0_0_12px_rgba(16,185,129,0.15)]"
-          >
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold border bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 select-none flex items-center gap-1 shadow-[0_0_12px_rgba(16,185,129,0.15)]">
             <CheckCircleIcon className="w-3 h-3 text-emerald-500 dark:text-emerald-400" />
             <span>Verified Photo</span>
           </span>
@@ -186,4 +193,3 @@ export default function ProfilePhotoManager({
     </div>
   );
 }
-

@@ -77,7 +77,7 @@ export default function LandingHeader() {
             <button
               type="button"
               onClick={() => setDarkMode(!darkMode)}
-              className="relative flex h-11 w-18 sm:w-24 items-center rounded-full border border-[#D8C9A9] dark:border-[#685126] bg-[#F5ECD5] dark:bg-[#282115] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80520E] dark:focus-visible:outline-[#F5D984]"
+              className="relative flex h-11 w-18 sm:w-24 items-center rounded-full border border-[#D8C9A9] dark:border-[#685126] bg-[#F5ECD5] dark:bg-[#282115] cursor-pointer focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#D4AF37] focus-visible:outline-hidden"
               aria-label="Toggle dark/light mode"
             >
               <div
@@ -93,7 +93,7 @@ export default function LandingHeader() {
 
             <Link
               to="/login"
-              className="inline-flex h-11 items-center justify-center gap-2 px-6 py-2.5 rounded-full font-bold text-sm text-[#211A0D] shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-[0.98] bg-linear-to-r from-[#F0D27D] via-[#D4AF37] to-[#C49A3A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#80520E] dark:focus-visible:outline-[#F5D984] cursor-pointer"
+              className="inline-flex h-11 items-center justify-center gap-2 px-6 py-2.5 rounded-full font-bold text-sm text-[#211A0D] shadow-sm hover:brightness-105 active:scale-[0.98] bg-linear-to-r from-[#F0D27D] via-[#D4AF37] to-[#C49A3A] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#D4AF37] focus-visible:outline-hidden cursor-pointer"
             >
               <span>Login</span>
               <ArrowRightIcon className="size-4" />

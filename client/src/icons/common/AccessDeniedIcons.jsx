@@ -32,22 +32,10 @@ export function EmeraldSecurityShieldIcon({
           y2="94"
           gradientUnits="userSpaceOnUse"
         >
-          <stop
-            offset="0%"
-            stopColor={darkMode ? "#34D399" : "#10B981"}
-          />
-          <stop
-            offset="40%"
-            stopColor={darkMode ? "#10B981" : "#059669"}
-          />
-          <stop
-            offset="80%"
-            stopColor={darkMode ? "#059669" : "#047857"}
-          />
-          <stop
-            offset="100%"
-            stopColor={darkMode ? "#047857" : "#064E3B"}
-          />
+          <stop offset="0%" stopColor={darkMode ? "#34D399" : "#10B981"} />
+          <stop offset="40%" stopColor={darkMode ? "#10B981" : "#059669"} />
+          <stop offset="80%" stopColor={darkMode ? "#059669" : "#047857"} />
+          <stop offset="100%" stopColor={darkMode ? "#047857" : "#064E3B"} />
         </linearGradient>
 
         {/* Soft Ambient Left-Facet Illumination (subtle smooth highlight rather than hard cutoff) */}
@@ -69,11 +57,7 @@ export function EmeraldSecurityShieldIcon({
             stopColor="#FFFFFF"
             stopOpacity={darkMode ? "0.08" : "0.1"}
           />
-          <stop
-            offset="100%"
-            stopColor="#FFFFFF"
-            stopOpacity="0"
-          />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
 
         {/* Rim Stroke Gradient: Micro-beveled crest highlight */}
@@ -111,14 +95,8 @@ export function EmeraldSecurityShieldIcon({
           y2="80"
           gradientUnits="userSpaceOnUse"
         >
-          <stop
-            offset="0%"
-            stopColor="#FFFFFF"
-          />
-          <stop
-            offset="100%"
-            stopColor={darkMode ? "#E2E8F0" : "#F1F5F9"}
-          />
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor={darkMode ? "#E2E8F0" : "#F1F5F9"} />
         </linearGradient>
 
         {/* Forged Shackle Gradient */}
@@ -130,14 +108,8 @@ export function EmeraldSecurityShieldIcon({
           y2="55"
           gradientUnits="userSpaceOnUse"
         >
-          <stop
-            offset="0%"
-            stopColor="#FFFFFF"
-          />
-          <stop
-            offset="100%"
-            stopColor={darkMode ? "#CBD5E1" : "#E2E8F0"}
-          />
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor={darkMode ? "#CBD5E1" : "#E2E8F0"} />
         </linearGradient>
 
         {/* Subtle Ambient Shield Bloom */}
@@ -287,16 +259,8 @@ export function EmeraldSecurityShieldIcon({
       />
 
       {/* 10. High-Contrast Tumbler Keyhole */}
-      <circle
-        cx="50"
-        cy="61"
-        r="2.5"
-        fill="#0F172A"
-      />
-      <path
-        d="M48.8 62 L47.8 69 H52.2 L51.2 62 Z"
-        fill="#0F172A"
-      />
+      <circle cx="50" cy="61" r="2.5" fill="#0F172A" />
+      <path d="M48.8 62 L47.8 69 H52.2 L51.2 62 Z" fill="#0F172A" />
     </svg>
   );
 }

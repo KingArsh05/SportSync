@@ -14,7 +14,6 @@ export default function Step1Credentials({ nextStep }) {
   const { darkMode } = useTheme();
   const { login } = useAuth();
 
-  // Custom modal dialog state
   const [dialogConfig, setDialogConfig] = useState({
     isOpen: false,
     title: "",
@@ -183,17 +182,15 @@ export default function Step1Credentials({ nextStep }) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className={`w-full max-w-110 min-h-145 mx-auto rounded-3xl p-7 sm:p-9 flex flex-col justify-between transition-all duration-300 border relative overflow-hidden ${
+      className={`w-full max-w-110 min-h-145 mx-auto rounded-3xl p-7 sm:p-9 flex flex-col justify-between border relative overflow-hidden ${
         darkMode
-          ? "bg-[#081225]/95 border-slate-800/90 shadow-[0_25px_60px_rgba(0,0,0,0.7),0_0_35px_rgba(6,182,212,0.08)]"
-          : "bg-white border-slate-100 shadow-[0_20px_60px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.03)]"
+          ? "bg-[#1B1915] border-[#353025] shadow-2xl shadow-black/60"
+          : "bg-white border-[#E7E0D4] shadow-xl shadow-stone-900/5"
       }`}
     >
-      {/* Main Content: Brand Header + Form Fields */}
       <div>
         <AuthBrandHeader title="Login In Your Credentials" />
 
-        {/* Input Fields Container with deliberate vertical rhythm */}
         <div className="mt-4">
           <FormControl
             label="Email"
@@ -203,10 +200,6 @@ export default function Step1Credentials({ nextStep }) {
             register={register}
             rules={{
               required: { value: true, message: "Email is required" },
-              // pattern: {
-              //   value: /^[a-zA-Z0-9._%+-]+@gndec\.ac\.in$/,
-              //   message: "Valid College Mail must end with @gndec.ac.in",
-              // },
             }}
             errors={errors}
           />
@@ -231,21 +224,18 @@ export default function Step1Credentials({ nextStep }) {
         </div>
       </div>
 
-      {/* Action Submit & Switch to Register */}
       <div className="mt-6 pt-1">
         <button
           type="submit"
           disabled={isSubmitting}
-          className={`w-full px-4 py-4 rounded-xl font-bold text-sm sm:text-base tracking-wide text-white transition-all duration-200 shadow-md flex items-center justify-center gap-2 cursor-pointer relative overflow-hidden ${
-            isSubmitting
-              ? "opacity-75 cursor-not-allowed bg-slate-800"
-              : "bg-linear-to-r from-[#00b4d8] via-[#0077b6] to-[#7209b7] hover:shadow-[0_10px_25px_rgba(0,180,216,0.35)] hover:scale-[1.01] active:scale-[0.99]"
+          className={`w-full px-4 py-3.5 sm:py-4 rounded-xl font-bold text-sm sm:text-base tracking-wide text-[#211A0D] shadow-sm flex items-center justify-center gap-2 cursor-pointer relative overflow-hidden bg-linear-to-r from-[#F0D27D] via-[#D4AF37] to-[#C49A3A] hover:brightness-105 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#D4AF37] focus-visible:outline-hidden ${
+            isSubmitting ? "opacity-75 cursor-not-allowed" : ""
           }`}
         >
           {isSubmitting ? (
             <>
               <svg
-                className="animate-spin h-4 w-4 text-white"
+                className="animate-spin h-4 w-4 text-[#211A0D]"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -271,17 +261,16 @@ export default function Step1Credentials({ nextStep }) {
           )}
         </button>
 
-        {/* Footer with clean divider line and precise reference copy */}
         <div
-          className={`mt-6 pt-4 border-t text-center ${darkMode ? "border-slate-800/80" : "border-slate-200/90"}`}
+          className={`mt-6 pt-4 border-t text-center ${darkMode ? "border-[#353025]" : "border-[#E7E0D4]"}`}
         >
           <p
-            className={`text-xs sm:text-[13px] ${darkMode ? "text-slate-400" : "text-slate-600"}`}
+            className={`text-xs sm:text-[13px] ${darkMode ? "text-[#BDB6A9]" : "text-[#625C50]"}`}
           >
             Don't have an account?{" "}
             <Link
               to="/register"
-              className="font-bold bg-linear-to-r from-cyan-500 via-blue-500 to-purple-500 bg-clip-text text-transparent hover:opacity-85 transition-opacity"
+              className="font-bold text-[#80520E] dark:text-[#E6C66B] hover:underline"
             >
               Create one
             </Link>
@@ -289,7 +278,6 @@ export default function Step1Credentials({ nextStep }) {
         </div>
       </div>
 
-      {/* Custom AreNova Glassmorphism Dialog */}
       <CustomDialog
         isOpen={dialogConfig.isOpen}
         onClose={closeDialog}

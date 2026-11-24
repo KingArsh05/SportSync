@@ -32,7 +32,7 @@ export default function CallToAction() {
             <div className="flex items-center justify-center">
               <Link
                 to="/login"
-                className="w-full sm:w-auto inline-flex h-12 items-center justify-center gap-2 px-7 py-3 rounded-full font-bold text-sm text-[#211A0D] bg-linear-to-r from-[#F0D27D] via-[#D4AF37] to-[#C49A3A] shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#80520E] dark:focus-visible:outline-[#F5D984] cursor-pointer"
+                className="w-full sm:w-auto inline-flex h-12 items-center justify-center gap-2 px-7 py-3 rounded-full font-bold text-sm text-[#211A0D] bg-linear-to-r from-[#F0D27D] via-[#D4AF37] to-[#C49A3A] shadow-sm hover:brightness-105 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#D4AF37] focus-visible:outline-hidden cursor-pointer"
               >
                 <span>Sign In to Portal</span>
                 <LoginIcon className="size-4 text-[#211A0D]" />

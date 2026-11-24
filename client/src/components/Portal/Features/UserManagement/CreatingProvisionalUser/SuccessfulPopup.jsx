@@ -268,7 +268,9 @@ export default function SuccessfulPopup({ credentials, onClose }) {
             </div>
             <div className="flex items-center gap-1.5 truncate justify-end">
               <Clock className="w-3.5 h-3.5 shrink-0" />
-              <span>Expires: {credentials.provisional_expires_at || "3 Months"}</span>
+              <span>
+                Expires: {credentials.provisional_expires_at || "3 Months"}
+              </span>
             </div>
           </div>
         </div>

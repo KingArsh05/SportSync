@@ -1,112 +1,112 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 
-/**
- * AuthBrandHeader - Exact arrangement from reference design:
- * 1. Centered circular collegiate logo with subtle shadow/border
- * 2. Vibrant gradient "Athletic Championship" (or ARENOVA Athletic Championship)
- * 3. College name "Guru Nanak Dev Engineering College" directly beneath
- * 4. Distinct section action title: "Login In Your Credentials" / "Create Your Account"
- */
 export default function AuthBrandHeader({
   title,
   subtitle,
   className = "mb-6",
 }) {
   const { darkMode } = useTheme();
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const handleCrestClick = (e) => {
+    e.preventDefault();
+    setIsFlipped((prev) => !prev);
+  };
 
   return (
     <div className={`flex flex-col items-center text-center ${className}`}>
-      {/* 1. Centered 3D Flippable Crest: SportSync (Front) <-> GNDEC Seal (Back) with Instagram Aura */}
-      <Link
-        to="/"
-        className="mb-3.5 group relative inline-flex items-center justify-center cursor-pointer [perspective:1000px] focus:outline-none select-none"
-        aria-label="SportSync Portal Homepage"
+      {/* Centered 3D Flippable Crest: SportSync (Front) <-> GNDEC Seal (Back) */}
+      <button
+        type="button"
+        onClick={handleCrestClick}
+        className="mb-3.5 group relative inline-flex items-center justify-center cursor-pointer [perspective:1000px] focus:outline-hidden select-none bg-transparent border-0 p-0"
+        aria-label="Toggle SportSync and GNDEC Seal"
+        title="Click or hover to flip crest"
       >
-        {/* Cinematic Athletic Neon Glow Aura (Brand Cyan -> Electric Blue -> Violet -> Neon Magenta) */}
         <div
-          className="absolute -inset-2 rounded-full bg-linear-to-tr from-cyan-400 via-blue-500 to-purple-500 opacity-25 blur-md group-hover:opacity-90 group-hover:blur-xl group-hover:scale-125 group-hover:rotate-180 transition-all duration-700 pointer-events-none"
+          className="absolute -inset-2.5 rounded-full bg-linear-to-tr from-[#F0D27D]/40 via-[#D4AF37]/30 to-[#C49A3A]/20 opacity-30 blur-md group-hover:opacity-80 group-hover:blur-lg transition-opacity duration-500 pointer-events-none"
           aria-hidden="true"
         />
 
-        {/* Crisp Dynamic Orbit Rim */}
         <div
-          className="absolute -inset-1 rounded-full bg-linear-to-tr from-cyan-400 via-blue-500 to-purple-500 opacity-60 group-hover:opacity-100 group-hover:rotate-180 transition-all duration-700 pointer-events-none"
+          className="absolute -inset-1 rounded-full bg-linear-to-tr from-[#F0D27D]/50 via-[#D4AF37]/40 to-[#C49A3A]/30 opacity-40 group-hover:opacity-90 transition-opacity duration-500 pointer-events-none"
           aria-hidden="true"
         />
 
-        {/* 3D Coin Flipper */}
         <div
-          className="relative w-15 h-15 rounded-full transition-transform duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]"
+          className={`relative w-15 h-15 rounded-full [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+            isFlipped
+              ? "[transform:rotateY(180deg)]"
+              : "group-hover:[transform:rotateY(180deg)]"
+          }`}
         >
           {/* FRONT FACE: SportSync Logo */}
           <div
-            className={`absolute inset-0 w-full h-full rounded-full border flex items-center justify-center p-2 [backface-visibility:hidden] transition-colors duration-300 ${
+            className={`absolute inset-0 w-full h-full rounded-full border flex items-center justify-center p-2 [backface-visibility:hidden] ${
               darkMode
-                ? "bg-[#09152b] border-cyan-400/40 shadow-[0_0_25px_rgba(6,182,212,0.3)]"
-                : "bg-white border-slate-200/90 shadow-md"
+                ? "bg-[#1B1915] border-[#353025] shadow-xs"
+                : "bg-white border-[#E7E0D4] shadow-xs"
             }`}
           >
             <img
               src="/SportSyncLogo.png"
               alt="SportSync Logo"
-              className="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
+              className="w-full h-full object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-300"
             />
           </div>
 
           {/* BACK FACE: GNDEC College Seal */}
           <div
-            className={`absolute inset-0 w-full h-full rounded-full border flex items-center justify-center p-1.5 [backface-visibility:hidden] [transform:rotateY(180deg)] transition-colors duration-300 ${
+            className={`absolute inset-0 w-full h-full rounded-full border flex items-center justify-center p-1.5 [backface-visibility:hidden] [transform:rotateY(180deg)] ${
               darkMode
-                ? "bg-[#09152b] border-purple-400/40 shadow-[0_0_25px_rgba(168,85,247,0.3)]"
-                : "bg-white border-slate-200/90 shadow-md"
+                ? "bg-[#1B1915] border-[#353025] shadow-xs"
+                : "bg-white border-[#E7E0D4] shadow-xs"
             }`}
           >
             <img
               src="/gne_logo.png"
               alt="Guru Nanak Dev Engineering College Seal"
-              className="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
+              className="w-full h-full object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-300"
             />
           </div>
         </div>
+      </button>
+
+      {/* Main Brand Title: SportSync */}
+      <Link
+        to="/"
+        className="font-black text-2xl sm:text-[28px] tracking-tight font-['Outfit'] select-none text-[#201C16] dark:text-[#F5F1E8] leading-tight hover:opacity-90 transition-opacity"
+      >
+        Sport<span className="text-[#80520E] dark:text-[#E6C66B]">Sync</span>
       </Link>
 
-      {/* 2. Main Brand Title: SportSync */}
-      <h2
-        className={`font-black text-2xl sm:text-[28px] tracking-tight font-['Outfit'] bg-linear-to-r ${
-          darkMode
-            ? "from-cyan-400 via-blue-400 to-purple-400 drop-shadow-[0_2px_12px_rgba(6,182,212,0.25)]"
-            : "from-[#00b4d8] via-[#0077b6] to-[#7209b7]"
-        } bg-clip-text text-transparent leading-tight`}
-      >
-        SportSync
-      </h2>
-
-      {/* 3. Institution & Ecosystem Role: Year-Round GNDEC Sports Portal */}
+      {/* Institution & Ecosystem Role */}
       <p
         className={`text-xs sm:text-[13px] font-semibold tracking-tight mt-1 mb-5 ${
-          darkMode ? "text-slate-300" : "text-slate-600"
+          darkMode ? "text-[#BDB6A9]" : "text-[#625C50]"
         }`}
       >
         Sports Portal • Guru Nanak Dev Engineering College
       </p>
 
-      {/* 4. Action Headline (e.g., Login In Your Credentials / Create Your Account) */}
+      {/* Action Headline */}
       {title && (
         <h3
           className={`text-[17px] sm:text-[18px] font-extrabold tracking-tight font-['Outfit'] leading-snug ${
-            darkMode ? "text-slate-100" : "text-slate-800"
+            darkMode ? "text-[#F5F1E8]" : "text-[#201C16]"
           }`}
         >
           {title}
         </h3>
       )}
 
-      {/* 5. Optional Supporting Context */}
+      {/* Optional Supporting Context */}
       {subtitle && (
         <p
           className={`text-xs mt-1 max-w-[320px] leading-relaxed ${
-            darkMode ? "text-slate-400" : "text-slate-500"
+            darkMode ? "text-[#A49B8B]" : "text-[#756A55]"
           }`}
         >
           {subtitle}
@@ -115,5 +115,3 @@ export default function AuthBrandHeader({
     </div>
   );
 }
-
-

@@ -69,7 +69,6 @@ export const appToast = {
  * Mounted at the application root (App.jsx).
  */
 
-
 export function AppToastContainer() {
   const { darkMode } = useTheme();
 
