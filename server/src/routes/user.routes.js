@@ -9,6 +9,7 @@ import {
   getEvents,
   registerStudentInEventViaQR,
   registerStudentInEvent,
+  getStudentRegisteredEvents,
 } from "../controllers/user.controller.js";
 import {
   requireAdminAccess,
@@ -36,6 +37,7 @@ router.route("/request-email-otp").post(requestEmailUpdateOtp);
 router.route("/verify-email-otp").post(verifyAndUpdateEmail);
 
 router.route("/events").get(requireCompletedProfile, getEvents);
+router.route("/registered-events").get(requireCompletedProfile, getStudentRegisteredEvents);
 
 router
 .route("/event/register")

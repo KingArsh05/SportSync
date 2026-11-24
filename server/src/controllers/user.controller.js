@@ -598,3 +598,46 @@ export const registerStudentInEventViaQR = asyncHandler(async (req, res) => {
       new ApiResponse(null, `${roleTitle} registered successfully via QR!`)
     );
 });
+
+export const getStudentRegisteredEvents = asyncHandler(async (req, res) => {
+  const { user } = req;
+
+  // Retrieve user's registrations from RegisteredStudents
+  // Selectively project only necessary fields
+  const registrations = await RegisteredStudents.find({ user_id: user._id })
+    .populate({
+      path: "event_id",
+      select: "event_name date time venue category event_type status",
+    })
+    .select("event_id registration_type status position certificate_serial_number")
+    .lean();
+
+  const formattedEvents = registrations
+    .filter((reg) => reg.event_id)
+    .map((reg) => {
+      const event = reg.event_id;
+      return {
+        registration_id: reg._id,
+        event_id: event._id,
+        event_name: event.event_name,
+        date: event.date,
+        time: event.time,
+        venue: event.venue,
+        category: event.category,
+        event_type: event.event_type?.type || "individual",
+        max_members: event.event_type?.max_members || null,
+        registration_type: reg.registration_type?.type || "individual",
+        status: reg.status || "not-marked", // "not-marked" | "present" | "absent"
+        position: reg.position || 0,
+        certificate_serial_number: reg.certificate_serial_number || 0,
+        is_captain: reg.registration_type?.type === "team-captain",
+      };
+    });
+
+  return res.status(200).json(
+    new ApiResponse(
+      formattedEvents,
+      "Registered events fetched successfully"
+    )
+  );
+});

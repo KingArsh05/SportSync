@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { useAuth } from "../../../../context/AuthContext";
 import { useTheme } from "../../../../context/ThemeContext";
 import { appToast } from "../../../../common/AppToast";
 import ProfileIncompletePrompt from "../../../../common/ProfileIncompletePrompt";
+import FormSelect from "../../../../common/FormControls/FormSelect";
 import {
   CameraIcon,
   StopCameraIcon,
@@ -56,6 +57,69 @@ export default function QRScannerPage() {
     modeRef.current = mode;
   }, [mode]);
 
+  // Attendance Mode State: Event list, category filter, and selected event
+  const [eventsList, setEventsList] = useState([]);
+  const [loadingEvents, setLoadingEvents] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("All"); // "All" | "Male" | "Female" | "Both"
+  const [selectedEventId, setSelectedEventId] = useState("");
+  const selectedEventIdRef = useRef(selectedEventId);
+  useEffect(() => {
+    selectedEventIdRef.current = selectedEventId;
+  }, [selectedEventId]);
+
+  // Fetch events when user can access attendance mode
+  useEffect(() => {
+    if (!canAccessAttendance) return;
+    let isCancelled = false;
+
+    const fetchAllEvents = async () => {
+      try {
+        setLoadingEvents(true);
+        const { data: response } = await axios.get(`${API_URL}/user/events`, {
+          withCredentials: true,
+        });
+        if (!isCancelled && response?.data) {
+          setEventsList(response.data);
+        }
+      } catch (err) {
+        console.error("[QR Scanner] Failed to fetch events:", err);
+      } finally {
+        if (!isCancelled) setLoadingEvents(false);
+      }
+    };
+
+    fetchAllEvents();
+    return () => {
+      isCancelled = true;
+    };
+  }, [canAccessAttendance]);
+
+  // Filter events based on category filter
+  const filteredEvents = useMemo(() => {
+    if (selectedCategory === "All") return eventsList;
+    return eventsList.filter((ev) => ev.category === selectedCategory);
+  }, [eventsList, selectedCategory]);
+
+  // Options for custom FormSelect
+  const eventSelectOptions = useMemo(() => {
+    return filteredEvents.map((ev) => ({
+      value: ev.event_id || ev._id,
+      label: `${ev.event_name} (${ev.category} • ${ev.event_type?.type === "team" ? "Team" : "Solo"})`,
+    }));
+  }, [filteredEvents]);
+
+  // Auto-clear or auto-select event if selected event is not in filtered list
+  useEffect(() => {
+    if (selectedEventId) {
+      const exists = filteredEvents.some(
+        (ev) => (ev.event_id || ev._id) === selectedEventId,
+      );
+      if (!exists) {
+        setSelectedEventId("");
+      }
+    }
+  }, [filteredEvents, selectedEventId]);
+
   // Scanner status: "idle" | "starting" | "scanning" | "stopping" | "error"
   const [status, setStatus] = useState("idle");
   const [isFeedReady, setIsFeedReady] = useState(false);
@@ -68,12 +132,129 @@ export default function QRScannerPage() {
   const scanLockRef = useRef(false);
   const timeoutRef = useRef(null);
 
-  // Stable scan handler (uses scanLockRef & timeoutRef from your reference project)
+  // Stable scan handler
   const handleScanSuccess = useCallback(async (decodedText) => {
     if (scanLockRef.current) return;
     scanLockRef.current = true;
 
     try {
+      const currentMode = modeRef.current;
+
+      // ── 1. ATTENDANCE VERIFY MODE ──
+      if (currentMode === "attendance") {
+        const currentEventId = selectedEventIdRef.current;
+        if (!currentEventId) {
+          appToast.warning(
+            "Please select an event above before scanning student attendance."
+          );
+          return;
+        }
+
+        // Student pass QR contains pure username or JSON payload
+        let studentUsername = "";
+        try {
+          const parsed = JSON.parse(decodedText);
+          studentUsername = parsed.username || parsed.raw || decodedText;
+        } catch {
+          studentUsername = decodedText;
+        }
+
+        if (typeof studentUsername === "string") {
+          studentUsername = studentUsername.trim();
+        }
+
+        if (!studentUsername) {
+          appToast.error("Invalid QR: Could not read student username.");
+          return;
+        }
+
+        const { data } = await axios.post(
+          `${API_URL}/admin/attendance/mark`,
+          {
+            event_id: currentEventId,
+            username: studentUsername,
+          },
+          {
+            withCredentials: true,
+          }
+        );
+
+        const resData = data.data;
+        const formattedStudentName =
+          (resData?.username || studentUsername).charAt(0).toUpperCase() +
+          (resData?.username || studentUsername).slice(1);
+        const eventName = resData?.event_name || "Tournament Event";
+        const isAlreadyMarked = Boolean(resData?.already_marked);
+
+        if (isAlreadyMarked) {
+          // Blue Toast for Already Marked
+          appToast.info(
+            <div className="flex flex-col gap-1 w-full pr-1 text-left">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-bold tracking-tight text-[#171717] dark:text-[#F5F1E8]">
+                  Already Marked
+                </span>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:bg-blue-500/25 dark:text-blue-300 border border-blue-500/30">
+                  Present
+                </span>
+              </div>
+              <div className="mt-0.5 space-y-0.5 text-[11px] leading-tight">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-blue-600 dark:text-blue-400 w-16 shrink-0">
+                    Student:
+                  </span>
+                  <span className="font-medium text-[#26231F] dark:text-[#EDE8DF] truncate">
+                    {formattedStudentName}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-blue-600 dark:text-blue-400 w-16 shrink-0">
+                    Event:
+                  </span>
+                  <span className="font-medium text-[#26231F] dark:text-[#EDE8DF] truncate">
+                    {eventName}
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        } else {
+          // Success Toast for verified presence
+          appToast.success(
+            <div className="flex flex-col gap-1 w-full pr-1 text-left">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-bold tracking-tight text-[#171717] dark:text-[#F5F1E8]">
+                  Attendance Marked
+                </span>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/25 dark:text-emerald-400 border border-emerald-500/30">
+                  Verified Present
+                </span>
+              </div>
+              <div className="mt-0.5 space-y-0.5 text-[11px] leading-tight">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-[#C18A49] dark:text-[#E9C99B] w-16 shrink-0">
+                    Student:
+                  </span>
+                  <span className="font-medium text-[#26231F] dark:text-[#EDE8DF] truncate">
+                    {formattedStudentName}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-[#C18A49] dark:text-[#E9C99B] w-16 shrink-0">
+                    Event:
+                  </span>
+                  <span className="font-medium text-[#26231F] dark:text-[#EDE8DF] truncate">
+                    {eventName}
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        return;
+      }
+
+      // ── 2. REGISTRATION MODE ──
       let parsedPayload = null;
       try {
         parsedPayload = JSON.parse(decodedText);
@@ -137,15 +318,19 @@ export default function QRScannerPage() {
       console.error("[QR Scanner] Scan payload processing error:", err);
       const status = err.response?.status;
       const errorMessage =
-        err.response?.data?.message || "Failed to process event registration";
+        err.response?.data?.message || "Failed to process scan";
 
-      let errorTitle = "Registration Failed";
-      if (status === 409) {
-        errorTitle = "Already Registered";
-      } else if (status === 410) {
-        errorTitle = "QR Code Expired";
-      } else if (status === 400) {
-        errorTitle = "Invalid QR Pass";
+      let errorTitle = "Action Failed";
+      if (modeRef.current === "attendance") {
+        errorTitle = "Attendance Verification Failed";
+      } else {
+        if (status === 409) {
+          errorTitle = "Already Registered";
+        } else if (status === 410) {
+          errorTitle = "QR Code Expired";
+        } else if (status === 400) {
+          errorTitle = "Invalid QR Pass";
+        }
       }
 
       appToast.error(
@@ -222,18 +407,15 @@ export default function QRScannerPage() {
       );
 
       if (!isMountedRef.current) {
-        // Unmounted during start resolution
         if (scanner.isScanning) await scanner.stop();
         await scanner.clear();
         return;
       }
 
-      // Detect when video surface has actually received its initial hardware frame
       const containerEl = document.getElementById(SCANNER_CONTAINER_ID);
       const videoEl = containerEl?.querySelector("video");
 
       if (videoEl && videoEl.readyState < 2) {
-        // Wait for first rendered frame before revealing video to avoid blank/white frame flash
         await new Promise((resolve) => {
           let resolved = false;
           const onFrameReady = () => {
@@ -248,7 +430,6 @@ export default function QRScannerPage() {
           videoEl.addEventListener("loadeddata", onFrameReady, { once: true });
           videoEl.addEventListener("canplay", onFrameReady, { once: true });
           videoEl.addEventListener("playing", onFrameReady, { once: true });
-          // Fallback safety timeout so camera never hangs
           setTimeout(onFrameReady, 400);
         });
       }
@@ -260,7 +441,6 @@ export default function QRScannerPage() {
     } catch (err) {
       console.error("[QR Scanner] Failed to start camera:", err);
 
-      // Clean up partially initialized instance
       if (html5QrCodeRef.current) {
         try {
           await html5QrCodeRef.current.clear();
@@ -328,7 +508,6 @@ export default function QRScannerPage() {
     };
   }, []);
 
-  // Derived button helper states
   const isBusy = status === "starting" || status === "stopping";
   const isScanningOrStopping = status === "scanning" || status === "stopping";
 
@@ -414,7 +593,7 @@ export default function QRScannerPage() {
         )}
       </div>
 
-      {/* ── Main Viewport Layout (Centered, Balanced & Premium) ── */}
+      {/* ── Main Viewport Layout ── */}
       {isAccessBlocked ? (
         <div className="w-full flex-1 flex flex-col justify-center">
           <ProfileIncompletePrompt
@@ -441,8 +620,91 @@ export default function QRScannerPage() {
         </div>
       ) : (
         <div className="w-full max-w-2xl mx-auto flex flex-col gap-6">
+          {/* Attendance Event Selection Panel (Visible only in Attendance Mode for Staff) */}
+          {mode === "attendance" && canAccessAttendance && (
+            <div className="rounded-3xl border border-[#D8CCBD]/80 bg-white p-5 sm:p-6 shadow-[0_4px_24px_rgba(41,37,34,0.04)] dark:border-[#C18A49]/20 dark:bg-[#202020] flex flex-col gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#D8CCBD]/40 dark:border-white/5">
+                <div>
+                  <h2 className="font-['Outfit'] font-bold text-base text-[#171717] dark:text-[#F9F6F0]">
+                    Select Event for Attendance
+                  </h2>
+                  <p className="text-xs text-[#8E8271]">
+                    Choose the target event before scanning student identification passes.
+                  </p>
+                </div>
+                {selectedEventId && (
+                  <span className="self-start sm:self-center inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Target Locked
+                  </span>
+                )}
+              </div>
+
+              {/* 1. Category Filter Checks (All, Male, Female, Both) */}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-bold text-[#4A4135] dark:text-[#D5CBBB]">
+                  Filter by Category:
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { key: "All", label: "All Categories" },
+                    { key: "Male", label: "Male" },
+                    { key: "Female", label: "Female" },
+                    { key: "Both", label: "Both (Open)" },
+                  ].map((cat) => {
+                    const isSelected = selectedCategory === cat.key;
+                    return (
+                      <button
+                        key={cat.key}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat.key)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
+                          isSelected
+                            ? "bg-[#825329] text-white shadow-xs dark:bg-[#C18A49] dark:text-[#171717]"
+                            : "bg-[#ECE4D8]/50 text-[#7B6E5F] hover:bg-[#ECE4D8] dark:bg-white/5 dark:text-[#A69888] dark:hover:bg-white/10"
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 2. Custom FormSelect for Event */}
+              <div className="flex flex-col gap-1">
+                <FormSelect
+                  id="attendance_event_select"
+                  name="attendance_event_select"
+                  label="Target Sports Event"
+                  placeholder={
+                    loadingEvents
+                      ? "Loading active sports events..."
+                      : eventSelectOptions.length === 0
+                        ? "No events found in this category"
+                        : "Choose event to mark attendance..."
+                  }
+                  options={eventSelectOptions}
+                  value={selectedEventId}
+                  onChange={(val) => setSelectedEventId(val)}
+                  disabled={loadingEvents || eventSelectOptions.length === 0}
+                />
+              </div>
+
+              {!selectedEventId && (
+                <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-300">
+                  <AlertCircleIcon className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span>
+                    Please select an event above. Scanning a student's QR will register their attendance specifically for the selected competition.
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Camera Viewport Container */}
           <div className="relative rounded-3xl border border-[#D8CCBD]/80 bg-white p-5 sm:p-7 shadow-[0_4px_24px_rgba(41,37,34,0.04)] dark:border-[#C18A49]/20 dark:bg-[#202020]">
-            {/* Top Bar: Feed Status & Single Unified Status-Driven Action Button */}
+            {/* Top Bar: Feed Status & Action Button */}
             <div className="flex items-center justify-between pb-4 border-b border-[#D8CCBD]/40 dark:border-white/5">
               <div className="flex items-center gap-2.5">
                 <span
@@ -470,7 +732,6 @@ export default function QRScannerPage() {
                 </div>
               </div>
 
-              {/* Single Unified Visually-Stable Action Button */}
               <button
                 type="button"
                 onClick={isScanningOrStopping ? stopScanner : startScanner}
@@ -499,9 +760,8 @@ export default function QRScannerPage() {
               </button>
             </div>
 
-            {/* Camera Viewport Canvas: 1:1 Perfect Square matching Viewfinder */}
+            {/* Camera Viewport Canvas */}
             <div className="relative mt-5 flex aspect-square w-full max-w-115 mx-auto flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-[#D8CCBD] bg-[#F9F6F0] dark:border-[#C18A49]/30 dark:bg-[#171513] shadow-inner">
-              {/* HTML5 QR Container: Full square coverage */}
               <div
                 id={SCANNER_CONTAINER_ID}
                 className={`size-full overflow-hidden [&_video]:size-full [&_video]:object-cover [&_canvas]:hidden ${
@@ -509,7 +769,7 @@ export default function QRScannerPage() {
                 }`}
               />
 
-              {/* Custom Viewfinder Corner Brackets Overlay */}
+              {/* Viewfinder Corners */}
               {isFeedReady && (
                 <div className="pointer-events-none absolute inset-6 sm:inset-8">
                   <div className="absolute top-0 left-0 size-8 border-t-3 border-l-3 border-[#C18A49] dark:border-[#E9C99B] rounded-tl-lg" />
@@ -520,7 +780,7 @@ export default function QRScannerPage() {
                 </div>
               )}
 
-              {/* Busy State Overlay */}
+              {/* Busy State */}
               {isBusy && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#F9F6F0]/90 dark:bg-[#171513]/90 backdrop-blur-xs">
                   <div className="size-10 rounded-full border-3 border-[#825329] dark:border-[#C18A49] border-t-transparent animate-spin" />
@@ -532,7 +792,7 @@ export default function QRScannerPage() {
                 </div>
               )}
 
-              {/* Idle State Experience */}
+              {/* Idle State */}
               {!isFeedReady && !isBusy && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#F9F6F0] dark:bg-[#171513]">
                   <div className="flex size-16 items-center justify-center rounded-2xl border border-[#D8CCBD] bg-white shadow-xs dark:border-[#C18A49]/30 dark:bg-[#202020]">
@@ -568,7 +828,9 @@ export default function QRScannerPage() {
               <span className="leading-relaxed">
                 {isStudent
                   ? "Align your camera with the on-screen tournament QR pass. You will receive immediate registration confirmation."
-                  : "Position the athlete identity pass or tournament registration code directly within the illuminated frame."}
+                  : mode === "attendance"
+                    ? "Position the athlete attendance pass directly in view. Presence will be recorded under the selected competition."
+                    : "Position the athlete identity pass or tournament registration code directly within the illuminated frame."}
               </span>
             </div>
           </div>
