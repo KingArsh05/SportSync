@@ -82,7 +82,7 @@ export default function QRScannerPage() {
       }
 
       const { data } = await axios.post(
-        `${API_URL}/user/scan/event-registration`,
+        `${API_URL}/user/event/register/qr`,
         parsedPayload,
         {
           withCredentials: true,

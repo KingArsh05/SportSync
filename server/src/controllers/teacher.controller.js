@@ -262,3 +262,14 @@ export const toggleEventVisibility = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse(null, "Event visisbility toggled successfully!"));
 });
+
+export const deleteEvent = asyncHandler(async (req, res) => {
+  const { event_id } = req.body;
+  const { deletedCount } = await Event.deleteOne({ _id: event_id });
+  if (!deletedCount) {
+    throw new ApiError(404, "Event not found");
+  }
+  return res
+    .status(200)
+    .json(new ApiResponse(null, "Event deleted successfully!"));
+});

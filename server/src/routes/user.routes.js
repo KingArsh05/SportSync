@@ -7,7 +7,7 @@ import {
   requestEmailUpdateOtp,
   verifyAndUpdateEmail,
   getEvents,
-  // registerStudentInEventViaQR,
+  registerStudentInEventViaQR,
   registerStudentInEvent,
 } from "../controllers/user.controller.js";
 import {
@@ -35,11 +35,11 @@ router
 router.route("/request-email-otp").post(requestEmailUpdateOtp);
 router.route("/verify-email-otp").post(verifyAndUpdateEmail);
 
-router.route("/get-events").get(requireCompletedProfile, getEvents);
+router.route("/events").get(requireCompletedProfile, getEvents);
 
-// router.route("/event/:eventId/registrations/qr").post(registerStudentInEventViaQR)
 router
-  .route("/event/:eventId/registrations")
-  .post(requireCompletedProfile, registerStudentInEvent);
+.route("/event/register")
+.post(requireCompletedProfile, registerStudentInEvent);
+router.route("/event/register/qr").post(registerStudentInEventViaQR)
 
 export default router;

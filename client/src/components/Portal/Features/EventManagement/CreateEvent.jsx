@@ -27,17 +27,18 @@ export default function CreateEvent() {
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
-      event_name: "100 Meter Sprint",
+      event_name: "Open Badminton Doubles Championship",
       description:
-        "Test individual sprint competition. Maximum 4 participants. Students compete individually, and the top 3 finishers receive positions.",
+        "Team-based badminton doubles competition open to both male and female students. Maximum 4 teams with 2 members per team. Same-gender and mixed-gender teams are permitted. Matches will follow a knockout format, with positions awarded to the top 3 teams.",
 
-      event_type: "individual",
-      max_participants: 2,
+      event_type: "team",
+      max_teams: 2,
+      max_members: 3,
       event_level: "Institute Level",
-      event_date: "2026-12-15",
-      event_time: "10:00",
-      venue: "GNDEC Sports Ground",
-      category: "Male",
+      event_date: "2026-12-21",
+      event_time: "11:30",
+      venue: "GNDEC Badminton Court",
+      category: "Both",
     },
   });
 

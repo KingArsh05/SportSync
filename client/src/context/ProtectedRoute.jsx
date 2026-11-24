@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation, Outlet } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { useEffect } from "react";
 import AccessDenied from "../common/AccessDenied";
@@ -6,15 +6,19 @@ import { LoadingExperience } from "../common/loading";
 
 export default function ProtectedRoute({ children, allowedRoles = [] }) {
   const { user, loading, isAuthenticated, authChecked, checkAuth } = useAuth();
+
   const location = useLocation();
 
+  // Resolve initial authentication
   useEffect(() => {
-    if (!authChecked) {
+    if (!authChecked && !loading) {
       checkAuth();
     }
-  }, [authChecked, checkAuth]);
+  }, [authChecked, loading, checkAuth]);
 
-  if (loading || !authChecked) {
+  // Prevent protected components from mounting
+  // until initial authentication is resolved
+  if (!authChecked || (loading && !isAuthenticated)) {
     return (
       <LoadingExperience
         phase="authenticating"
@@ -27,20 +31,26 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
     );
   }
 
+  // Authentication validation
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // Role-based authorization
   if (allowedRoles.length > 0) {
     const userRole = user?.role?.toLowerCase();
-    const normalizedAllowedRoles = allowedRoles.map((r) => r.toLowerCase());
-    const hasAccess = normalizedAllowedRoles.includes(userRole);
-    if (!hasAccess) {
+
+    const normalizedAllowedRoles = allowedRoles.map((role) =>
+      role.toLowerCase(),
+    );
+
+    if (!normalizedAllowedRoles.includes(userRole)) {
       return (
         <AccessDenied currentRole={user?.role} requiredRoles={allowedRoles} />
       );
     }
   }
 
-  return children;
+  // Support component wrappers and nested routes
+  return children ?? <Outlet />;
 }

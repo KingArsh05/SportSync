@@ -1,84 +1,31 @@
-import { useEffect, useState, useRef } from "react";
+import { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
-import axios from "axios";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import HamburgerMenu from "./HamburgerMenu";
 import ThemeToggle from "../../common/ThemeToggle";
-
 import {
   HamburgerIcon,
   LogoutIcon,
 } from "../../icons/Portal/PortalLayoutIcons";
-
 export default function PortalLayout() {
   const navigate = useNavigate();
   const { darkMode } = useTheme();
-  const { user, fetchUserProfile, checkAuth } = useAuth();
-
+  const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [showLogoutPopup, setShowLogoutPopup] = useState(false);
   const [logoutState, setLogoutState] = useState("confirm");
-  const timeoutRef = useRef(null);
-
-  const API_URL = import.meta.env.VITE_API_URL;
-
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const loadUser = async () => {
-      if (checkAuth) {
-        await checkAuth();
-      } else if (fetchUserProfile) {
-        await fetchUserProfile();
-      }
-      setLoading(false);
-    };
-    loadUser();
-  }, [checkAuth, fetchUserProfile]);
-
   const handleLogout = async () => {
+    if (logoutState === "logging-out") return;
     setLogoutState("logging-out");
     try {
-      const { data: response } = await axios.post(
-        `${API_URL}/auth/logout`,
-        {},
-        { withCredentials: true },
-      );
-
-      if (response?.success) {
-        setLogoutState("success");
-        timeoutRef.current = setTimeout(() => {
-          setShowLogoutPopup(false);
-          setLogoutState("confirm");
-          navigate("/");
-        }, 1500);
-      } else {
-        setLogoutState("confirm");
-      }
-    } catch (err) {
-      console.error("Logout failed:", err);
-
-      setLogoutState("success");
-      timeoutRef.current = setTimeout(() => {
-        setShowLogoutPopup(false);
-        setLogoutState("confirm");
-        navigate("/");
-      }, 1000);
+      await logout();
+      navigate("/", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+      setLogoutState("confirm");
     }
   };
-
-  if (loading) return null;
-
-  const userDetail = user;
-
   return (
     <div
       className={`min-h-screen ${
@@ -111,7 +58,6 @@ export default function PortalLayout() {
               >
                 <HamburgerIcon className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
-
               {/* Brand Lockup */}
               <div
                 onClick={() => navigate("/portal")}
@@ -129,7 +75,6 @@ export default function PortalLayout() {
                   }}
                   className="h-8 sm:h-10.5 w-auto shrink-0 object-contain drop-shadow-sm select-none"
                 />
-
                 <div className="flex flex-col justify-center leading-none min-w-0">
                   <div className="flex items-center gap-1 sm:gap-2">
                     <span
@@ -159,12 +104,10 @@ export default function PortalLayout() {
                 </div>
               </div>
             </div>
-
             {/* RIGHT SECTION: Theme Toggle Switch + Profile Card + Logout */}
             <div className="flex items-center gap-1 sm:gap-3 shrink-0">
               {/* Bespoke Animated Theme Toggle Switch */}
               <ThemeToggle className="scale-90 sm:scale-100 origin-right" />
-
               {/* Athlete / Staff Profile Pill - Navigates to athlete profile on click */}
               <div
                 onClick={() => navigate("/portal/user/athlete-onboarding")}
@@ -191,7 +134,6 @@ export default function PortalLayout() {
                 >
                   {user?.username?.charAt(0)?.toUpperCase() || "A"}
                 </div>
-
                 {/* Identity Metadata */}
                 <div className="hidden sm:flex flex-col text-left leading-tight">
                   <span
@@ -216,7 +158,6 @@ export default function PortalLayout() {
                   </span>
                 </div>
               </div>
-
               {/* Logout Action Button */}
               <button
                 type="button"
@@ -236,19 +177,16 @@ export default function PortalLayout() {
           </div>
         </div>
       </header>
-
       <HamburgerMenu
         menuOpen={menuOpen}
         setMenuOpen={setMenuOpen}
-        user={userDetail}
+        user={user}
       />
-
       <main className="pt-20 sm:pt-22 min-h-screen flex flex-col">
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 flex flex-col">
           <Outlet />
         </div>
       </main>
-
       {/* ================= LOGOUT CONFIRMATION POPUP ================= */}
       {showLogoutPopup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -268,71 +206,42 @@ export default function PortalLayout() {
             {/* Subtle Ambient Glow */}
             {darkMode && (
               <div
-                className={`absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl pointer-events-none ${
-                  logoutState === "success"
-                    ? "bg-[#C99A50]/20"
-                    : "bg-rose-500/15"
-                }`}
+                className={`absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl pointer-events-none ${"bg-rose-500/15"}`}
               />
             )}
-
             <div className="relative p-6 text-center">
               {/* Icon Container */}
               <div
                 className={`w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center transition-transform ${
-                  logoutState === "success"
-                    ? "bg-[#C99A50]/15 scale-110"
-                    : logoutState === "logging-out"
-                      ? "bg-[#C99A50]/15"
-                      : "bg-rose-500/10"
+                  logoutState === "logging-out"
+                    ? "bg-[#C99A50]/15"
+                    : "bg-rose-500/10"
                 }`}
               >
-                {logoutState === "success" ? (
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="w-8 h-8 text-[#C99A50] dark:text-[#D6B477]"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                ) : logoutState === "logging-out" ? (
+                {logoutState === "logging-out" ? (
                   <span className="animate-spin h-8 w-8 border-3 border-[#C99A50]/30 rounded-full border-t-[#C99A50]" />
                 ) : (
                   <LogoutIcon className="w-8 h-8 text-rose-500" />
                 )}
               </div>
-
               <h3
                 className={`text-xl font-bold mb-2 font-['Outfit'] ${
-                  logoutState === "success"
-                    ? "text-[#C99A50] dark:text-[#D6B477]"
-                    : darkMode
-                      ? "text-[#F5F1E8]"
-                      : "text-[#26231F]"
+                  darkMode ? "text-[#F5F1E8]" : "text-[#26231F]"
                 }`}
               >
-                {logoutState === "success"
-                  ? "Logged out successfully!"
-                  : logoutState === "logging-out"
-                    ? "Logging out..."
-                    : "Confirm Logout"}
+                {logoutState === "logging-out"
+                  ? "Logging out..."
+                  : "Confirm Logout"}
               </h3>
               <p
                 className={`text-sm mb-6 ${
                   darkMode ? "text-[#A99A85]" : "text-[#8C7C67]"
                 }`}
               >
-                {logoutState === "success"
-                  ? "Redirecting you to the landing page..."
-                  : logoutState === "logging-out"
-                    ? "Please wait while we secure your session..."
-                    : "Are you sure you want to log out from your account?"}
+                {logoutState === "logging-out"
+                  ? "Please wait while we secure your session..."
+                  : "Are you sure you want to log out from your account?"}
               </p>
-
               {logoutState === "confirm" && (
                 <div className="flex gap-3">
                   <button
@@ -354,16 +263,6 @@ export default function PortalLayout() {
                     Logout
                   </button>
                 </div>
-              )}
-
-              {logoutState === "success" && (
-                <p
-                  className={`text-xs ${
-                    darkMode ? "text-[#A99A85]" : "text-[#8C7C67]"
-                  }`}
-                >
-                  See you soon!
-                </p>
               )}
             </div>
           </div>

@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router-dom";
-import { useTheme } from "../context/ThemeContext";
 import {
   UserCheck,
   ArrowRight,
   ShieldAlert,
   GraduationCap,
-  Sparkles,
-  Trophy,
+  ShieldCheck,
+  IdCard,
+  Lock,
 } from "lucide-react";
 
 export default function ProfileIncompletePrompt({
@@ -17,7 +17,6 @@ export default function ProfileIncompletePrompt({
   isExpired = false,
   onAction,
 }) {
-  const { darkMode } = useTheme();
   const navigate = useNavigate();
 
   const handleNavigate = () => {
@@ -29,143 +28,150 @@ export default function ProfileIncompletePrompt({
   };
 
   return (
-    <div className="w-full flex-1 flex items-center justify-center py-4 sm:py-8">
-      {/* Background Soft Ambient Lighting */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
-        {darkMode ? (
-          <div className="w-160 h-95 rounded-full blur-[150px] bg-[#C18A49]/10 pointer-events-none" />
-        ) : (
-          <div className="w-160 h-95 rounded-full blur-[130px] bg-[#C18A49]/10 pointer-events-none" />
-        )}
-      </div>
+    <div className="flex w-full min-w-0 flex-1 items-center justify-center py-4 sm:py-6">
+      {/* Main Contextual Access Panel */}
+      <div className="w-full min-w-0 max-w-5xl rounded-3xl border border-[#E5D7C2] bg-white p-6 shadow-sm transition-none sm:p-8 lg:p-10 dark:border-[#493A29] dark:bg-[#201F1D]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10">
+          {/* Left Primary Information Section (7 cols) */}
+          <div className="flex min-w-0 flex-col justify-between lg:col-span-7">
+            <div>
+              {/* Header Meta: Icon & Badge Pill */}
+              <div className="flex items-center gap-3">
+                <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl border border-[#E5D7C2] bg-[#F2EBDD] text-[#825329] transition-none dark:border-[#493A29] dark:bg-[#292622] dark:text-[#D6B477]">
+                  <UserCheck className="size-6.5" aria-hidden="true" />
+                </div>
 
-      {/* Main Full-Width Surface Container */}
-      <div
-        className={`relative w-full rounded-3xl p-6 sm:p-10 md:p-12 border shadow-xl transition-none ${
-          darkMode
-            ? "bg-[#202020] border-[#C18A49]/25 text-[#F9F6F0] shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
-            : "bg-white border-[#D8CCBD]/80 text-[#171717] shadow-[0_15px_40px_rgba(41,37,34,0.08)]"
-        }`}
-      >
-        <div className="max-w-2xl mx-auto flex flex-col items-center text-center">
-          {/* Status Pill Badge */}
-          <div className="flex items-center justify-center mb-5">
-            <span
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase border ${
-                isExpired
-                  ? darkMode
-                    ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
-                    : "bg-rose-50 text-rose-700 border-rose-200"
-                  : darkMode
-                    ? "bg-[#C18A49]/15 text-[#E9C99B] border-[#C18A49]/30"
-                    : "bg-[#ECE4D8] text-[#825329] border-[#D8CCBD]"
-              }`}
-            >
-              <ShieldAlert
-                className={`w-3.5 h-3.5 ${
-                  isExpired ? "text-rose-500" : "text-[#C18A49]"
-                }`}
-              />
-              <span>{badgeText}</span>
-            </span>
-          </div>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tracking-tight transition-none ${
+                    isExpired
+                      ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+                      : "border-[#E5D7C2] bg-[#F2EBDD]/70 text-[#825329] dark:border-[#493A29] dark:bg-[#292622] dark:text-[#D6B477]"
+                  }`}
+                >
+                  {isExpired ? (
+                    <ShieldAlert className="size-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <span
+                      className="size-2 shrink-0 rounded-full bg-[#C99A50] dark:bg-[#D6B477]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{badgeText}</span>
+                </span>
+              </div>
 
-          {/* Ambient Icon Medallion */}
-          <div className="relative mx-auto mb-6 w-20 h-20 sm:w-22 sm:h-22 flex items-center justify-center">
-            <div
-              className={`absolute inset-0 rounded-full blur-xl pointer-events-none ${
-                darkMode ? "bg-[#C18A49]/20" : "bg-[#C18A49]/15"
-              }`}
-            />
-            <div
-              className={`relative w-full h-full rounded-2xl border flex items-center justify-center shadow-lg transition-none ${
-                darkMode
-                  ? "bg-linear-to-b from-[#292622] to-[#1C1A17] border-[#C18A49]/35 text-[#E9C99B]"
-                  : "bg-linear-to-b from-[#F9F6F0] to-[#ECE4D8] border-[#D8CCBD] text-[#825329]"
-              }`}
-            >
-              <Trophy className="w-10 h-10 text-[#C18A49] dark:text-[#E9C99B]" />
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#C18A49] text-white flex items-center justify-center shadow-md">
-                <UserCheck className="w-3.5 h-3.5" />
+              {/* Main Heading */}
+              <h2 className="mt-5 font-['Outfit'] text-2xl font-black leading-tight tracking-tight text-[#26231F] sm:text-3xl lg:text-[32px] dark:text-[#F5F1E8]">
+                {title}
+              </h2>
+
+              {/* Main Description */}
+              <p className="mt-3.5 text-sm leading-relaxed text-[#736B5E] break-words sm:text-[15px] dark:text-[#B5A897]">
+                {description}
+              </p>
+            </div>
+
+            {/* Desktop Action Area & Safety Note */}
+            <div className="mt-8 hidden lg:block">
+              <button
+                type="button"
+                onClick={handleNavigate}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#C99A50] to-[#D6B477] px-6 py-3 text-sm font-bold text-[#201F1D] cursor-pointer shadow-xs transition-none hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C99A50] focus-visible:ring-offset-2 active:scale-98 dark:focus-visible:ring-offset-[#201F1D]"
+              >
+                <span>{ctaText}</span>
+                <ArrowRight className="size-4.5 shrink-0" aria-hidden="true" />
+              </button>
+              <div className="mt-3 flex items-center gap-1.5 text-xs text-[#8C7C67] dark:text-[#8C7C67]">
+                <Lock className="size-3.5" aria-hidden="true" />
+                <span>Takes less than 2 minutes to verify and unlock event access</span>
               </div>
             </div>
           </div>
 
-          {/* Heading & Subtitle */}
-          <div className="text-center space-y-2.5 mb-8">
-            <h2 className="text-2xl sm:text-3xl font-black font-['Outfit'] tracking-tight text-[#171717] dark:text-[#F9F6F0]">
-              {title}
-            </h2>
-            <p className="text-xs sm:text-sm max-w-xl mx-auto leading-relaxed text-[#736B5E] dark:text-[#A89F91]">
-              {description}
-            </p>
+          {/* Right Requirements Panel (5 cols) */}
+          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#E5D7C2]/90 bg-[#F9F7F2] p-5.5 sm:p-6 lg:col-span-5 dark:border-[#493A29] dark:bg-[#26221D]">
+            <div>
+              {/* Requirements Header */}
+              <div className="flex items-center justify-between gap-2 border-b border-[#E5D7C2]/70 pb-3 dark:border-[#493A29]/70">
+                <span className="font-['Outfit'] text-xs font-bold uppercase tracking-wider text-[#825329] dark:text-[#D6B477]">
+                  Verification Checklist
+                </span>
+                <span className="rounded-full bg-[#E5D7C2]/50 px-2 py-0.5 text-[11px] font-semibold text-[#736B5E] dark:bg-[#493A29]/50 dark:text-[#B5A897]">
+                  3 Steps
+                </span>
+              </div>
+
+              {/* Requirements List */}
+              <ul className="mt-4 space-y-4">
+                {/* Step 1: Academic Details */}
+                <li className="flex min-w-0 items-start gap-3.5">
+                  <div className="flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E5D7C2]/80 bg-white text-[#825329] shadow-xs transition-none dark:border-[#493A29] dark:bg-[#201F1D] dark:text-[#D6B477]">
+                    <GraduationCap className="size-4.5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold text-[#26231F] dark:text-[#F5F1E8]">
+                      Academic Details
+                    </h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#736B5E] dark:text-[#B5A897]">
+                      Branch, admission year & university roll number.
+                    </p>
+                  </div>
+                </li>
+
+                {/* Step 2: Gender Verification */}
+                <li className="flex min-w-0 items-start gap-3.5">
+                  <div className="flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E5D7C2]/80 bg-white text-[#825329] shadow-xs transition-none dark:border-[#493A29] dark:bg-[#201F1D] dark:text-[#D6B477]">
+                    <ShieldCheck className="size-4.5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold text-[#26231F] dark:text-[#F5F1E8]">
+                      Gender Verification
+                    </h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#736B5E] dark:text-[#B5A897]">
+                      Ensures proper tournament category & bracket allocation.
+                    </p>
+                  </div>
+                </li>
+
+                {/* Step 3: On-Field Pass */}
+                <li className="flex min-w-0 items-start gap-3.5">
+                  <div className="flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E5D7C2]/80 bg-white text-[#825329] shadow-xs transition-none dark:border-[#493A29] dark:bg-[#201F1D] dark:text-[#D6B477]">
+                    <IdCard className="size-4.5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold text-[#26231F] dark:text-[#F5F1E8]">
+                      On-Field Pass
+                    </h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#736B5E] dark:text-[#B5A897]">
+                      Enables QR scanning & check-in access on tournament day.
+                    </p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            {/* Sub-footer Note inside right card */}
+            <div className="mt-6 border-t border-[#E5D7C2]/70 pt-3 dark:border-[#493A29]/70">
+              <p className="text-[11px] leading-relaxed text-[#8C7C67] dark:text-[#8C7C67]">
+                Required once per academic session according to GNDEC sports guidelines.
+              </p>
+            </div>
           </div>
 
-          {/* Feature Checkpoints Grid (Two columns on tablet/desktop, full width) */}
-          <div
-            className={`w-full rounded-2xl p-4 sm:p-6 mb-8 border text-xs sm:text-sm transition-none text-left grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 ${
-              darkMode
-                ? "bg-[#1A1917]/80 border-[#C18A49]/15"
-                : "bg-[#F9F6F0]/90 border-[#D8CCBD]/60"
-            }`}
-          >
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-[#C18A49]/10 text-[#C18A49] shrink-0 mt-0.5">
-                <GraduationCap className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="font-bold text-[#171717] dark:text-[#F9F6F0] mb-0.5">
-                  Academic Details
-                </h4>
-                <p className="text-[11px] leading-snug text-[#736B5E] dark:text-[#A89F91]">
-                  Course, department & roll number verification.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-[#C18A49]/10 text-[#C18A49] shrink-0 mt-0.5">
-                <Sparkles className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="font-bold text-[#171717] dark:text-[#F9F6F0] mb-0.5">
-                  Gender Verification
-                </h4>
-                <p className="text-[11px] leading-snug text-[#736B5E] dark:text-[#A89F91]">
-                  Ensures valid tournament bracket eligibility.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-[#C18A49]/10 text-[#C18A49] shrink-0 mt-0.5">
-                <UserCheck className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="font-bold text-[#171717] dark:text-[#F9F6F0] mb-0.5">
-                  On-Field Pass
-                </h4>
-                <p className="text-[11px] leading-snug text-[#736B5E] dark:text-[#A89F91]">
-                  Generates valid passes for event attendance.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Action Button */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+          {/* Mobile Primary Action Button */}
+          <div className="block lg:hidden w-full">
             <button
               type="button"
               onClick={handleNavigate}
-              className={`w-full sm:w-auto h-12 px-8 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 cursor-pointer shadow-md transition-all active:scale-[0.98] ${
-                darkMode
-                  ? "bg-[#C18A49] text-[#171717] hover:bg-[#d69c57]"
-                  : "bg-[#825329] text-white hover:bg-[#6c4320]"
-              }`}
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#C99A50] to-[#D6B477] px-5 py-3 text-sm font-bold text-[#201F1D] cursor-pointer shadow-xs transition-none hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C99A50] focus-visible:ring-offset-2 active:scale-98 dark:focus-visible:ring-offset-[#201F1D]"
             >
               <span>{ctaText}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="size-4.5 shrink-0" aria-hidden="true" />
             </button>
+            <div className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-[#8C7C67] dark:text-[#8C7C67]">
+              <Lock className="size-3.5" aria-hidden="true" />
+              <span>Takes less than 2 minutes to verify</span>
+            </div>
           </div>
         </div>
       </div>

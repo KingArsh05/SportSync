@@ -152,8 +152,8 @@ export const requireCompletedProfile = async (req, res, next) => {
         throw new ApiError(
           403,
           isProvisionalExpired
-            ? "Your provisional access has expired. Please update and verify your official college email and complete your profile to continue."
-            : "Please complete your athlete profile before accessing this resource."
+            ? "Profile Incomplete, Your provisional access has expired. Please update and verify your official college email and complete your profile to continue."
+            : "Profile Incomplete, Please complete your athlete profile before accessing this resource."
         );
       }
     }

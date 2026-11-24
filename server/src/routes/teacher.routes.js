@@ -4,7 +4,8 @@ import {
   getAllProvisionalStudents,
   createNewEvent,
   generateEventAnnouncementPreview,
-  toggleEventVisibility
+  toggleEventVisibility,
+  deleteEvent
 } from "../controllers/teacher.controller.js";
 
 const router = Router();
@@ -19,6 +20,7 @@ router
   .route("/generate-event-announcement")
   .post(generateEventAnnouncementPreview);
 
-router.route("/toggle-event-visibility").post(toggleEventVisibility);
+router.route("/event/toggle-visibility").patch(toggleEventVisibility);
+router.route("/event/delete").delete(deleteEvent);
 
 export default router;
