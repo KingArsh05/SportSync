@@ -5,8 +5,14 @@ import {
   createNewEvent,
   generateEventAnnouncementPreview,
   toggleEventVisibility,
-  deleteEvent
+  deleteEvent,
+  getAnalytics,
 } from "../controllers/teacher.controller.js";
+import {
+  getExportPreviewData,
+  exportAllEvents,
+  exportSingleEvent,
+} from "../controllers/export.controller.js";
 
 const router = Router();
 
@@ -22,5 +28,12 @@ router
 
 router.route("/event/toggle-visibility").patch(toggleEventVisibility);
 router.route("/event/delete").delete(deleteEvent);
+
+router.route("/analytics").get(getAnalytics);
+
+// Export Data (Teachers and Managers have access to exports and previews)
+router.route("/export/preview").get(getExportPreviewData);
+router.route("/export/excel/all").get(exportAllEvents);
+router.route("/export/excel/event/:eventId").get(exportSingleEvent);
 
 export default router;

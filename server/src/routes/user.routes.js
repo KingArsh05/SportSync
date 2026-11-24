@@ -12,6 +12,10 @@ import {
   getStudentRegisteredEvents,
 } from "../controllers/user.controller.js";
 import {
+  getUserCertificates,
+  downloadUserCertificate,
+} from "../controllers/certificate.controller.js";
+import {
   requireAdminAccess,
   requireCompletedProfile,
 } from "../middlewares/auth.middleware.js";
@@ -42,6 +46,10 @@ router.route("/registered-events").get(requireCompletedProfile, getStudentRegist
 router
 .route("/event/register")
 .post(requireCompletedProfile, registerStudentInEvent);
-router.route("/event/register/qr").post(registerStudentInEventViaQR)
+router.route("/event/register/qr").post(registerStudentInEventViaQR);
+
+// Certificates (All students and admins can view earned certificates and download PDF)
+router.route("/certificates").get(getUserCertificates);
+router.route("/certificate/download/:eventId/:type").get(downloadUserCertificate);
 
 export default router;

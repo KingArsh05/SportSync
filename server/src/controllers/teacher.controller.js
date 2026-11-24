@@ -4,6 +4,8 @@ import { ApiError } from "../utils/ApiError.js";
 import { formatDateTime, generateCredentials } from "../utils/generator.js";
 import { User } from "../models/User.model.js";
 import { Event } from "../models/Events.js";
+import { AthleteProfile } from "../models/AthleteProfile.model.js";
+import { RegisteredStudents } from "../models/RegisteredStudents.model.js";
 import { generateEventAnnouncement } from "../services/ai.service.js";
 
 const roleAccessPoints = (role) => {
@@ -272,4 +274,141 @@ export const deleteEvent = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(null, "Event deleted successfully!"));
+});
+
+export const getAnalytics = asyncHandler(async (req, res) => {
+  const { user } = req;
+  if (!user) {
+    throw new ApiError(401, "Not authenticated");
+  }
+
+  // Teacher and Manager access only
+  if (user.role !== "teacher" && user.role !== "manager") {
+    throw new ApiError(403, "Access denied. Teacher or Manager role required.");
+  }
+
+  // Execute analytical aggregations concurrently
+  const [
+    totalUsersCount,
+    usersByRole,
+    genderAggregation,
+    courseAggregation,
+    yearAggregation,
+    totalEnrollmentsCount,
+    attendanceAggregation,
+    positionAggregation,
+    totalEventsCount,
+    activeEventsCount,
+    eventsByType,
+    eventsByCategory,
+    profileCompletionStats,
+  ] = await Promise.all([
+    // 1. Total registered accounts
+    User.countDocuments(),
+
+    // 2. User Roles breakdown
+    User.aggregate([
+      { $group: { _id: "$role", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+
+    // 3. Gender Distribution (from AthleteProfile)
+    AthleteProfile.aggregate([
+      { $match: { gender: { $exists: true, $ne: null } } },
+      { $group: { _id: "$gender", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+
+    // 4. Participants by Course
+    AthleteProfile.aggregate([
+      { $match: { course: { $exists: true, $ne: null } } },
+      { $group: { _id: "$course", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+
+    // 5. Participants by Academic Year
+    AthleteProfile.aggregate([
+      { $match: { year: { $exists: true, $ne: null } } },
+      { $group: { _id: "$year", count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+    ]),
+
+    // 6. Total event enrollments (from RegisteredStudents)
+    RegisteredStudents.countDocuments(),
+
+    // 7. Attendance Status Breakdown
+    RegisteredStudents.aggregate([
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+
+    // 8. Winners & Podium Positions (1st, 2nd, 3rd)
+    RegisteredStudents.aggregate([
+      { $match: { position: { $in: [1, 2, 3] } } },
+      { $group: { _id: "$position", count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+    ]),
+
+    // 9. Total Events created
+    Event.countDocuments(),
+
+    // 10. Active Events currently enabled
+    Event.countDocuments({ status: "active" }),
+
+    // 11. Events by Classification Type (individual vs team)
+    Event.aggregate([
+      {
+        $group: {
+          _id: { $ifNull: ["$event_type.type", "individual"] },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1 } },
+    ]),
+
+    // 12. Events by Category (Male, Female, Both)
+    Event.aggregate([
+      { $group: { _id: "$category", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+
+    // 13. Profile Completion stats
+    Promise.all([
+      AthleteProfile.countDocuments(),
+      User.countDocuments({ role: "student" }),
+    ]),
+  ]);
+
+  const [completedProfilesCount, totalStudentsCount] = profileCompletionStats;
+  const incompleteProfilesCount = Math.max(
+    0,
+    totalStudentsCount - completedProfilesCount
+  );
+
+  const payload = {
+    overview: {
+      totalUsers: totalUsersCount,
+      totalEvents: totalEventsCount,
+      activeEvents: activeEventsCount,
+      totalEnrollments: totalEnrollmentsCount,
+    },
+    genderDistribution: genderAggregation,
+    attendanceStatus: attendanceAggregation,
+    participantsByCourse: courseAggregation,
+    participantsByYear: yearAggregation,
+    eventsByType: eventsByType,
+    eventsByCategory: eventsByCategory,
+    userRoles: usersByRole,
+    winners: positionAggregation,
+    profileCompletion: {
+      complete: completedProfilesCount,
+      partial: 0,
+      incomplete: incompleteProfilesCount,
+      totalStudents: totalStudentsCount,
+    },
+  };
+
+  return res
+    .status(200)
+    .json(new ApiResponse(payload, "Analytics fetched successfully!"));
 });

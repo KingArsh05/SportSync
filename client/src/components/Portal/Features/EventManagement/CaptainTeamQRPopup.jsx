@@ -3,13 +3,10 @@ import { generateQr } from "../../../../common/generateOR";
 import { useAuth } from "../../../../context/AuthContext";
 import { useTheme } from "../../../../context/ThemeContext";
 import {
-  QrCode,
   X,
   Users,
   Clock,
   ShieldAlert,
-  Calendar,
-  MapPin,
   RefreshCw,
 } from "lucide-react";
 

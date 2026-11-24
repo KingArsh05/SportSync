@@ -78,14 +78,8 @@ const menuSections = [
       {
         label: "Certificates",
         path: "/portal/certificates",
-        roles: ["Student", "Admin", "Manager"],
+        roles: ["Student", "Admin", "Teacher", "Manager"],
         icon: CertificateIcon,
-      },
-      {
-        label: "Certificate Controls",
-        path: "/portal/certificate-controls",
-        roles: ["Manager"],
-        icon: CertificateControlIcon,
       },
     ],
   },

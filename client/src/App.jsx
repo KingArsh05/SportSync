@@ -24,6 +24,8 @@ import OTPManagement from "./components/Portal/Features/OTPManagement/OTPManagem
 import DisplayingEvents from "./components/Portal/Features/EventManagement/DisplayingEvents";
 import QRScannerPage from "./components/Portal/Features/EventManagement/QRScannerPage";
 import Certificates from "./components/Portal/Features/Certificates/Certificates";
+import AnalyticsPage from "./components/Portal/Features/Analytics/AnalyticsPage";
+import ExportDataPage from "./components/Portal/Features/ExportData/ExportDataPage";
 
 function App() {
   return (
@@ -128,9 +130,29 @@ function App() {
                   path="certificates"
                   element={
                     <ProtectedRoute
-                      allowedRoles={["manager", "admin", "student"]}
+                      allowedRoles={["manager", "teacher", "admin", "student"]}
                     >
                       <Certificates />
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Analytics Dashboard */}
+                <Route
+                  path="analytics"
+                  element={
+                    <ProtectedRoute allowedRoles={["manager", "teacher"]}>
+                      <AnalyticsPage />
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Export Data Studio */}
+                <Route
+                  path="data-export"
+                  element={
+                    <ProtectedRoute allowedRoles={["manager", "teacher"]}>
+                      <ExportDataPage />
                     </ProtectedRoute>
                   }
                 />
