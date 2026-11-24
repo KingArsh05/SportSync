@@ -20,6 +20,7 @@ import CreateEvent from "./components/Portal/Features/EventManagement/CreateEven
 import OTPManagement from "./components/Portal/Features/OTPManagement/OTPManagement";
 import DisplayingEvents from "./components/Portal/Features/EventManagement/DisplayingEvents";
 import QRScannerPage from "./components/Portal/Features/EventManagement/QRScannerPage";
+import Certificates from "./components/Portal/Features/Certificates/Certificates";
 
 function App() {
   return (
@@ -107,6 +108,16 @@ function App() {
                     allowedRoles={["manager", "teacher", "admin", "student"]}
                   >
                     <QRScannerPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="certificates"
+                element={
+                  <ProtectedRoute
+                    allowedRoles={["manager", "admin", "student"]}
+                  >
+                    <Certificates />
                   </ProtectedRoute>
                 }
               />

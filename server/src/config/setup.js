@@ -302,7 +302,8 @@ try {
             },
             captain_id: {
               bsonType: ["objectId", "null"],
-              description: "Reference to captain User for team-member registrations",
+              description:
+                "Reference to captain User for team-member registrations",
             },
           },
           additionalProperties: false,
@@ -317,11 +318,12 @@ try {
         position: {
           bsonType: ["int"],
           enum: [0, 1, 2, 3],
-          description: "Podium position: 0 (participation), 1 (1st), 2 (2nd), 3 (3rd)",
+          description:
+            "Podium position: 0 (participation), 1 (1st), 2 (2nd), 3 (3rd)",
         },
 
         certificate_serial_number: {
-          bsonType: ["int","null"],
+          bsonType: ["int", "null"],
           description: "Unique issued certificate serial number",
         },
 
@@ -480,7 +482,8 @@ try {
           items: {
             bsonType: ["int"],
           },
-          description: "Recycled/available serial numbers from de-registrations",
+          description:
+            "Recycled/available serial numbers from de-registrations",
         },
 
         createdAt: { bsonType: "date" },
@@ -573,47 +576,29 @@ try {
   // ==========================================
   console.log("Setting up MongoDB indexes...");
 
-  // Users indexes
-  await db.collection("users").createIndex({ username: 1 }, { unique: true });
-  await db.collection("users").createIndex({ email: 1 }, { unique: true });
+  await db.collection("users").createIndexes([
+    {
+      key: { username: 1 },
+      unique: true,
+    },
+    {
+      key: { email: 1 },
+      unique: true,
+    },
+  ]);
 
-  // AthleteProfiles indexes
-  await db
-    .collection("athleteprofiles")
-    .createIndex({ user_id: 1 }, { unique: true });
-
-  // RegisteredStudents indexes
-  // 1. A student cannot register for the same event multiple times
-  await db
-    .collection("registeredstudents")
-    .createIndex({ user_id: 1, event_id: 1 }, { unique: true });
-  // 2. Querying event rosters & participants
-  await db.collection("registeredstudents").createIndex({ event_id: 1 });
-  // 3. Fast lookup of team members under a captain
-  await db
-    .collection("registeredstudents")
-    .createIndex({ "registration_type.captain_id": 1 });
-  // 4. Unique certificate serial number when allocated (sparse: true allows non-certificate/pending states)
-  await db
-    .collection("registeredstudents")
-    .createIndex({ certificate_serial_number: 1 }, { unique: true, sparse: true });
-
-  // EventsConfig indexes
-  // One counter/config document per event
-  await db
-    .collection("eventsconfigs")
-    .createIndex({ event_id: 1 }, { unique: true });
-
-  // Otps indexes & TTL
-  await db.collection("otps").createIndex({ email: 1 });
-  await db
-    .collection("otps")
-    .createIndex({ createdAt: 1 }, { expireAfterSeconds: 5 * 60 }); // 5 minutes TTL
-
-  // Sessions indexes (standard compound index for fast active session lookups & expiration sweeps)
-  await db.collection("sessions").createIndex({ userId: 1, status: 1 });
-  await db.collection("sessions").createIndex({ expiresAt: 1 });
-  await db.collection("sessions").createIndex({ createdAt: 1 });
+  await db.collection("sessions").createIndexes([
+    {
+      key: { userId: 1, status: 1 },
+    },
+    {
+      key: { expiresAt: 1 },
+      expireAfterSeconds: 0,
+    },
+    {
+      key: { createdAt: 1 },
+    },
+  ]);
 
   console.log("✅ MongoDB setup and validators updated successfully!");
 } catch (error) {

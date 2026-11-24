@@ -10,7 +10,6 @@ import { Otp } from "../models/Otp.model.js";
 import { otpGenerator, verifyOtp } from "../utils/generator.js";
 import { mailSender } from "../utils/mailSender.js";
 import { Event } from "../models/Events.js";
-import { EventsConfig } from "../models/EventsConfig.js";
 import { RegisteredStudents } from "../models/RegisteredStudents.model.js";
 
 const roleAccessPoints = (role) => {
@@ -22,32 +21,36 @@ const roleAccessPoints = (role) => {
 };
 
 export const getCurrentUser = asyncHandler(async (req, res) => {
-  if (!req.user) {
-    throw new ApiError(401, "Not authenticated");
-  }
-
   const { user } = req;
+  const is_student = user.role === "student";
 
-  const is_athlete_profile_details_exists = await AthleteProfile.findOne({
-    user_id: user._id,
-  });
+  const athleteProfileExists = is_student
+    ? !!(await AthleteProfile.exists({ user_id: user._id }))
+    : false;
 
-  const userResponse = {
-    username: user.username,
-    email: user.email,
-    role: user.role,
-    is_provisional: user.is_provisional,
-    is_athlete_profile_details_exists: !!is_athlete_profile_details_exists,
-  };
-  if (user.is_provisional) {
-    userResponse.provisional_expires_at = formatDateTime(
-      user.provisional_expires_at
-    );
-  }
+  return res.status(200).json(
+    new ApiResponse(
+      {
+        username: user.username,
+        email: user.email,
+        role: user.role,
 
-  return res
-    .status(200)
-    .json(new ApiResponse(userResponse, "User fetched successfully"));
+        ...(is_student && {
+          is_profile_complete:
+            athleteProfileExists &&
+            (!user.is_provisional ||
+              (user.provisional_expires_at &&
+                Date.now() < new Date(user.provisional_expires_at).getTime())),
+
+          profile_details: {
+            is_provisional: user.is_provisional,
+            provisional_expires_at: user.provisional_expires_at,
+          },
+        }),
+      },
+      "User fetched successfully"
+    )
+  );
 });
 
 export const getAllUsers = asyncHandler(async (req, res) => {
@@ -348,133 +351,80 @@ export const verifyAndUpdateEmail = asyncHandler(async (req, res) => {
 });
 
 export const getEvents = asyncHandler(async (req, res) => {
-  if (!req.user) {
-    throw new ApiError(401, "Not authenticated");
-  }
   const { user } = req;
-  if (roleAccessPoints(user.role) >= 3) {
-    const allEvents = (await Event.find({}).select("-__v").lean()).map(
-      ({ _id, ...event }) => ({
-        ...event,
-        event_id: _id,
-      })
-    );
-    return res
-      .status(200)
-      .json(new ApiResponse(allEvents, "Events fetched successfully!"));
-  } else {
-    const activeEvents = await Event.find({ status: "active" }).select(
-      "-_id -__v"
-    );
-    return res
-      .status(200)
-      .json(
-        new ApiResponse(activeEvents, "Active events fetched successfully!")
-      );
-  }
-});
-
-export const registerStudentInEvent = asyncHandler(async (req, res) => {
-  const { event_id, event_name, is_team_event, generated_at } = req.body;
-  const user = req.user;
-
-  const qrGeneratedEpoch = new Date(generated_at).getTime();
-  if (Number.isNaN(qrGeneratedEpoch)) {
-    throw new ApiError(400, "Invalid QR timestamp format");
-  }
-
-  if (Date.now() > qrGeneratedEpoch + 5 * 60 * 1000) {
-    throw new ApiError(410, "Registration QR pass has expired!");
-  }
-
-  const [event, athleteProfile, currentRegisteredCount] = await Promise.all([
-    Event.findById(event_id).lean(),
-    AthleteProfile.findOne({ user_id: user._id })
-      .select("gender full_name")
-      .lean(),
-    is_team_event
-      ? RegisteredStudents.countDocuments({
-          event_id,
-          "registration_type.type": "team-captain",
-        })
-      : RegisteredStudents.countDocuments({ event_id }),
-  ]);
-
-  if (!event || event.status !== "active") {
-    throw new ApiError(404, "This event is not active or could not be found.");
-  }
-
-  if (!athleteProfile) {
-    throw new ApiError(
-      400,
-      "Athlete profile incomplete. Please complete your profile with gender details before registering."
-    );
-  }
-
   if (
-    event.category !== "Both" &&
-    athleteProfile.gender?.toLowerCase() !== event.category.toLowerCase()
+    user.is_provisional &&
+    (!user.provisional_expires_at ||
+      Date.now() >= new Date(user.provisional_expires_at).getTime())
   ) {
     throw new ApiError(
       403,
-      `Ineligible: This event is exclusively open to ${event.category} participants.`
+      "Your provisional access has expired. Please update and verify your official college email and complete your profile to continue."
     );
   }
 
-  if (is_team_event) {
-    const maxTeams = event.event_type?.max_teams;
-    if (maxTeams && currentRegisteredCount >= maxTeams) {
-      throw new ApiError(
-        409,
-        `Registration full: All ${maxTeams} team captain slots have been filled.`
-      );
-    }
-  } else {
-    const maxParticipants = event.event_type?.max_participants;
-    if (maxParticipants && currentRegisteredCount >= maxParticipants) {
-      throw new ApiError(
-        409,
-        `Registration full: All ${maxParticipants} participant slots have been filled.`
-      );
-    }
+  const athleteProfile = await AthleteProfile.findOne({
+    user_id: user._id,
+  });
+
+  if (!athleteProfile) {
+    throw new ApiError(
+      403,
+      "Please complete your athlete profile before registering for an event."
+    );
   }
 
-  const registrationType = is_team_event ? "team-captain" : "individual";
-  const roleTitle = is_team_event ? "Team Captain" : "Participant";
-  const formattedUsername =
-    user.username[0].toUpperCase() + user.username.slice(1).toLowerCase();
+  const haveTeacherLevelAccess = roleAccessPoints(user.role) >= 3;
+  const query = haveTeacherLevelAccess ? {} : { status: "active" };
+  const events = await Event.find(query).select("-__v").lean();
+  const formattedEvents = events.map(({ _id, ...event }) => ({
+    ...event,
+    event_id: _id,
+  }));
 
-  let registerStudentDoc;
-  try {
-    registerStudentDoc = await RegisteredStudents.create({
-      user_id: user._id,
-      event_id,
-      registration_type: {
-        type: registrationType,
-        captain_id: null,
-      },
-    });
-  } catch (error) {
-    if (error.code === 11000) {
-      const duplicateErrorMsg = is_team_event
-        ? `${formattedUsername} is already registered as Team Captain for ${event_name || "this event"}!`
-        : `${formattedUsername} is already registered for ${event_name || "this event"}!`;
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        formattedEvents,
+        haveTeacherLevelAccess
+          ? "Events fetched successfully!"
+          : "Active events fetched successfully!"
+      )
+    );
+});
 
-      throw new ApiError(409, duplicateErrorMsg);
-    }
-    throw error;
+export const registerStudentInEvent = asyncHandler(async (req, res) => {
+  const { user } = req;
+  const { eventId: event_id } = req.params;
+
+  const athleteProfile = await AthleteProfile.findOne({ user_id: user._id });
+  if (!athleteProfile) {
+    throw new ApiError(
+      403,
+      "Please complete your athlete profile before registering for an event."
+    );
   }
 
-  const successMessage = is_team_event
-    ? `${formattedUsername} registered as Team Captain for ${event_name}!`
-    : `Successfully registered ${formattedUsername} for ${event_name}!`;
+  const isUserRegisteredInEvent = await RegisteredStudents.findOne({
+    user_id: user._id,
+    event_id,
+  });
+  if (isUserRegisteredInEvent) {
+    throw new ApiError(409, "You are already registered for this event.");
+  }
 
-  const response = {
-    username: user.username,
-    event_name,
-    role_title: roleTitle,
-    registered_at: new Date().toISOString(),
-  };
+  const event = await Event.findOne({ _id: event_id, status: "active" });
+  if (event.category !== "Both" && event.category !== athleteProfile.gender) {
+    throw new ApiError(
+      403,
+      `This event is only open to ${event.category.toLowerCase()} participants.`
+    );
+  }
+  console.log("Eligible");
 
-  return res.status(201).json(new ApiResponse(response, successMessage));
+  console.log({ event_id });
+  console.log({ user });
+  console.log({ athleteProfile });
+  console.log({ event });
 });

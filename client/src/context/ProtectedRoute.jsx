@@ -8,14 +8,12 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
   const { user, loading, isAuthenticated, authChecked, checkAuth } = useAuth();
   const location = useLocation();
 
-  // Lazy auth check - only runs when navigating to a protected route
   useEffect(() => {
     if (!authChecked) {
       checkAuth();
     }
   }, [authChecked, checkAuth]);
 
-  // Show authenticating loading experience when checking auth
   if (loading || !authChecked) {
     return (
       <LoadingExperience
@@ -29,12 +27,10 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
     );
   }
 
-  // Once verification is confirmed complete, redirect only if not authenticated
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Check role-based access if roles are specified
   if (allowedRoles.length > 0) {
     const userRole = user?.role?.toLowerCase();
     const normalizedAllowedRoles = allowedRoles.map((r) => r.toLowerCase());
@@ -49,6 +45,5 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
     }
   }
 
-  // All checks passed - render children
   return children;
 }

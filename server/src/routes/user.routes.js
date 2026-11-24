@@ -7,9 +7,13 @@ import {
   requestEmailUpdateOtp,
   verifyAndUpdateEmail,
   getEvents,
-  registerStudentInEvent
+  // registerStudentInEventViaQR,
+  registerStudentInEvent,
 } from "../controllers/user.controller.js";
-import { requireAdminAccess } from "../middlewares/auth.middleware.js";
+import {
+  requireAdminAccess,
+  requireCompletedProfile,
+} from "../middlewares/auth.middleware.js";
 import multer from "multer";
 
 const router = Router();
@@ -31,8 +35,11 @@ router
 router.route("/request-email-otp").post(requestEmailUpdateOtp);
 router.route("/verify-email-otp").post(verifyAndUpdateEmail);
 
-router.route("/get-events").get(getEvents);
+router.route("/get-events").get(requireCompletedProfile, getEvents);
 
-router.route("/scan/event-registration").post(registerStudentInEvent)
+// router.route("/event/:eventId/registrations/qr").post(registerStudentInEventViaQR)
+router
+  .route("/event/:eventId/registrations")
+  .post(requireCompletedProfile, registerStudentInEvent);
 
 export default router;

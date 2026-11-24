@@ -26,7 +26,19 @@ export default function CreateEvent() {
     getValues,
     formState: { errors, isSubmitting },
   } = useForm({
-    
+    defaultValues: {
+      event_name: "100 Meter Sprint",
+      description:
+        "Test individual sprint competition. Maximum 4 participants. Students compete individually, and the top 3 finishers receive positions.",
+
+      event_type: "individual",
+      max_participants: 2,
+      event_level: "Institute Level",
+      event_date: "2026-12-15",
+      event_time: "10:00",
+      venue: "GNDEC Sports Ground",
+      category: "Male",
+    },
   });
 
   const selectedEventType = useWatch({ control, name: "event_type" });
@@ -92,7 +104,9 @@ export default function CreateEvent() {
       !currentValues.event_time ||
       !currentValues.venue?.trim()
     ) {
-      setAnnouncementError("Please enter the event name, date, time, and venue to generate an announcement.");
+      setAnnouncementError(
+        "Please enter the event name, date, time, and venue to generate an announcement.",
+      );
       return;
     }
 
@@ -105,7 +119,7 @@ export default function CreateEvent() {
       const response = await axios.post(
         `${API_URL}/teacher/generate-event-announcement`,
         payload,
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       const generatedText = response.data?.data?.announcement;
@@ -116,7 +130,8 @@ export default function CreateEvent() {
     } catch (err) {
       console.error("Failed to generate announcement preview:", err);
       setAnnouncementError(
-        err.response?.data?.message || "Failed to generate AI announcement preview. Please retry."
+        err.response?.data?.message ||
+          "Failed to generate AI announcement preview. Please retry.",
       );
     } finally {
       setIsGenerating(false);
@@ -127,7 +142,9 @@ export default function CreateEvent() {
   const onSubmit = async (data) => {
     // Rule: Require teacher to generate/approve announcement first
     if (!hasGenerated || !announcement?.trim()) {
-      appToast.warning("Please generate and review the AI event announcement preview before creating the event.");
+      appToast.warning(
+        "Please generate and review the AI event announcement preview before creating the event.",
+      );
       return;
     }
 
@@ -137,14 +154,11 @@ export default function CreateEvent() {
         announcement: announcement.trim(), // Approved teacher-edited text
       };
 
-      await axios.post(
-        `${API_URL}/teacher/create-event`,
-        payload,
-        { withCredentials: true }
-      );
+      await axios.post(`${API_URL}/teacher/create-event`, payload, {
+        withCredentials: true,
+      });
 
       appToast.success(`Event "${data.event_name}" successfully published!`);
-
 
       // Navigate to /portal/events
       setTimeout(() => {
@@ -153,7 +167,8 @@ export default function CreateEvent() {
     } catch (err) {
       console.error("Event creation failed:", err);
       appToast.error(
-        err.response?.data?.message || "Failed to publish event. Please check inputs and try again."
+        err.response?.data?.message ||
+          "Failed to publish event. Please check inputs and try again.",
       );
     }
   };
@@ -185,7 +200,10 @@ export default function CreateEvent() {
         {/* Left Column: Event Details Form */}
         <div className="lg:col-span-7 xl:col-span-7 flex flex-col">
           <div className="w-full rounded-2xl p-5 border bg-white dark:bg-[#201F1D] border-[#E5D7C2] dark:border-[#493A29] shadow-xs flex-1 flex flex-col justify-between">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 flex-1 flex flex-col justify-between">
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="space-y-4 flex-1 flex flex-col justify-between"
+            >
               <EventFormSections
                 register={register}
                 control={control}
@@ -215,7 +233,8 @@ export default function CreateEvent() {
                 </button>
                 {!hasGenerated && (
                   <p className="text-[10px] text-center text-[#8C7C67] dark:text-[#A99A85] mt-1">
-                    Generate the AI announcement preview on the right before publishing.
+                    Generate the AI announcement preview on the right before
+                    publishing.
                   </p>
                 )}
               </div>

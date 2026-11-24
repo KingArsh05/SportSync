@@ -6,13 +6,11 @@ const RegisteredStudentsSchema = new mongoose.Schema(
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
     event_id: {
       type: Schema.Types.ObjectId,
       ref: "Event",
       required: true,
-      index: true,
     },
     registration_type: {
       type: {
@@ -40,7 +38,7 @@ const RegisteredStudentsSchema = new mongoose.Schema(
     },
     certificate_serial_number: {
       type: Number,
-      default: null,
+      required: false,
     },
   },
   {

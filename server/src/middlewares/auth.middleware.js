@@ -1,5 +1,6 @@
 import { Session } from "../models/Session.model.js";
 import { User } from "../models/User.model.js";
+import { AthleteProfile } from "../models/AthleteProfile.model.js";
 import { ApiError } from "../utils/ApiError.js";
 
 export const checkAuth = async (req, res, next) => {
@@ -134,4 +135,30 @@ export const requireManagerAccess = (req, res, next) => {
   }
 
   return next(new ApiError(403, "Manager access required"));
+};
+
+export const requireCompletedProfile = async (req, res, next) => {
+  try {
+    const { user } = req;
+
+    if (user.role === "student") {
+      const isProvisionalExpired = Boolean(
+        user.is_provisional &&
+        (!user.provisional_expires_at ||
+          Date.now() >= new Date(user.provisional_expires_at).getTime())
+      );
+      const profileExists = await AthleteProfile.exists({ user_id: user._id });
+      if (!profileExists || isProvisionalExpired) {
+        throw new ApiError(
+          403,
+          isProvisionalExpired
+            ? "Your provisional access has expired. Please update and verify your official college email and complete your profile to continue."
+            : "Please complete your athlete profile before accessing this resource."
+        );
+      }
+    }
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 };

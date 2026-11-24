@@ -13,14 +13,30 @@ export function AuthProvider({ children }) {
   const fetchUserProfile = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${API_URL}/user/profile`, {
+      const { data: response } = await axios.get(`${API_URL}/user/profile`, {
         withCredentials: true,
       });
 
-      if (response.data?.success && response.data?.data) {
-        setUser(response.data.data);
+      if (response.success) {
+        const normalizedUser = {
+          ...response.data,
+          is_provisional:
+            response.data.profile_details?.is_provisional ??
+            response.data.is_provisional ??
+            false,
+          provisional_expires_at:
+            response.data.profile_details?.provisional_expires_at ??
+            response.data.provisional_expires_at ??
+            null,
+          is_profile_complete:
+            response.data.is_profile_complete ??
+            response.data.is_profile_completed ??
+            response.data.is_athlete_profile_details_exists ??
+            false,
+        };
+        setUser(normalizedUser);
         setAuthChecked(true);
-        return response.data.data;
+        return normalizedUser;
       } else {
         setUser(null);
         setAuthChecked(true);
@@ -108,13 +124,22 @@ export function AuthProvider({ children }) {
     logout,
     refreshUser,
     isAuthenticated: !!user,
-    isStudent: user?.role === "Student",
-    isAdmin: user?.role === "Admin",
-    isTeacher: user?.role === "Teacher",
-    isManager: user?.role === "Manager",
-    canAccessAdmin: user?.role === "Admin" || user?.role === "Manager",
-    canAccessTeacher: user?.role === "Teacher" || user?.role === "Manager",
-    canAccessManager: user?.role === "Manager",
+    isProfileCompleted: Boolean(
+      user?.is_profile_complete ??
+      user?.is_profile_completed ??
+      user?.is_athlete_profile_details_exists,
+    ),
+    isStudent: user?.role?.toLowerCase() === "student",
+    isAdmin: user?.role?.toLowerCase() === "admin",
+    isTeacher: user?.role?.toLowerCase() === "teacher",
+    isManager: user?.role?.toLowerCase() === "manager",
+    canAccessAdmin:
+      user?.role?.toLowerCase() === "admin" ||
+      user?.role?.toLowerCase() === "manager",
+    canAccessTeacher:
+      user?.role?.toLowerCase() === "teacher" ||
+      user?.role?.toLowerCase() === "manager",
+    canAccessManager: user?.role?.toLowerCase() === "manager",
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

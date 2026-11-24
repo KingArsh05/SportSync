@@ -79,15 +79,17 @@ export default function AthleteProfile() {
   const { darkMode } = useTheme();
 
   // Loading, success & error lifecycle states for data fetching
-  const [isLoadingProfile, setIsLoadingProfile] = useState(
-    Boolean(user?.is_athlete_profile_details_exists),
+  const isProfileComplete = Boolean(
+    user?.is_profile_complete ??
+    user?.is_profile_completed ??
+    user?.is_athlete_profile_details_exists,
   );
+
+  const [isLoadingProfile, setIsLoadingProfile] = useState(isProfileComplete);
   const [profileError, setProfileError] = useState(null);
 
   // Mode state: false = View Mode (default), true = Edit Mode
-  const [isEditing, setIsEditing] = useState(
-    !user?.is_athlete_profile_details_exists,
-  );
+  const [isEditing, setIsEditing] = useState(!isProfileComplete);
 
   // Photo document state (holds raw File + preview URL)
   const [athleteProfilePicDoc, setAthleteProfilePicDoc] = useState(null);
@@ -98,11 +100,18 @@ export default function AthleteProfile() {
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [emailSuccessToast, setEmailSuccessToast] = useState("");
 
+  const isProvisional = Boolean(
+    user?.profile_details?.is_provisional ?? user?.is_provisional,
+  );
+  const provisionalExpiresAt =
+    user?.profile_details?.provisional_expires_at ??
+    user?.provisional_expires_at;
+
   // Reusable derived expiry status for provisional accounts
   const isProvisionalExpired = Boolean(
-    user?.is_provisional &&
-    user?.provisional_expires_at &&
-    new Date().getTime() > new Date(user.provisional_expires_at).getTime(),
+    isProvisional &&
+    (!provisionalExpiresAt ||
+      new Date().getTime() >= new Date(provisionalExpiresAt).getTime()),
   );
 
   // Saved snapshots for pristine cancel restoration without redundant API calls
@@ -166,11 +175,16 @@ export default function AthleteProfile() {
     },
   });
 
-  const hasProfileDetails = Boolean(user?.is_athlete_profile_details_exists);
+  const hasProfileDetails = isProfileComplete;
   const userEmail = user?.email || "";
 
+  const is_athlete_details_present =
+    user.is_profile_complete ||
+    (user.is_provisional &&
+      new Date().getTime() > new Date(user.provisional_expires_at).getTime());
+
   const fetchAthleteProfileDetails = useCallback(async () => {
-    if (!hasProfileDetails) {
+    if (!is_athlete_details_present) {
       return;
     }
 
@@ -229,10 +243,10 @@ export default function AthleteProfile() {
     } finally {
       setIsLoadingProfile(false);
     }
-  }, [hasProfileDetails, userEmail, reset]);
+  }, [is_athlete_details_present, userEmail, reset]);
 
   useEffect(() => {
-    if (!hasProfileDetails) return;
+    if (!is_athlete_details_present) return;
 
     let ignore = false;
 
@@ -307,7 +321,7 @@ export default function AthleteProfile() {
   const availableCourses = Object.keys(ACADEMIC_PROGRAMS);
   const availableBranches = ACADEMIC_PROGRAMS[selectedCourse]?.branches || [];
   const hasBranches = availableBranches.length > 0;
-  const isPermanentStudent = !user?.is_provisional;
+  const isPermanentStudent = !isProvisional;
 
   const activeMandatoryKeys = [
     "photo",
@@ -422,6 +436,11 @@ export default function AthleteProfile() {
       setSavedProfile({ ...data });
       setSavedPhotoUrl(athleteProfilePicDoc?.preview || null);
       setIsEditing(false);
+      updateUser({
+        is_profile_complete: true,
+        is_profile_completed: true,
+        is_athlete_profile_details_exists: true,
+      });
       console.log({ response });
     } catch (error) {
       console.error(error);
@@ -549,7 +568,7 @@ export default function AthleteProfile() {
   return (
     <div className="w-full pb-24 sm:pb-8 space-y-6">
       {/* First-Time Onboarding Banner */}
-      {!user?.is_athlete_profile_details_exists && (
+      {!user.is_profile_completed && (
         <div
           className={`rounded-2xl p-4 flex items-start gap-3 border ${
             darkMode
@@ -595,9 +614,7 @@ export default function AthleteProfile() {
               previewUrl={athleteProfilePicDoc?.preview}
               photoError={photoError}
               darkMode={darkMode}
-              hasExistingProfile={Boolean(
-                user?.is_athlete_profile_details_exists,
-              )}
+              hasExistingProfile={isProfileComplete}
               onPhotoChange={handlePhotoChange}
               onRemovePhoto={handleRemovePhoto}
               onEnterEdit={() => setIsEditing(true)}
@@ -607,7 +624,7 @@ export default function AthleteProfile() {
             <div className="flex flex-col justify-center gap-2.5 text-center sm:text-left flex-1 min-w-0 self-center">
               {/* Group A: Profile Status (Interactive Profile Active Badge) */}
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 relative">
-                {user?.is_athlete_profile_details_exists ? (
+                {isProfileComplete ? (
                   <div className="relative">
                     <button
                       type="button"
@@ -686,19 +703,19 @@ export default function AthleteProfile() {
                 <div className="flex items-center gap-2 font-medium max-w-full">
                   <FormMailIcon
                     className={`w-3.5 h-3.5 shrink-0 ${
-                      user?.is_provisional ? "text-rose-500" : "text-[#C18A49]"
+                      isProvisional ? "text-rose-500" : "text-[#C18A49]"
                     }`}
                   />
                   <span
                     className={`truncate ${
-                      user?.is_provisional
+                      isProvisional
                         ? "text-rose-500 font-semibold"
                         : "text-[#292522] dark:text-[#E9C99B] font-semibold"
                     }`}
                   >
                     {user?.email}
                   </span>
-                  {user?.is_provisional ? (
+                  {isProvisional ? (
                     <div className="relative inline-flex items-center">
                       <button
                         type="button"
@@ -1225,7 +1242,7 @@ export default function AthleteProfile() {
                     },
                   }}
                   headerRight={
-                    user?.is_provisional ? (
+                    isProvisional ? (
                       isProvisionalExpired ? (
                         <span className="flex items-center gap-1 text-[11px] font-bold text-rose-500">
                           <AlertCircleIcon className="w-3.5 h-3.5" />
@@ -1509,7 +1526,7 @@ export default function AthleteProfile() {
 
             {/* Action Buttons: Prominent stacked on mobile, inline on desktop */}
             <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
-              {user?.is_athlete_profile_details_exists ? (
+              {isProfileComplete ? (
                 <button
                   type="button"
                   onClick={handleCancel}
@@ -1556,7 +1573,7 @@ export default function AthleteProfile() {
                 <span className="truncate">
                   {isSubmitting
                     ? "Saving..."
-                    : user?.is_athlete_profile_details_exists
+                    : isProfileComplete
                       ? "Save Changes"
                       : "Save & Complete Profile"}
                 </span>
@@ -1593,6 +1610,10 @@ export default function AthleteProfile() {
               is_email_verified: true,
               is_provisional: false,
               provisional_expires_at: null,
+              profile_details: {
+                is_provisional: false,
+                provisional_expires_at: null,
+              },
             });
           }
 

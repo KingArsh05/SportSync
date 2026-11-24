@@ -286,9 +286,33 @@ export default function EventFormSections({
             name="category"
             label="Event Category"
             options={[
-              { value: "Both", label: "⚥ Both (Open)" },
-              { value: "Male", label: "♂ Male" },
-              { value: "Female", label: "♀ Female" },
+              {
+                value: "Both",
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="text-sm font-semibold leading-none w-4 text-center shrink-0">⚥</span>
+                    <span>Both (Open)</span>
+                  </span>
+                ),
+              },
+              {
+                value: "Male",
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="text-sm font-semibold leading-none w-4 text-center shrink-0">♂</span>
+                    <span>Male</span>
+                  </span>
+                ),
+              },
+              {
+                value: "Female",
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="text-sm font-semibold leading-none w-4 text-center shrink-0">♀</span>
+                    <span>Female</span>
+                  </span>
+                ),
+              },
             ]}
             control={control}
             errors={errors}

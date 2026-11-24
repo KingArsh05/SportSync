@@ -18,16 +18,19 @@ export function useInView({ threshold = 0.15, triggerOnce = true } = {}) {
       return () => cancelAnimationFrame(id);
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setInView(true);
-        if (triggerOnce) {
-          observer.unobserve(element);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          if (triggerOnce) {
+            observer.unobserve(element);
+          }
+        } else if (!triggerOnce) {
+          setInView(false);
         }
-      } else if (!triggerOnce) {
-        setInView(false);
-      }
-    }, { threshold });
+      },
+      { threshold },
+    );
 
     observer.observe(element);
 

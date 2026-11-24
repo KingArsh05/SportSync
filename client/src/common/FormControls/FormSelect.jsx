@@ -115,7 +115,7 @@ export default function FormSelect({
                   className={buttonBase}
                 >
                   <span
-                    className={`truncate min-w-0 ${
+                    className={`truncate min-w-0 inline-flex items-center gap-1.5 ${
                       selectedOption ? "" : "text-[#8E8271]"
                     }`}
                   >
@@ -149,7 +149,7 @@ export default function FormSelect({
                             { isSelected, darkMode },
                           )}`}
                         >
-                          <span className="truncate">{opt.label}</span>
+                          <span className="truncate inline-flex items-center gap-1.5">{opt.label}</span>
                           {isSelected && (
                             <CheckIcon className="w-3.5 h-3.5 text-[#C18A49] dark:text-[#E9C99B]" />
                           )}
@@ -215,7 +215,7 @@ export default function FormSelect({
           className={buttonBase}
         >
           <span
-            className={`truncate min-w-0 ${
+            className={`truncate min-w-0 inline-flex items-center gap-1.5 ${
               selectedOption ? "" : "text-[#8E8271]"
             }`}
           >
@@ -254,7 +254,7 @@ export default function FormSelect({
                     { isSelected, darkMode },
                   )}`}
                 >
-                  <span className="truncate">{opt.label}</span>
+                  <span className="truncate inline-flex items-center gap-1.5">{opt.label}</span>
                   {isSelected && (
                     <CheckIcon className="w-3.5 h-3.5 text-[#C18A49] dark:text-[#E9C99B]" />
                   )}

@@ -1,21 +1,14 @@
 import { Link } from "react-router-dom";
-import { useTheme } from "../../context/ThemeContext";
+import { ArrowRightIcon } from "./svgs";
 
 export default function LandingFooter() {
-  const { darkMode } = useTheme();
-
   return (
     <footer
       aria-label="Footer"
-      className={`border-t transition-colors duration-300 ${
-        darkMode
-          ? "bg-[#040A17] border-slate-800 text-slate-400"
-          : "bg-slate-50 border-slate-200 text-slate-600"
-      }`}
+      className="border-t border-[#E7E0D4] dark:border-[#353025] bg-[#F3F0E9] dark:bg-[#15130F] text-[#625C50] dark:text-[#BDB6A9]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          {/* Column 1: Institutional Brand & Identity */}
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-3">
               <img
@@ -28,141 +21,162 @@ export default function LandingFooter() {
                 className="w-9 h-9 object-contain"
               />
               <div className="flex flex-col">
-                <span
-                  className={`font-black text-xl tracking-wider font-['Outfit'] ${
-                    darkMode ? "text-white" : "text-slate-900"
-                  }`}
-                >
-                  SportSync
+                <span className="font-black text-xl tracking-wider font-['Outfit'] text-[#201C16] dark:text-[#F5F1E8]">
+                  Sport
+                  <span className="text-[#80520E] dark:text-[#E6C66B]">
+                    Sync
+                  </span>
                 </span>
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-cyan-500">
+                <span className="text-[10px] uppercase tracking-wider font-semibold text-[#80520E] dark:text-[#E6C66B]">
                   College Sports • GNDEC
                 </span>
               </div>
             </div>
-            <p className="text-xs sm:text-sm leading-relaxed max-w-sm mb-5 text-slate-400">
+            <p className="text-xs sm:text-sm leading-relaxed max-w-sm mb-5 text-[#625C50] dark:text-[#BDB6A9]">
               The official digital sports management ecosystem of Guru Nanak Dev
               Engineering College (GNDEC). Empowering student athletes, coaches,
-              and physical education faculty with digital fixtures, rosters, and championship records.
+              and physical education faculty with digital fixtures, rosters, and
+              championship records.
             </p>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-cyan-500">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#80520E] dark:text-[#E6C66B]">
                 System:
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 All Services Active
               </span>
             </div>
           </div>
 
-          {/* Column 2: Navigation Links (React Router) */}
           <nav aria-label="Footer Quick Links">
-            <h4
-              className={`text-xs font-bold uppercase tracking-widest font-mono mb-4 ${
-                darkMode ? "text-slate-200" : "text-slate-900"
-              }`}
-            >
+            <h4 className="text-xs font-bold uppercase tracking-widest font-mono mb-4 text-[#201C16] dark:text-[#F5F1E8]">
               Navigation
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
-                <Link to="/" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Home Arena
                 </Link>
               </li>
               <li>
-                <Link to="/events" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/events"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Athletic Events
                 </Link>
               </li>
               <li>
-                <Link to="/sports" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/sports"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Sports Disciplines
                 </Link>
               </li>
               <li>
-                <Link to="/features" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/features"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Platform Features
                 </Link>
               </li>
               <li>
-                <Link to="/achievements" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/achievements"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Honors & Records
                 </Link>
               </li>
             </ul>
           </nav>
 
-          {/* Column 3: Sports Categories */}
           <nav aria-label="College Sports Disciplines">
-            <h4
-              className={`text-xs font-bold uppercase tracking-widest font-mono mb-4 ${
-                darkMode ? "text-slate-200" : "text-slate-900"
-              }`}
-            >
+            <h4 className="text-xs font-bold uppercase tracking-widest font-mono mb-4 text-[#201C16] dark:text-[#F5F1E8]">
               Sports
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
-                <Link to="/sports" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/sports"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Varsity Football
                 </Link>
               </li>
               <li>
-                <Link to="/sports" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/sports"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Track & Field
                 </Link>
               </li>
               <li>
-                <Link to="/sports" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/sports"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Collegiate Basketball
                 </Link>
               </li>
               <li>
-                <Link to="/sports" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/sports"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Badminton League
                 </Link>
               </li>
               <li>
-                <Link to="/sports" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/sports"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Cricket Championship
                 </Link>
               </li>
             </ul>
           </nav>
 
-          {/* Column 4: Access & Administration */}
           <div>
-            <h4
-              className={`text-xs font-bold uppercase tracking-widest font-mono mb-4 ${
-                darkMode ? "text-slate-200" : "text-slate-900"
-              }`}
-            >
+            <h4 className="text-xs font-bold uppercase tracking-widest font-mono mb-4 text-[#201C16] dark:text-[#F5F1E8]">
               Access
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
                 <Link
                   to="/login"
-                  className="text-cyan-500 font-semibold hover:text-cyan-400 transition-colors inline-flex items-center gap-1"
+                  className="text-[#80520E] dark:text-[#E6C66B] font-semibold hover:underline inline-flex items-center gap-1"
                 >
                   <span>Student & Faculty Login</span>
-                  <span aria-hidden="true">→</span>
+                  <ArrowRightIcon className="size-3.5" />
                 </Link>
               </li>
               <li>
-                <Link to="/login" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/login"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Sports Coordinator Portal
                 </Link>
               </li>
               <li>
-                <Link to="/login" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  to="/login"
+                  className="text-[#756A55] dark:text-[#A49B8B] hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+                >
                   Admin Management
                 </Link>
               </li>
               <li>
-                <span className="text-[11px] text-slate-500 block pt-1">
+                <span className="text-[11px] text-[#756A55] dark:text-[#A49B8B] block pt-1">
                   Department of Physical Education, GNDEC
                 </span>
               </li>
@@ -170,19 +184,28 @@ export default function LandingFooter() {
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="mt-12 pt-6 border-t border-slate-700/30 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <div className="mt-12 pt-6 border-t border-[#E7E0D4] dark:border-[#353025] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#756A55] dark:text-[#A49B8B]">
           <p>
-            © {new Date().getFullYear()} Guru Nanak Dev Engineering College (GNDEC). All sports rights reserved.
+            © {new Date().getFullYear()} Guru Nanak Dev Engineering College
+            (GNDEC). All sports rights reserved.
           </p>
           <div className="flex items-center gap-5">
-            <Link to="/" className="hover:text-cyan-400 transition-colors">
+            <Link
+              to="/"
+              className="hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+            >
               Sports Guidelines
             </Link>
-            <Link to="/" className="hover:text-cyan-400 transition-colors">
+            <Link
+              to="/"
+              className="hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+            >
               Athletic Code of Conduct
             </Link>
-            <Link to="/" className="hover:text-cyan-400 transition-colors">
+            <Link
+              to="/"
+              className="hover:text-[#80520E] dark:hover:text-[#E6C66B]"
+            >
               Privacy Policy
             </Link>
           </div>
