@@ -3,23 +3,12 @@ import {
   GraduationCap,
   Shield,
   UserRound,
-  MoreHorizontal,
-  ArrowUpRight,
   MailCheck,
   Clock3,
   CalendarDays,
   AlertTriangle,
 } from "lucide-react";
 
-/**
- * ARENOVA Role Configuration
- * Refined tonal accents that complement the institutional gold/champagne theme:
- * - Manager: Refined Crimson / Garnet
- * - Teacher: Refined Forest Emerald
- * - Admin: Warm Amber / Bronze
- * - Student: Refined Slate Blue
- * - Unknown: Warm Stone Neutral
- */
 const ROLE_CONFIG = {
   manager: {
     label: "Manager",
@@ -96,9 +85,7 @@ const STATUS_CONFIG = {
   },
 };
 
-/**
- * Format timestamps with date and time parts
- */
+
 const formatDateTime = (date) => {
   if (!date) return null;
   const parsed = new Date(date);
@@ -133,7 +120,6 @@ export default function UserCard({ user, onView, onMore }) {
   const isProvisional = user?.is_provisional === true;
   const isVerified = user?.is_email_verified === true;
 
-  // Lifecycle dates
   const createdInfo = formatDateTime(user?.created_at || user?.createdAt);
   const expiryInfo = formatDateTime(user?.provisional_expires_at);
   const creatorName = user?.created_by?.username;
@@ -187,7 +173,7 @@ export default function UserCard({ user, onView, onMore }) {
             </div>
           </div>
 
-          {/* More options button */}
+          {/* More options button
           <button
             type="button"
             onClick={() => onMore?.(user)}
@@ -195,7 +181,7 @@ export default function UserCard({ user, onView, onMore }) {
             className="flex size-8 shrink-0 items-center justify-center rounded-xl text-[#8E8271] transition-colors duration-150 hover:bg-[#ECE4D8]/60 hover:text-[#171717] dark:hover:bg-white/5 dark:hover:text-[#F9F6F0]"
           >
             <MoreHorizontal size={18} />
-          </button>
+          </button> */}
         </div>
 
         {/* 2. UNIFIED THREE-ROW ACCOUNT INFORMATION PANEL */}
@@ -343,7 +329,7 @@ export default function UserCard({ user, onView, onMore }) {
           Account overview
         </span>
 
-        <button
+        {/* <button
           type="button"
           onClick={() => onView?.(user)}
           className={`group/btn inline-flex items-center gap-1 text-xs font-bold text-[#825329] hover:text-[#C18A49] transition-colors duration-150 cursor-pointer dark:text-[#E9C99B] dark:hover:text-[#F9F6F0] focus-visible:outline-none ${role.actionHover}`}
@@ -353,7 +339,7 @@ export default function UserCard({ user, onView, onMore }) {
             size={14}
             className="transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
           />
-        </button>
+        </button> */}
       </div>
     </article>
   );
