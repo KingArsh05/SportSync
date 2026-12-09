@@ -5,7 +5,7 @@
 **Target Output Directory:** `docs/final-report/latex/` and `.scratch/preliminary-final-report/`  
 **Status:** `draft`  
 **Authors:** Balkrishan Singh (`URN: 2302492`), Arshdeep Anand (`URN: 2302481`), Nishtha Jain (`URN: 2302627`)  
-**Mentor:** Dr. Kapil Sharma, Associate Professor, CSE, GNDEC Ludhiana  
+**Mentor:** Dr. Kapil Sharma, Assistant Professor, CSE, GNDEC Ludhiana  
 **Client:** Ms. Gunjan, Sports In-Charge, GNDEC Ludhiana  
 
 ---

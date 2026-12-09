@@ -28,7 +28,7 @@ All project documentation, report chapters, and code metadata tie to the followi
 | **System Code Alias** | `AreNova` (used in backend constants, MongoDB database name, and mail templates) |
 | **Department & Degree** | Department of Computer Science & Engineering, **Bachelor of Technology (B.Tech)** |
 | **Host Institution** | **Guru Nanak Dev Engineering College**, Gill Park, Ludhiana – 141006, Punjab |
-| **Project Guide / Mentor** | **Dr. Kapil Sharma**, Associate Professor, Dept. of Computer Science & Engineering |
+| **Project Guide / Mentor** | **Dr. Kapil Sharma**, Assistant Professor, Dept. of Computer Science & Engineering |
 | **Head of Department** | **Dr. Parminder Singh**, Professor & Head, Dept. of Computer Science & Engineering |
 | **Primary End-User / Client** | **Ms. Gunjan**, Sports In-Charge, Department of Physical Education & Sports |
 | **Student Development Team** | • **Balkrishan Singh** (URN: 2302492, CRN: 2315036)<br>• **Arshdeep Anand** (URN: 2302481, CRN: 2315025)<br>• **Nishtha Jain** (URN: 2302627, CRN: 2315172) |
