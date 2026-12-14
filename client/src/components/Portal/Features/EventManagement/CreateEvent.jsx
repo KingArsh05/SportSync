@@ -26,20 +26,20 @@ export default function CreateEvent() {
     getValues,
     formState: { errors, isSubmitting },
   } = useForm({
-    defaultValues: {
-      event_name: "Open Badminton Doubles Championship",
-      description:
-        "Team-based badminton doubles competition open to both male and female students. Maximum 4 teams with 2 members per team. Same-gender and mixed-gender teams are permitted. Matches will follow a knockout format, with positions awarded to the top 3 teams.",
+    // defaultValues: {
+    //   event_name: "Open Badminton Doubles Championship",
+    //   description:
+    //     "Team-based badminton doubles competition open to both male and female students. Maximum 4 teams with 2 members per team. Same-gender and mixed-gender teams are permitted. Matches will follow a knockout format, with positions awarded to the top 3 teams.",
 
-      event_type: "team",
-      max_teams: 2,
-      max_members: 3,
-      event_level: "Institute Level",
-      event_date: "2026-12-21",
-      event_time: "11:30",
-      venue: "GNDEC Badminton Court",
-      category: "Both",
-    },
+    //   event_type: "team",
+    //   max_teams: 2,
+    //   max_members: 3,
+    //   event_level: "Institute Level",
+    //   event_date: "2026-12-21",
+    //   event_time: "11:30",
+    //   venue: "GNDEC Badminton Court",
+    //   category: "Both",
+    // },
   });
 
   const selectedEventType = useWatch({ control, name: "event_type" });
