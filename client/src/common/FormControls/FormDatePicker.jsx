@@ -105,6 +105,7 @@ function parseDateInput(str) {
  *   register={register}
  *   setValue={setValue}
  *   watch={watch}
+ *   control={control} // required outside a FormProvider: useWatch needs it
  *   rules={{ required: "Date of birth is required" }}
  *   minAge={16}
  *   maxAge={25}
